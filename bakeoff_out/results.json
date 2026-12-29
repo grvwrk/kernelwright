@@ -1,0 +1,1122 @@
+[
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "relu",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:8:",
+    "speedup": null,
+    "op": "relu",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:51:",
+    "speedup": null,
+    "op": "relu",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 13:17:",
+    "speedup": null,
+    "op": "relu",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: tensor.__init__() got an unexpected keyword argument 'dtype'",
+    "speedup": null,
+    "op": "relu",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "relu",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Cannot call @triton.jit'd outside of the scope of a kernel",
+    "speedup": null,
+    "op": "relu",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Cannot call @triton.jit'd outside of the scope of a kernel",
+    "speedup": null,
+    "op": "relu",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 5:26:",
+    "speedup": null,
+    "op": "gelu",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "gelu",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "load: SyntaxError: unmatched ')' (2.py, line 16)",
+    "speedup": null,
+    "op": "gelu",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "gelu",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "gelu",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Cannot call @triton.jit'd outside of the scope of a kernel",
+    "speedup": null,
+    "op": "gelu",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Cannot call @triton.jit'd outside of the scope of a kernel",
+    "speedup": null,
+    "op": "gelu",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "gelu",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 2 required positional arguments: 'BLOCK_SIZE_X' and 'BLOCK_SIZE_Y'",
+    "speedup": null,
+    "op": "silu",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "load: SyntaxError: invalid syntax (1.py, line 10)",
+    "speedup": null,
+    "op": "silu",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 10:18:",
+    "speedup": null,
+    "op": "silu",
+    "sample": 2
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "silu",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: 'function' object cannot be interpreted as an integer",
+    "speedup": null,
+    "op": "silu",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "load: SyntaxError: invalid syntax (5.py, line 10)",
+    "speedup": null,
+    "op": "silu",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "silu",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "silu",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "sigmoid",
+    "sample": 0
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "sigmoid",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Cannot call @triton.jit'd outside of the scope of a kernel",
+    "speedup": null,
+    "op": "sigmoid",
+    "sample": 2
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "sigmoid",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "sigmoid",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:8:",
+    "speedup": null,
+    "op": "sigmoid",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:8:",
+    "speedup": null,
+    "op": "sigmoid",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 9:10:",
+    "speedup": null,
+    "op": "sigmoid",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 2 required positional arguments: 'BLOCK_SIZE_X' and 'BLOCK_SIZE_Y'",
+    "speedup": null,
+    "op": "tanh",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "tanh",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 12:8:",
+    "speedup": null,
+    "op": "tanh",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 5:26:",
+    "speedup": null,
+    "op": "tanh",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "load: SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='? (4.py, line 25)",
+    "speedup": null,
+    "op": "tanh",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "tanh",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "tanh",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:26:",
+    "speedup": null,
+    "op": "tanh",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "leaky_relu",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 20:8:",
+    "speedup": null,
+    "op": "leaky_relu",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "AttributeError: 'int' object has no attribute 'stride'",
+    "speedup": null,
+    "op": "leaky_relu",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:8:",
+    "speedup": null,
+    "op": "leaky_relu",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:13:",
+    "speedup": null,
+    "op": "leaky_relu",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: 'function' object cannot be interpreted as an integer",
+    "speedup": null,
+    "op": "leaky_relu",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "load: SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='? (6.py, line 28)",
+    "speedup": null,
+    "op": "leaky_relu",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: can't convert cuda:0 device type tensor to numpy. Use Tensor.cpu() to copy the tensor to host memory first.",
+    "speedup": null,
+    "op": "leaky_relu",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 14:15:",
+    "speedup": null,
+    "op": "clamp",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 4:39:",
+    "speedup": null,
+    "op": "clamp",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 10:8:",
+    "speedup": null,
+    "op": "clamp",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Cannot call @triton.jit'd outside of the scope of a kernel",
+    "speedup": null,
+    "op": "clamp",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 13:10:",
+    "speedup": null,
+    "op": "clamp",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: 'function' object cannot be interpreted as an integer",
+    "speedup": null,
+    "op": "clamp",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: failed to specialize argument of type: builtin_function_or_method",
+    "speedup": null,
+    "op": "clamp",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "load: AttributeError: module 'triton.language' has no attribute 'block_info'",
+    "speedup": null,
+    "op": "clamp",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:8:",
+    "speedup": null,
+    "op": "squared_relu",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:13:",
+    "speedup": null,
+    "op": "squared_relu",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:8:",
+    "speedup": null,
+    "op": "squared_relu",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 9:8:",
+    "speedup": null,
+    "op": "squared_relu",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "squared_relu",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 12:18:",
+    "speedup": null,
+    "op": "squared_relu",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:10:",
+    "speedup": null,
+    "op": "squared_relu",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "squared_relu",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "UnsupportedLanguageConstruct: at 11:4:",
+    "speedup": null,
+    "op": "add",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "add",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:18:",
+    "speedup": null,
+    "op": "add",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 10:8:",
+    "speedup": null,
+    "op": "add",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 11:8:",
+    "speedup": null,
+    "op": "add",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "add",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "add",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "load: SyntaxError: invalid syntax (7.py, line 13)",
+    "speedup": null,
+    "op": "add",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "mul",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "mul",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "mul",
+    "sample": 2
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.032747683692863065,
+    "op": "mul",
+    "sample": 3
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "mul",
+    "sample": 4
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "mul",
+    "sample": 5
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "mul",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "AttributeError: 'int' object has no attribute 'stride'",
+    "speedup": null,
+    "op": "mul",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 9:16:",
+    "speedup": null,
+    "op": "axpy",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "axpy",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: 'tuple' object cannot be interpreted as an integer",
+    "speedup": null,
+    "op": "axpy",
+    "sample": 2
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "axpy",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "axpy",
+    "sample": 4
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "axpy",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "axpy",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Cannot call @triton.jit'd outside of the scope of a kernel",
+    "speedup": null,
+    "op": "axpy",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:11:",
+    "speedup": null,
+    "op": "silu_mul",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "silu_mul",
+    "sample": 1
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "silu_mul",
+    "sample": 2
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "silu_mul",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: 'tuple' object cannot be interpreted as an integer",
+    "speedup": null,
+    "op": "silu_mul",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 5:26:",
+    "speedup": null,
+    "op": "silu_mul",
+    "sample": 5
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "silu_mul",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "silu_mul",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:12:",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: failed to specialize argument of type: builtin_function_or_method",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 10:8:",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 4:8:",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 3
+  },
+  {
+    "stage": "static_fail",
+    "msg": "no kernel launch found",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 17:4:",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 10:4:",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 15:15:",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 15:14:",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 11:10:",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "load: SyntaxError: invalid syntax (2.py, line 10)",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 11:4:",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 5:17:",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 5:19:",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:11:",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 11:14:",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: failed to specialize argument of type: builtin_function_or_method",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'block_size'",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:14:",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "load: ValueError: Did you forget to add @triton.jit ? (`_semantic` argument must be provided outside of JIT functions.)",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'x_max_ptr' is not defined",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:12:",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'block_size'",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 3:21:",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:22:",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "load: SyntaxError: duplicate argument 'num_warps' in function definition (3.py, line 11)",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Cannot call @triton.jit'd outside of the scope of a kernel",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "load: SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='? (7.py, line 54)",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "load: SyntaxError: invalid syntax (0.py, line 11)",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 5:8:",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 9:9:",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 19:12:",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "load: SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='? (5.py, line 36)",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 9:10:",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:26:",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'block_size'",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Cannot call @triton.jit'd outside of the scope of a kernel",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 5:4:",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "load: AttributeError: module 'triton' has no attribute 'program_id'",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 15:12:",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "load: SyntaxError: unmatched ')' (7.py, line 30)",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 10:8:",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Cannot call @triton.jit'd outside of the scope of a kernel",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 4:33:",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:14:",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 21:8:",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'block_size'",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 10:22:",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 4:36:",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 5:14:",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 14:8:",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() takes 17 positional arguments but 18 were given",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 14:11:",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 7
+  }
+]
