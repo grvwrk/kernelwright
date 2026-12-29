@@ -1,0 +1,170 @@
+[
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.08931484100667916,
+    "op": "row_sum",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:4:",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:4:",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:8:",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 3
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.7991313242059028,
+    "op": "row_sum",
+    "sample": 4
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 5
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 1.0025712612622393,
+    "op": "row_sum",
+    "sample": 6
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9085441570941627,
+    "op": "row_sum",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:12:",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:12:",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 1
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 1 required positional argument: 'BLOCK_SIZE'",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 3
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 4
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (7, 333)",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 12:12:",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 9:50:",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 7
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 0
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:11:",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 3:14:",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: The size of tensor a (1024) must match the size of tensor b (128) at non-singleton dimension 1",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 4
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:20:",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 6
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 7
+  }
+]
