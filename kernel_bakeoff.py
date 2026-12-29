@@ -76,9 +76,37 @@ def ref_src(op):
     return f"def ref({args}):\n    return {expr}\n"
 
 
-def build_prompt(op):
+ONESHOT = """
+
+for reference, here is a working example for a different function (x * 2.0 + 1.0). follow the same launch conventions:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def scale_shift_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, x * 2.0 + 1.0, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    scale_shift_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```"""
+
+
+def build_prompt(op, oneshot=False):
     n, _ = OPS[op]
-    return PROMPT.format(ref_src=ref_src(op), args=", ".join("xy"[:n]))
+    p = PROMPT.format(ref_src=ref_src(op), args=", ".join("xy"[:n]))
+    return p + ONESHOT if oneshot else p
 
 
 # ---------------------------------------------------------------- child: score one sample
@@ -222,6 +250,7 @@ def main():
     ap.add_argument("--timeout", type=int, default=90, help="seconds per sample")
     ap.add_argument("--url", default="http://localhost:11434")
     ap.add_argument("--out", default="bakeoff_out")
+    ap.add_argument("--oneshot", action="store_true", help="include a worked example in the prompt")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -242,7 +271,7 @@ def main():
     results = []
     for op in ops:
         os.makedirs(os.path.join(a.out, op), exist_ok=True)
-        prompt = build_prompt(op)
+        prompt = build_prompt(op, a.oneshot)
         stages = []
         for i in range(a.n):
             base = os.path.join(a.out, op, str(i))

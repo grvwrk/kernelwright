@@ -1,0 +1,1122 @@
+[
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9976039651448056,
+    "op": "relu",
+    "sample": 0
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9710691817452575,
+    "op": "relu",
+    "sample": 1
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.8671722390390558,
+    "op": "relu",
+    "sample": 2
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9394042803639555,
+    "op": "relu",
+    "sample": 3
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9499286703816563,
+    "op": "relu",
+    "sample": 4
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9517238463321739,
+    "op": "relu",
+    "sample": 5
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9548892502450497,
+    "op": "relu",
+    "sample": 6
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.956181230192584,
+    "op": "relu",
+    "sample": 7
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9465480873188588,
+    "op": "gelu",
+    "sample": 0
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "gelu",
+    "sample": 1
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "gelu",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 9:45:",
+    "speedup": null,
+    "op": "gelu",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 9:31:",
+    "speedup": null,
+    "op": "gelu",
+    "sample": 4
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9824363805091003,
+    "op": "gelu",
+    "sample": 5
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9961419818515699,
+    "op": "gelu",
+    "sample": 6
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9457295719052811,
+    "op": "gelu",
+    "sample": 7
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 2.3100491034415067,
+    "op": "silu",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:19:",
+    "speedup": null,
+    "op": "silu",
+    "sample": 1
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "silu",
+    "sample": 2
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 2.3202264785992357,
+    "op": "silu",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:10:",
+    "speedup": null,
+    "op": "silu",
+    "sample": 4
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 2.3340965039716095,
+    "op": "silu",
+    "sample": 5
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "silu",
+    "sample": 6
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 2.2842373624083168,
+    "op": "silu",
+    "sample": 7
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9545910538130545,
+    "op": "sigmoid",
+    "sample": 0
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9384092765971823,
+    "op": "sigmoid",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:27:",
+    "speedup": null,
+    "op": "sigmoid",
+    "sample": 2
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9573771964610249,
+    "op": "sigmoid",
+    "sample": 3
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9407475356633802,
+    "op": "sigmoid",
+    "sample": 4
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "sigmoid",
+    "sample": 5
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9512608332803881,
+    "op": "sigmoid",
+    "sample": 6
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9418765062304363,
+    "op": "sigmoid",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:10:",
+    "speedup": null,
+    "op": "tanh",
+    "sample": 0
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "tanh",
+    "sample": 1
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "tanh",
+    "sample": 2
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9430462519964784,
+    "op": "tanh",
+    "sample": 3
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "tanh",
+    "sample": 4
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9575310642001515,
+    "op": "tanh",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:10:",
+    "speedup": null,
+    "op": "tanh",
+    "sample": 6
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "tanh",
+    "sample": 7
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9628628237197591,
+    "op": "leaky_relu",
+    "sample": 0
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9575000391082732,
+    "op": "leaky_relu",
+    "sample": 1
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9325652531572797,
+    "op": "leaky_relu",
+    "sample": 2
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9621241544274661,
+    "op": "leaky_relu",
+    "sample": 3
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9404956613033687,
+    "op": "leaky_relu",
+    "sample": 4
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9853237991715652,
+    "op": "leaky_relu",
+    "sample": 5
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9553799533054538,
+    "op": "leaky_relu",
+    "sample": 6
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9597822639657535,
+    "op": "leaky_relu",
+    "sample": 7
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.957750817923244,
+    "op": "clamp",
+    "sample": 0
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.8466831974985078,
+    "op": "clamp",
+    "sample": 1
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9581660457849492,
+    "op": "clamp",
+    "sample": 2
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9151562510787628,
+    "op": "clamp",
+    "sample": 3
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.892148150463434,
+    "op": "clamp",
+    "sample": 4
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9216166122485993,
+    "op": "clamp",
+    "sample": 5
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.860988139893989,
+    "op": "clamp",
+    "sample": 6
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9577006748616573,
+    "op": "clamp",
+    "sample": 7
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 1.736567896394961,
+    "op": "squared_relu",
+    "sample": 0
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 1.878335847987588,
+    "op": "squared_relu",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:13:",
+    "speedup": null,
+    "op": "squared_relu",
+    "sample": 2
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 1.8565017230690128,
+    "op": "squared_relu",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:13:",
+    "speedup": null,
+    "op": "squared_relu",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:13:",
+    "speedup": null,
+    "op": "squared_relu",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:10:",
+    "speedup": null,
+    "op": "squared_relu",
+    "sample": 6
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 1.889284343322841,
+    "op": "squared_relu",
+    "sample": 7
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9624680564382285,
+    "op": "add",
+    "sample": 0
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9697477389227781,
+    "op": "add",
+    "sample": 1
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9325726308443029,
+    "op": "add",
+    "sample": 2
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9471827245197448,
+    "op": "add",
+    "sample": 3
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9563034571471698,
+    "op": "add",
+    "sample": 4
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9674811871091552,
+    "op": "add",
+    "sample": 5
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9525410044469297,
+    "op": "add",
+    "sample": 6
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9673398167827234,
+    "op": "add",
+    "sample": 7
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9428654470920573,
+    "op": "mul",
+    "sample": 0
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.962999797599502,
+    "op": "mul",
+    "sample": 1
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9513652130544491,
+    "op": "mul",
+    "sample": 2
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9658712972124991,
+    "op": "mul",
+    "sample": 3
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9605716795730789,
+    "op": "mul",
+    "sample": 4
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9646985804094941,
+    "op": "mul",
+    "sample": 5
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.9674099009331596,
+    "op": "mul",
+    "sample": 6
+  },
+  {
+    "stage": "correct",
+    "msg": "",
+    "speedup": 0.959975329401738,
+    "op": "mul",
+    "sample": 7
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 1.624949488014733,
+    "op": "axpy",
+    "sample": 0
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 1.6208655559071574,
+    "op": "axpy",
+    "sample": 1
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 1.6264478937541105,
+    "op": "axpy",
+    "sample": 2
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 1.6174957048138832,
+    "op": "axpy",
+    "sample": 3
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 1.4688400714293561,
+    "op": "axpy",
+    "sample": 4
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 1.511948190383787,
+    "op": "axpy",
+    "sample": 5
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 1.4518556228191741,
+    "op": "axpy",
+    "sample": 6
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 1.5115014977128143,
+    "op": "axpy",
+    "sample": 7
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "silu_mul",
+    "sample": 0
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "silu_mul",
+    "sample": 1
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "silu_mul",
+    "sample": 2
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "silu_mul",
+    "sample": 3
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "silu_mul",
+    "sample": 4
+  },
+  {
+    "stage": "fast",
+    "msg": "",
+    "speedup": 1.4972821725584444,
+    "op": "silu_mul",
+    "sample": 5
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "silu_mul",
+    "sample": 6
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "silu_mul",
+    "sample": 7
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:13:",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 5:27:",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 3
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE_X' is not defined",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 5
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:8:",
+    "speedup": null,
+    "op": "row_sum",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:63:",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:28:",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:12:",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:34:",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 3
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "ValueError: not enough values to unpack (expected 2, got 1)",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 9:59:",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:4:",
+    "speedup": null,
+    "op": "row_mean",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:16:",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:10:",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 1
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:12:",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:36:",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:16:",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:15:",
+    "speedup": null,
+    "op": "row_max",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:14:",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 0
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (7, 333)",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:14:",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 2
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (7, 333)",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 3
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (7, 333)",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:14:",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:16:",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:14:",
+    "speedup": null,
+    "op": "sub_rowmax",
+    "sample": 7
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 9:14:",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:12:",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:14:",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 10:12:",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE_X' is not defined",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:14:",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "NameError: name 'BLOCK_SIZE' is not defined",
+    "speedup": null,
+    "op": "softmax",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:14:",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:14:",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:14:",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:14:",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:12:",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 4
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (7, 333)",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 9:12:",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:14:",
+    "speedup": null,
+    "op": "log_softmax",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:13:",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:11:",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:18:",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 2
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 3
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 4
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 9:16:",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:20:",
+    "speedup": null,
+    "op": "rmsnorm",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:11:",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 0
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 1
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "TypeError: dynamic_func() missing 2 required positional arguments: 'n_elements' and 'eps'",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:11:",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 4
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 5
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 6
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape (128, 1024)",
+    "speedup": null,
+    "op": "layernorm",
+    "sample": 7
+  }
+]
