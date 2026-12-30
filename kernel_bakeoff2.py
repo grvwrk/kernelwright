@@ -25,6 +25,7 @@ import sys
 import argparse
 import urllib.request
 from collections import Counter
+from kernelwright.taskset import load_taskset
 
 # ---------------------------------------------------------------- tasks
 
@@ -70,10 +71,25 @@ requirements:
 - reply with a single ```python code block and nothing else"""
 
 
-def ref_src(op):
+def legacy_task(op):
     n, expr = OPS[op]
-    args = ", ".join("xy"[:n])
-    return f"def ref({args}):\n    return {expr}\n"
+    return {
+        "id": op,
+        "family": "legacy",
+        "split": "train",
+        "expression": expr,
+        "num_inputs": n,
+        "shapes": [list(shape) for shape in SHAPES],
+        "rtol": 1e-3,
+        "atol": 1e-3,
+    }
+
+
+def ref_src(task):
+    if isinstance(task, str):
+        task = legacy_task(task)
+    args = ", ".join("xyz"[:task["num_inputs"]])
+    return f"def ref({args}):\n    return {task['expression']}\n"
 
 
 ONESHOT = """
@@ -131,8 +147,14 @@ def solution(x):
 
 
 def build_prompt(op, oneshot=False, rowwise=False):
-    n, _ = OPS[op]
-    p = PROMPT.format(ref_src=ref_src(op), args=", ".join("xy"[:n]))
+    if isinstance(op, str):
+        task = legacy_task(op)
+    else:
+        task = op
+    p = PROMPT.format(
+        ref_src=ref_src(task),
+        args=", ".join("xyz"[:task["num_inputs"]]),
+    )
     if oneshot:
         p += ONESHOT
     if rowwise:
@@ -151,22 +173,25 @@ def err_msg(e):
     return f"{type(e).__name__}: {first}"[:160]
 
 
-def child(code_path, op):
+def child(code_path, task_json):
     import importlib.util
     import statistics
     import torch
 
+    task = legacy_task(task_json) if task_json in OPS else json.loads(task_json)
     if not torch.cuda.is_available():
         return emit("error", f"torch {torch.__version__} cannot use cuda (cpu-only build or driver issue)")
 
-    n, _ = OPS[op]
     ns = {"torch": torch}
-    exec(ref_src(op), ns)
+    exec(ref_src(task), ns)
     ref = ns["ref"]
 
     def make(shape, seed):
         g = torch.Generator().manual_seed(seed)
-        return [torch.randn(shape, dtype=torch.float32, generator=g).to("cuda") for _ in range(n)]
+        return [
+            torch.randn(shape, dtype=torch.float32, generator=g).to("cuda")
+            for _ in range(task["num_inputs"])
+        ]
 
     try:
         spec = importlib.util.spec_from_file_location("cand", code_path)
@@ -177,7 +202,7 @@ def child(code_path, op):
         return emit("error", "load: " + err_msg(e))
 
     try:
-        for shape in SHAPES:
+        for shape in task["shapes"]:
             for seed in (0, 1):
                 xs = make(shape, seed)
                 expected = ref(*[t.clone() for t in xs])
@@ -186,7 +211,12 @@ def child(code_path, op):
                 ok = (
                     torch.is_tensor(got)
                     and got.shape == expected.shape
-                    and torch.allclose(got.float(), expected, rtol=1e-3, atol=1e-3)
+                    and torch.allclose(
+                        got.float(),
+                        expected,
+                        rtol=task["rtol"],
+                        atol=task["atol"],
+                    )
                 )
                 if not ok:
                     return emit("wrong", f"mismatch on shape {shape}")
@@ -257,10 +287,16 @@ def static_check(code):
     return None
 
 
-def score(code_path, op, timeout):
+def score(code_path, task, timeout):
     try:
         p = subprocess.run(
-            [sys.executable, os.path.abspath(__file__), "--child", code_path, op],
+            [
+                sys.executable,
+                os.path.abspath(__file__),
+                "--child",
+                code_path,
+                json.dumps(task, separators=(",", ":")),
+            ],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
         )
     except subprocess.TimeoutExpired:
@@ -272,12 +308,77 @@ def score(code_path, op, timeout):
     return {"stage": "error", "msg": "child crashed: " + tail, "speedup": None}
 
 
+def vllm_worker(spec_path):
+    from vllm import LLM, SamplingParams
+
+    with open(spec_path, encoding="utf-8") as f:
+        spec = json.load(f)
+
+    pending = []
+    for task in spec["tasks"]:
+        samples = []
+        for sample in range(spec["n"]):
+            path = os.path.join(spec["out"], task["id"], f"{sample}.txt")
+            if not os.path.isfile(path):
+                samples.append(sample)
+        if samples:
+            pending.append((task, samples))
+    if not pending:
+        print("all vllm responses already exist", flush=True)
+        return
+
+    llm = LLM(
+        model=spec["model"],
+        tokenizer=spec["tokenizer"],
+        dtype=spec["dtype"],
+        quantization=spec["quantization"],
+        max_model_len=spec["max_model_len"],
+        max_num_seqs=spec["max_num_seqs"],
+        gpu_memory_utilization=spec["gpu_memory_utilization"],
+        enforce_eager=spec["enforce_eager"],
+    )
+    for task, samples in pending:
+        params = [
+            SamplingParams(
+                temperature=spec["temp"],
+                seed=sample,
+                max_tokens=spec["num_predict"],
+            )
+            for sample in samples
+        ]
+        outputs = llm.generate(
+            [task["prompt"]] * len(samples),
+            params,
+            use_tqdm=False,
+        )
+        if len(outputs) != len(samples):
+            raise RuntimeError(
+                f"vLLM returned {len(outputs)} outputs for {len(samples)} requests"
+            )
+        for sample, output in zip(samples, outputs):
+            path = os.path.join(spec["out"], task["id"], f"{sample}.txt")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(output.outputs[0].text)
+        print(f"{task['id']:<24} generated {len(samples)}", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="qwen2.5-coder:3b")
     ap.add_argument("--n", type=int, default=8, help="samples per op")
     ap.add_argument("--temp", type=float, default=0.8)
     ap.add_argument("--ops", default="", help="comma separated subset, default all")
+    ap.add_argument("--tasks", default="", help="shared taskset JSON")
+    ap.add_argument("--families", default="", help="comma separated family subset")
+    ap.add_argument("--split", choices=("train", "heldout", "heldout_structure"), default="")
+    ap.add_argument("--backend", choices=("ollama", "vllm"), default="ollama")
+    ap.add_argument("--tokenizer", default="")
+    ap.add_argument("--quantization", default="bitsandbytes")
+    ap.add_argument("--vllm-dtype", default="bfloat16")
+    ap.add_argument("--max-model-len", type=int, default=2048)
+    ap.add_argument("--max-num-seqs", type=int, default=16)
+    ap.add_argument("--gpu-memory-utilization", type=float, default=0.9)
+    ap.add_argument("--enforce-eager", action="store_true")
     ap.add_argument("--timeout", type=int, default=90, help="seconds per sample")
     ap.add_argument("--url", default="http://localhost:11434")
     ap.add_argument("--out", default="bakeoff_out")
@@ -286,35 +387,99 @@ def main():
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-    ops = [o for o in a.ops.split(",") if o] or list(OPS)
-    for o in ops:
-        if o not in OPS:
-            sys.exit(f"unknown op: {o}. available: {', '.join(OPS)}")
+    if a.tasks:
+        try:
+            taskset = load_taskset(a.tasks)
+        except (OSError, ValueError, json.JSONDecodeError) as e:
+            sys.exit(f"cannot load taskset: {e}")
+        tasks = taskset["tasks"]
+        families = {name for name in a.families.split(",") if name}
+        ids = {name for name in a.ops.split(",") if name}
+        if families:
+            tasks = [task for task in tasks if task["family"] in families]
+        if a.split:
+            tasks = [task for task in tasks if task["split"] == a.split]
+        if ids:
+            tasks = [task for task in tasks if task["id"] in ids]
+        if not tasks:
+            sys.exit("no tasks selected")
+    else:
+        ops = [o for o in a.ops.split(",") if o] or list(OPS)
+        for o in ops:
+            if o not in OPS:
+                sys.exit(f"unknown op: {o}. available: {', '.join(OPS)}")
+        tasks = [legacy_task(op) for op in ops]
     os.makedirs(a.out, exist_ok=True)
 
-    try:
-        with urllib.request.urlopen(a.url + "/api/tags", timeout=10) as r:
-            names = [m["name"] for m in json.loads(r.read())["models"]]
-    except Exception as e:
-        sys.exit(f"cannot reach ollama at {a.url}: {err_msg(e)}")
-    if a.model not in names:
-        sys.exit(f"model '{a.model}' not found in ollama. available: {', '.join(names) or 'none'}")
+    if a.backend == "ollama":
+        try:
+            with urllib.request.urlopen(a.url + "/api/tags", timeout=10) as r:
+                names = [m["name"] for m in json.loads(r.read())["models"]]
+        except Exception as e:
+            sys.exit(f"cannot reach ollama at {a.url}: {err_msg(e)}")
+        if a.model not in names:
+            sys.exit(f"model '{a.model}' not found in ollama. available: {', '.join(names) or 'none'}")
+
+    if a.backend == "vllm":
+        if not a.tasks:
+            sys.exit("--backend vllm requires --tasks")
+        if not a.tokenizer:
+            sys.exit("--backend vllm requires --tokenizer")
+        spec_path = os.path.join(a.out, "vllm_generation.json")
+        spec = {
+            "model": a.model,
+            "tokenizer": a.tokenizer,
+            "quantization": a.quantization,
+            "dtype": a.vllm_dtype,
+            "max_model_len": a.max_model_len,
+            "max_num_seqs": a.max_num_seqs,
+            "gpu_memory_utilization": a.gpu_memory_utilization,
+            "enforce_eager": a.enforce_eager,
+            "temp": a.temp,
+            "num_predict": 1536,
+            "n": a.n,
+            "out": os.path.abspath(a.out),
+            "tasks": [],
+        }
+        for task in tasks:
+            os.makedirs(os.path.join(a.out, task["id"]), exist_ok=True)
+            rowwise = a.oneshot_row or task["family"] in ("row_reduction", "multi_pass_row")
+            spec["tasks"].append({
+                "id": task["id"],
+                "prompt": build_prompt(task, a.oneshot or a.oneshot_row, rowwise),
+            })
+        with open(spec_path, "w", encoding="utf-8") as f:
+            json.dump(spec, f)
+        worker = subprocess.run(
+            [sys.executable, os.path.abspath(__file__), "--vllm-worker", spec_path],
+            check=False,
+        )
+        if worker.returncode:
+            sys.exit(f"vLLM generation worker failed with exit code {worker.returncode}")
 
     results = []
-    for op in ops:
+    for task in tasks:
+        op = task["id"]
         os.makedirs(os.path.join(a.out, op), exist_ok=True)
-        prompt = build_prompt(op, a.oneshot or a.oneshot_row, a.oneshot_row)
+        rowwise = a.oneshot_row or task["family"] in ("row_reduction", "multi_pass_row")
+        prompt = build_prompt(task, a.oneshot or a.oneshot_row, rowwise)
         stages = []
         for i in range(a.n):
             base = os.path.join(a.out, op, str(i))
-            try:
-                text = generate(a.model, prompt, a.temp, i, a.url)
-            except Exception as e:
-                r = {"stage": "no_code", "msg": "generation failed: " + err_msg(e), "speedup": None}
-                text, code = "", None
-            else:
-                open(base + ".txt", "w", encoding="utf-8").write(text)
+            if a.backend == "vllm":
+                with open(base + ".txt", encoding="utf-8") as f:
+                    text = f.read()
                 code = extract_code(text)
+            else:
+                try:
+                    text = generate(a.model, prompt, a.temp, i, a.url)
+                except Exception as e:
+                    r = {"stage": "no_code", "msg": "generation failed: " + err_msg(e), "speedup": None}
+                    text, code = "", None
+                else:
+                    open(base + ".txt", "w", encoding="utf-8").write(text)
+                    code = extract_code(text)
+            if a.backend == "vllm":
                 if code is None:
                     r = {"stage": "no_code", "msg": "no code block, response starts: " + repr(text[:50]), "speedup": None}
                 else:
@@ -324,8 +489,25 @@ def main():
                     if bad:
                         r = {"stage": "static_fail", "msg": bad, "speedup": None}
                     else:
-                        r = score(base + ".py", op, a.timeout)
-            r.update(op=op, sample=i)
+                        r = score(base + ".py", task, a.timeout)
+            elif code is None:
+                r = {"stage": "no_code", "msg": "no code block, response starts: " + repr(text[:50]), "speedup": None}
+            else:
+                header = "import torch\nimport triton\nimport triton.language as tl\n\n"
+                open(base + ".py", "w", encoding="utf-8").write(header + code + "\n")
+                bad = static_check(code)
+                if bad:
+                    r = {"stage": "static_fail", "msg": bad, "speedup": None}
+                else:
+                    r = score(base + ".py", task, a.timeout)
+            r.update(
+                op=op,
+                task_id=op,
+                family=task["family"],
+                backend=a.backend,
+                model=a.model,
+                sample=i,
+            )
             results.append(r)
             stages.append(r["stage"])
         print(f"{op:<13} {' '.join(stages)}", flush=True)
@@ -341,7 +523,7 @@ def main():
     correct = c["correct"] + c["fast"]
     speedups = sorted(r["speedup"] for r in results if r["speedup"])
 
-    print(f"\nmodel: {a.model}  samples: {total} ({len(ops)} ops x {a.n})  temp: {a.temp}")
+    print(f"\nmodel: {a.model}  samples: {total} ({len(tasks)} tasks x {a.n})  temp: {a.temp}")
     print(f"parsed:        {parsed}/{total}  {100 * parsed / total:.1f}%")
     print(f"static ok:     {parsed - c['static_fail']}/{total}")
     print(f"ran:           {ran}/{total}  {100 * ran / total:.1f}%")
@@ -352,10 +534,18 @@ def main():
 
     per_op = {}
     for r in results:
-        per_op.setdefault(r["op"], 0)
-        per_op[r["op"]] += r["stage"] in ("correct", "fast")
-    solved = [o for o, k in per_op.items() if k > 0]
-    print(f"ops with at least 1 correct sample: {len(solved)}/{len(ops)}")
+        per_op.setdefault(r["op"], [0, 0])
+        per_op[r["op"]][1] += 1
+        per_op[r["op"]][0] += r["stage"] in ("correct", "fast")
+    print("\nper-task correct rates:")
+    for op, (correct_count, sample_count) in per_op.items():
+        rate = correct_count / sample_count
+        band = "mixed" if 0.1 <= rate <= 0.9 else (
+            "zero" if correct_count == 0 else
+            "saturated" if correct_count == sample_count else
+            "below mixed band" if rate < 0.1 else "above mixed band"
+        )
+        print(f"  {op:<24} {correct_count:>2}/{sample_count:<2} {rate:>6.1%}  {band}")
 
     errs = Counter(r["msg"] for r in results if r["stage"] in ("no_code", "error", "static_fail") and r["msg"])
     if errs:
@@ -366,7 +556,9 @@ def main():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "--child":
+    if len(sys.argv) > 1 and sys.argv[1] == "--vllm-worker":
+        vllm_worker(sys.argv[2])
+    elif len(sys.argv) > 1 and sys.argv[1] == "--child":
         child(sys.argv[2], sys.argv[3])
     else:
         main()
