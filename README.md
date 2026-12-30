@@ -68,6 +68,25 @@ PYTHONPATH=/mnt/c/kernelwright/src \
   --output tasks/generated/train_tasks.json --samples 16
 ```
 
+## Score saved samples on Modal
+
+If vLLM generation is complete but local scoring is too slow, copy the saved
+sample directories into `results\phase2-vllm-input` (the scorer reads the
+`<task-id>\<sample>.txt` files). Then run from PowerShell:
+
+```powershell
+modal run modal_score.py --tasks tasks\generated\candidate_tasks.json --samples results\phase2-vllm-input --out results\phase2-modal-a10\results.json --budget-hours 2.75
+```
+
+The scorer uses up to eight A10 containers in parallel and stops starting
+samples after the configured budget window. Each sample still uses the
+bake-off's 90-second per-kernel timeout. It writes resumable checkpoints to
+`results\phase2-modal-a10\results.json.partial`; rerunning the same command
+skips task groups that already completed.
+
+To check the cloud image and evaluator on one saved response first, add
+`--task-id ew_0000 --n 1 --out results\phase2-modal-a10-smoke\results.json --budget-hours 0.1`.
+
 Generated tasks, samples, and bake-off results are ignored by Git.
 
 ## Tests
