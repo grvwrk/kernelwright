@@ -1,0 +1,129 @@
+- Use `triton.cdiv(x, y)` for ceiling integer division between two integers, e.g.,
+  `triton.cdiv(n_elements, BLOCK_SIZE)`.
+- Use `triton.empty(shape, dtype, device, async=False)` to create device
+  memory of a given shape and dtype.
+- Use `tl.ptradd(ptr, offset)` to add an integer offset to a pointer, or
+  `tl.reduce(ptr, size, op, shape)` to perform a reduction operation over a
+  memory block.
+- Use `mask = offsets < n_elements` to handle the case where the number of
+  elements is less than the total number of elements processed by the kernel,
+  e.g., to prevent out-of-bounds accesses.
+- Do not use `tl.zero_ext(1, value)` or `tl.sign_ext(1, value)` to sign or
+  zero extend values.
+- Use `tl.load(ptr, mask)` to load a tensor value from device memory,
+  and `tl.store(ptr, value, mask)` to store a tensor value to device memory.
+- Use `tl.range(start, end)` for [start, end) range, and `tl.repeat(value,
+  n)` to repeat a value n times.
+- Use `BLOCK_SIZE` for the number of elements each kernel thread processes.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as tlc
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    ref_value = x - (tlc.libdevice.tanh(y) ** 2 + x)  # Use libdevice for tanh
+    tl.store(out_ptr + offsets, ref_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This solution defines a `ref_kernel` that implements the `ref` function using Triton's C++ API with the `libdevice` library for the `tanh` operation. The `solution` function launches this kernel and returns the result. Note that for this specific case, `tlc.libdevice.tanh` is used instead of `tl.tanh` or `triton.math.tanh` as per the Triton API guidance. ```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as tlc
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    ref_value = x - (tlc.libdevice.tanh(y) ** 2 + x)  # Use libdevice for tanh
+    tl.store(out_ptr + offsets, ref_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This solution defines a `ref_kernel` that implements the `ref` function using Triton's C++ API with the `libdevice` library for the `tanh` operation. The `solution` function launches this kernel and returns the result. Note that for this specific case, `tlc.libdevice.tanh` is used instead of `tl.tanh` or `triton.math.tanh` as per the Triton API guidance. ```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as tlc
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    ref_value = x - (tlc.libdevice.tanh(y) ** 2 + x)  # Use libdevice for tanh
+    tl.store(out_ptr + offsets, ref_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This solution defines a `ref_kernel` that implements the `ref` function using Triton's C++ API with the `libdevice` library for the `tanh` operation. The `solution` function launches this kernel and returns the result. Note that for this specific case, `tlc.libdevice.tanh` is used instead of `tl.tanh` or `triton.math.tanh` as per the Triton API guidance. ```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as tlc
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    ref_value = x - (tlc.libdevice.tanh(y) ** 2 + x)  # Use libdevice for tanh
+    tl.store(out_ptr + offsets, ref_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This solution defines a `ref_kernel` that implements the

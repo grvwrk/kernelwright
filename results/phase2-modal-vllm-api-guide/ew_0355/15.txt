@@ -1,0 +1,80 @@
+- Use `tl.math` for other functions like `exp`, `log`, `min`, `max`, `abs`
+  etc.
+- Do not use loops in `@triton.jit` kernels.
+- For elementwise multiplication, use `tl.mul`.
+- For elementwise addition, use `tl.add`.
+- For elementwise subtraction, use `tl.sub`.
+- For the identity operation, use `tl.constexpr`.
+  - For example: `tl.constexpr one = 1`
+  - Use `tl.load` to load `one` into registers.
+- Use `tl.load` and `tl.store` with a `mask` to only operate on valid elements.
+  - `mask` can be a `tl.constexpr` or a variable.
+- For `x * y + z` consider using `tl.mul(x, y)` followed by `tl.add(tl.mul(x, y), z)`.
+- For `x * y / z` consider using `tl.div(tl.mul(x, y), z)` directly.
+- For `1 / x` consider using `tl.div(tl.constexpr one, x)` directly.
+- For `x * y` consider using `tl.mul(x, y)` directly.
+- For `x / y` consider using `tl.div(x, y)` directly.
+- For `x + y` consider using `tl.add(x, y)` directly.
+- For `x - y` consider using `tl.sub(x, y)` directly.
+- For `x ** y` consider using `tl.pow(x, y)` directly.
+- For `x > y` consider using `tl.ge(x, y + one)` (where `one` is a `tl.constexpr` or `tl.load`).
+- For `x < y` consider using `tl.ge(y + one, x)` (where `one` is a `tl.constexpr` or `tl.load`).
+- For `x == y` consider using `tl.eq(x, y)` directly.
+- For `x != y` consider using `tl.ne(x, y)` directly.
+- For the minimum operation, use `tl.min(x, y)` directly.
+- For the maximum operation, use `tl.max(x, y)` directly.
+- For the absolute value, use `tl.abs(x)` directly.
+- For the floor operation, use `tl.floor(x)` directly.
+- For the ceil operation, use `tl.ceil(x)` directly.
+- For the sign function, use `tl.sign(x)` directly.
+- For the reciprocal operation, use `tl.reciprocal(x)` directly.
+- For the square root operation, use `tl.sqrt(x)` directly.
+- For the power of 2 operation, use `tl.exp(x * tl.log2(one))` directly.
+- For the power of 10 operation, use `tl.exp(x * tl.log10(one))` directly.
+- For the natural logarithm, use `tl.log(x)` directly.
+- For the base-10 logarithm, use `tl.log10(x)` directly.
+- For the base-2 logarithm, use `tl.log2(x)` directly.
+- For the power of 2 operation, use `tl.exp(x * tl.log2(one))` directly.
+- For the power of 10 operation, use `tl.exp(x * tl.log10(one))` directly.
+- For the natural logarithm, use `tl.log(x)` directly.
+- For the base-10 logarithm, use `tl.log10(x)` directly.
+- For the base-2 logarithm, use `tl.log2(x)` directly.
+- For the power of 2 operation, use `tl.exp(x * tl.log2(one))` directly.
+- For the power of 10 operation, use `tl.exp(x * tl.log10(one))` directly.
+- For the natural logarithm, use `tl.log(x)` directly.
+- For the base-10 logarithm, use `tl.log10(x)` directly.
+- For the base-2 logarithm, use `tl.log2(x)` directly.
+- For the power of 2 operation, use `tl.exp(x * tl.log2(one))` directly.
+- For the power of 10 operation, use `tl.exp(x * tl.log10(one))` directly.
+- For the natural logarithm, use `tl.log(x)` directly.
+- For the base-10 logarithm, use `tl.log10(x)` directly.
+- For the base-2 logarithm, use `tl.log2(x)` directly.
+- For the power of 2 operation, use `tl.exp(x * tl.log2(one))` directly.
+- For the power of 10 operation, use `tl.exp(x * tl.log10(one))` directly.
+- For the natural logarithm, use `tl.log(x)` directly.
+- For the base-10 logarithm, use `tl.log10(x)` directly.
+- For the base-2 logarithm, use `tl.log2(x)` directly.
+- For the power of 2 operation, use `tl.exp(x * tl.log2(one))` directly.
+- For the power of 10 operation, use `tl.exp(x * tl.log10(one))` directly.
+- For the natural logarithm, use `tl.log(x)` directly.
+- For the base-10 logarithm, use `tl.log10(x)` directly.
+- For the base-2 logarithm, use `tl.log2(x)` directly.
+- For the power of 2 operation, use `tl.exp(x * tl.log2(one))` directly.
+- For the power of 10 operation, use `tl.exp(x * tl.log10(one))` directly.
+- For the natural logarithm, use `tl.log(x)` directly.
+- For the base-10 logarithm, use `tl.log10(x)` directly.
+- For the base-2 logarithm, use `tl.log2(x)` directly.
+- For the power of 2 operation, use `tl.exp(x * tl.log2(one))` directly.
+- For the power of 10 operation, use `tl.exp(x * tl.log10(one))` directly.
+- For the natural logarithm, use `tl.log(x)` directly.
+- For the base-10 logarithm, use `tl.log10(x)` directly.
+- For the base-2 logarithm, use `tl.log2(x)` directly.
+- For the power of 2 operation, use `tl.exp(x * tl.log2(one))` directly.
+- For the power of 10 operation, use `tl.exp(x * tl.log10(one))` directly.
+- For the natural logarithm, use `tl.log(x)` directly.
+- For the base-10 logarithm, use `tl.log10(x)` directly.
+- For the base-2 logarithm, use `tl.log2(x)` directly.
+- For the power of 2 operation, use `tl.exp(x * tl.log2(one))` directly.
+- For the power of 10 operation, use `tl.exp(x * tl.log10(one))` directly.
+- For the natural logarithm, use `tl.log(x)` directly.
+- For the base-10 logarithm,

@@ -1,0 +1,58 @@
+- Arithmetic operations are +, -, *, /; do not use `triton.ops.mul`, `triton.ops.add`, `triton.ops.div`
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = tl.maximum(tl.abs(x), x)  # Using tl.maximum for ReLU-like computation
+    out = x * abs_x  # Directly computing the output as x * abs(x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: The solution provided uses `triton.maximum` instead of pytorch's `torch.maximum` to align with the specified requirements. Also, it directly computes the output as `x * abs(x)` without using any additional torch operations. Let me know if you need further modifications or clarifications! ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = tl.maximum(tl.abs(x), x)  # Using tl.maximum for ReLU-like computation
+    out = x * abs_x  # Directly computing the output as x * abs(x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+- **Function `ref_kernel`:** This kernel takes four arguments: `x_ptr` (pointer to the input tensor), `out_ptr` (pointer to the output tensor), `n_elements` (number of elements to process), and `BLOCK_SIZE` (block size for parallel processing).
+- **Program ID:** `tl.program_id(0)` gives the unique program ID for the current thread, allowing for parallel processing.
+- **Offsets and Mask:** `offsets` computes the starting index for each thread in the block, and `mask` ensures that only the valid elements are processed.
+- **Loading and Storing:** `tl.load` loads the input tensor elements into registers, and `tl.store` stores the computed results back into the output tensor.
+- **ReLU-like Computation:** `tl.maximum(tl.abs(x), x)` computes the element-wise maximum of the absolute value and the input tensor, effectively acting as a ReLU-like function without using `tl.relu`.
+- **Output Calculation:** `out = x * abs_x` computes the final output by multiplying the input tensor by its absolute value.
+- **Function `solution`:** This function initializes the input tensor, allocates memory for the output tensor, and launches the kernel using the appropriate grid size. Finally, it returns the computed output tensor. ```python

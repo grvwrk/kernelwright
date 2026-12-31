@@ -1,0 +1,81 @@
+- Do not use `triton.ops.softmax`; use math instead.
+- For sigmoid, use `tl.tensor.sigmoid(value)` inside the `@triton.jit` kernel.
+- For softmax, use math instead.
+- For min/max, use math instead.
+- Do not use `triton.ops.layernorm`.
+- Do not use `triton.ops.batchnorm`.
+- Do not use `triton.ops.embedding`.
+- For indexing, use `y[pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)]` inside the `@triton.jit` kernel.
+- Use `x[pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)]` instead of `x[pid]`.
+- Do not use `tl.select`.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sig = tl.tensor.sigmoid(x)
+    tl.store(out_ptr + offsets, x * sig, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sig = tl.tensor.sigmoid(x)
+    out = x * sig
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sig = tl.tensor.sigmoid(x)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    out = x * sig * y
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

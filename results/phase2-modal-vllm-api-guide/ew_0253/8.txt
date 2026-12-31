@@ -1,0 +1,56 @@
+- For sigmoid, compute 1.0 / (1.0 + exp(-value)) inside the @triton.jit
+  kernel, do not use `tl.sigmoid` or `tl.math.sigmoid`.
+- For min, max, it's okay to use `tl.min` and `tl.max`.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libextra
+
+@triton.jit
+def sigminmax_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+
+    # Compute the absolute values
+    abs_x = tl.abs(x)
+    abs_y = tl.abs(y)
+    
+    # Compute the minimum of absolute values
+    min_abs_value = tl.min(abs_x, abs_y)
+    
+    # Apply the sigmoid function
+    sigmoid_value = 1.0 / (1.0 + libextra.exp(-min_abs_value))
+    
+    # Store the result in the output tensor
+    tl.store(out_ptr + offsets, sigmoid_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigminmax_kernel[grid](x.as_ptr(), y.as_ptr(), out.as_ptr(), n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation of the Kernel
+
+1. **Program ID and Offsets**: The kernel uses `tl.program_id(0)` to determine the program ID, which is used for offset calculations.
+
+2. **Masking**: `tl.arange(0, BLOCK_SIZE)` generates an array of indices within the current block. The `mask` variable ensures that only valid elements (within the tensor size) are processed.
+
+3. **Loading Data**: `tl.load(x_ptr + offsets)` loads the data for the current block of elements from the input tensor.
+
+4. **Sigmoid Function**: The sigmoid function is implemented using `1.0 / (1.0 + libextra.exp(-min_abs_value))`. The `libextra.exp(-min_abs_value)` calculates the exponential function of the negative minimum absolute value.
+
+5. **Storing the Result**: `tl.store(out_ptr + offsets, sigmoid_value, mask=mask)` stores the computed sigmoid value back into the output tensor.
+
+6. **Launching the Kernel**: The `solution` function initializes the input tensors, allocates memory for the output tensor, and then launches the kernel using `triton.cdiv` to determine the grid dimensions. The `BLOCK_SIZE` is set to 1024 for optimal performance on GPUs.
+
+This kernel efficiently computes the desired function element-wise across the input tensors. You can further optimize performance by adjusting the block size and using shared memory if the tensor dimensions allow. ```python
+```

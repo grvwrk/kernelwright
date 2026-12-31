@@ -1,0 +1,39 @@
+- Do not use external libraries like `numpy`, `scipy`, or `pandas`.
+
+Here is the solution for the provided `ref` function:
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libextra
+
+@triton.jit
+def gelu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # ReLU
+    relu_value = tl.maximum(x, 0.0)
+    
+    # Gaussian Error Function (GELU)
+    # Approximation of GELU(x) = 0.5 * x * (1 + tanh(sqrt(2 / pi) * (x + 0.04472 * x^3)))
+    sqrt_2_pi = libextra.sqrt(2.0 / tl.pi)
+    x_cubed = x * x * x
+    tanh_term = libextra.tanh(sqrt_2_pi * (relu_value + 0.04472 * x_cubed))
+    gelu_value = 0.5 * relu_value * (1.0 + tanh_term)
+    
+    tl.store(out_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel defines the `gelu_relu_kernel` to compute the ReLU and Gaussian Error Function (GELU) for each element in the input tensor `x`, and stores the result in the output tensor `out`. The kernel uses the `libextra` library for `sqrt` and `tanh`, as required by the problem constraints. The `solution` function launches the kernel and returns the resulting tensor. ```python

@@ -1,0 +1,220 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def compute_ref_kernel(
+    x_ptr, y_ptr, out_ptr, 
+    x_size: tl.constexpr, y_size: tl.constexpr, 
+    BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    bx = pid / BLOCK_SIZE
+    by = pid % BLOCK_SIZE
+    x_offset = bx * BLOCK_SIZE + by
+    y_offset = bx * BLOCK_SIZE + by
+    
+    if x_offset >= x_size or y_offset >= y_size:
+        return
+
+    x_val = tl.load(x_ptr + x_offset)
+    y_val = tl.load(y_ptr + y_offset)
+
+    abs_x = x_val * x_val
+    sigmoid_y = libdevice.tanh(y_val)
+
+    result = tl.minimum(abs_x, sigmoid_y)
+    tl.store(out_ptr + x_offset, result)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    
+    grid = (triton.cdiv(n, 128), triton.cdiv(n, 128))
+    compute_ref_kernel[grid](
+        x, y, out, 
+        x.shape[0], x.shape[1], 
+        BLOCK_SIZE=128
+    )
+    return out
+
+# Import libdevice for tanh
+import triton.language.extra.cuda as extra
+libdevice = extra.libdevice
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def compute_ref_kernel(
+    x_ptr, y_ptr, out_ptr, 
+    x_size: tl.constexpr, y_size: tl.constexpr, 
+    BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    bx = pid / BLOCK_SIZE
+    by = pid % BLOCK_SIZE
+    x_offset = bx * BLOCK_SIZE + by
+    y_offset = bx * BLOCK_SIZE + by
+    
+    if x_offset >= x_size or y_offset >= y_size:
+        return
+
+    x_val = tl.load(x_ptr + x_offset)
+    y_val = tl.load(y_ptr + y_offset)
+
+    abs_x = x_val * x_val
+    sigmoid_y = libdevice.tanh(y_val)
+
+    result = tl.minimum(abs_x, sigmoid_y)
+    tl.store(out_ptr + x_offset, result)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    
+    grid = (triton.cdiv(n, 128), triton.cdiv(n, 128))
+    compute_ref_kernel[grid](
+        x, y, out, 
+        x.shape[0], x.shape[1], 
+        BLOCK_SIZE=128
+    )
+    return out
+
+# Import libdevice for tanh
+import triton.language.extra.cuda as extra
+libdevice = extra.libdevice
+``` ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def compute_ref_kernel(
+    x_ptr, y_ptr, out_ptr, 
+    x_size: tl.constexpr, y_size: tl.constexpr, 
+    BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    bx = pid / BLOCK_SIZE
+    by = pid % BLOCK_SIZE
+    x_offset = bx * BLOCK_SIZE + by
+    y_offset = bx * BLOCK_SIZE + by
+    
+    if x_offset >= x_size or y_offset >= y_size:
+        return
+
+    x_val = tl.load(x_ptr + x_offset)
+    y_val = tl.load(y_ptr + y_offset)
+
+    abs_x = x_val * x_val
+    sigmoid_y = libdevice.tanh(y_val)
+
+    result = tl.minimum(abs_x, sigmoid_y)
+    tl.store(out_ptr + x_offset, result)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    
+    grid = (triton.cdiv(n, 128), triton.cdiv(n, 128))
+    compute_ref_kernel[grid](
+        x, y, out, 
+        x.shape[0], x.shape[1], 
+        BLOCK_SIZE=128
+    )
+    return out
+
+# Import libdevice for tanh
+import triton.language.extra.cuda as extra
+libdevice = extra.libdevice
+``` ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def compute_ref_kernel(
+    x_ptr, y_ptr, out_ptr, 
+    x_size: tl.constexpr, y_size: tl.constexpr, 
+    BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    bx = pid / BLOCK_SIZE
+    by = pid % BLOCK_SIZE
+    x_offset = bx * BLOCK_SIZE + by
+    y_offset = bx * BLOCK_SIZE + by
+    
+    if x_offset >= x_size or y_offset >= y_size:
+        return
+
+    x_val = tl.load(x_ptr + x_offset)
+    y_val = tl.load(y_ptr + y_offset)
+
+    abs_x = x_val * x_val
+    sigmoid_y = libdevice.tanh(y_val)
+
+    result = tl.minimum(abs_x, sigmoid_y)
+    tl.store(out_ptr + x_offset, result)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    
+    grid = (triton.cdiv(n, 128), triton.cdiv(n, 128))
+    compute_ref_kernel[grid](
+        x, y, out, 
+        x.shape[0], x.shape[1], 
+        BLOCK_SIZE=128
+    )
+    return out
+
+# Import libdevice for tanh
+import triton.language.extra.cuda as extra
+libdevice = extra.libdevice
+``` ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def compute_ref_kernel(
+    x_ptr, y_ptr, out_ptr, 
+    x_size: tl.constexpr, y_size: tl.constexpr, 
+    BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    bx = pid / BLOCK_SIZE
+    by = pid % BLOCK_SIZE
+    x_offset = bx * BLOCK_SIZE + by
+    y_offset = bx * BLOCK_SIZE + by
+    
+    if x_offset >= x_size or y_offset >= y_size:
+        return
+
+    x_val = tl.load(x_ptr + x_offset)
+    y_val = tl.load(y_ptr + y_offset)
+
+    abs_x = x_val * x_val
+    sigmoid_y = libdevice.tanh(y_val)
+
+    result = tl.minimum(abs_x, sigmoid_y)
+    tl.store(out_ptr + x_offset, result)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    
+    grid = (triton

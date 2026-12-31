@@ -1,0 +1,165 @@
+- Use `tl.math.sigmoid`, which implements the Sigmoid function.
+- Implement `ref` function: 
+    - use `libdevice.gelu` inside the `@triton.jit` kernel, do not use `tl.gelu`
+    - use `tl.math.sigmoid` inside the `@triton.jit` kernel, do not use `tl.math.sigmoid`
+- Use `BLOCK_SIZE` as the grid dimension. For example, if you are iterating
+  over a tensor of shape (100, 100), then `BLOCK_SIZE` would be 64.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu_val = cuda_libdevice.gelu(x, 1.0)
+    sigmoid_val = tl.math.sigmoid(x)
+    out = gelu_val + sigmoid_val
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu_val = cuda_libdevice.gelu(x, 1.0)
+    sigmoid_val = tl.math.sigmoid(x)
+    out = gelu_val + sigmoid_val
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu_val = cuda_libdevice.gelu(x, 1.0)
+    sigmoid_val = tl.math.sigmoid(x)
+    out = gelu_val + sigmoid_val
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu_val = cuda_libdevice.gelu(x, 1.0)
+    sigmoid_val = tl.math.sigmoid(x)
+    out = gelu_val + sigmoid_val
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu_val = cuda_libdevice.gelu(x, 1.0)
+    sigmoid_val = tl.math.sigmoid(x)
+    out = gelu_val + sigmoid_val
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu_val = cuda_libdevice.gelu(x, 1.0)
+    sigmoid_val = tl.math.sigmoid(x)
+    out = gelu_val + sigmoid_val
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu_val

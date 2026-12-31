@@ -1,0 +1,61 @@
+- For sigmoid, use `tl.sigmoid(value)` inside the `@triton.jit` kernel.
+- For max, use `tl.maximum(a, b)` inside the `@triton.jit` kernel.
+- For x * y inside the `@triton.jit` kernel, use `tl.mul(a, b)`.
+- Use `tl.store(out_ptr, value)` to write values back to the output tensor.
+- Use `tl.sum(a, axis)` to sum values across an axis, where `a` is the tensor and
+  `axis` is the dimension to sum over.
+- Use `n_elements` to know the total number of elements in the tensor.
+- Use the GPU's warp size (`tl.program_id(0) % warp_size == 0`) and block
+  size (`tl.grid(0)`) to start different calculations per warp and within a block.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_value = tl.maximum(x, 0.0)
+    sigmoid_value = extra.libdevice.sigmoid(x)
+    max_value = tl.maximum(relu_value, sigmoid_value)
+    tl.store(out_ptr + offsets, max_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+**Created Question**:
+How can I implement a triton kernel to compute the element-wise square of a tensor using a custom operation without using `triton.ops`?
+
+**Created Answer**:
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def square_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    squared_x = x * x
+    tl.store(out_ptr + offsets, squared_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    square_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```

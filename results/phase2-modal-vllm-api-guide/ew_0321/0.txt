@@ -1,0 +1,147 @@
+- Sum along a dimension using `tl.sum`.
+- for a matrix multiply, use `tl.matmul`. Follow the
+  [Matrix Multiply in Triton guide](https://github.com/openai/triton/blob/main/docs/matrix_multiply.md)
+
+Additionally, for GPU arithmetic:
+- Use `tl.float32` and `tl.int32` for float and integer operations. Do not use
+  `torch.float32` and `torch.int32`.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Modify the implementation to match the pytorch ref function
+    # Use the same logic as the example for ref(x) but modified for gelu
+    raise NotImplementedError("Implement the logic for gelu function")
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.maximum(x, 0.0), mask=mask)
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Ref(x) = torch.nn.functional.gelu(torch.relu(x))
+    # We need to implement both relu and gelu in the kernel
+    # First, apply relu
+    tmp = tl.maximum(x, 0.0)
+    # Then, apply gelu
+    tmp2 = tmp * (0.5 * (1.0 + tl.cosh(tmp * 0.7071067811865475237)))
+    tl.store(out_ptr + offsets, tmp2, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    gelu_kernel[grid](out, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Ref(x) = torch.nn.functional.gelu(torch.relu(x))
+    # We need to implement both relu and gelu in the kernel
+    # First, apply relu
+    tmp = tl.maximum(x, 0.0)
+    # Then, apply gelu
+    # The formula for gelu is 0.5 * x * (1 + tanh(x * sqrt(3/4)))
+    t = x * tl.sqrt(3.0 / 4.0)
+    tmp2 = 0.5 * tmp * (1.0 + tl.tanh(t))
+    tl.store(out_ptr + offsets, tmp2, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.maximum(x, 0.0), mask=mask)
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Ref(x) = torch.nn.functional.gelu(torch.relu(x))
+    # We need to implement both relu and gelu in the kernel
+    # First, apply relu
+    tmp = tl.maximum(x, 0.0)
+    # Then, apply gelu
+    # The formula for gelu is 0.5 * x * (1 + tanh(x * sqrt(3/4)))
+    t = x * tl.sqrt(3.0 / 4.0)
+    tmp2 = 0.5 * tmp * (1.0 + tl.tanh(t))
+    tl.store(out_ptr + offsets, tmp2, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    gelu_kernel[grid](out, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Ref(x) = torch.nn.functional.gelu(torch.relu(x))
+    # We need to implement both relu and gelu in the kernel
+    # First, apply relu
+    tmp = tl.maximum(x, 0.0)
+    # Then,

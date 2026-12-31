@@ -1,0 +1,176 @@
+- Do not use `triton.randint` or `triton.linear_search`.
+
+Triton API guidance for the solution function:
+- For the kernel launch, use `triton.cdiv` to calculate the grid dimensions.
+- For the block size, use a constant value (e.g., 1024) or adapt it based on the size of the input tensor.
+- For the mask, use `tl.arange` to generate offsets and `tl.program_id` to manage parallelism.
+- For the load and store operations, use `tl.load` and `tl.store` that accept a mask to apply only to valid elements.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = tl.maximum(x, 0.0) + x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    out = tl.maximum(x, 0.0) + x
+    tl.store(out_ptr + offsets, out)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    out = tl.maximum(x, 0.0) + x
+    tl.store(out_ptr + offsets, out)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    out = tl.maximum(x, 0.0) + x
+    tl.store(out_ptr + offsets, out)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    out = tl.maximum(x, 0.0) + x
+    tl.store(out_ptr + offsets, out)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    out = tl.maximum(x, 0.0) + x
+    tl.store(out_ptr + offsets, out)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    out = tl.maximum(x, 0.0) + x
+    tl.store(out_ptr + offsets, out)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    out = tl.maximum(x, 0.0) + x
+    tl.store(out_ptr + offsets, out)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out

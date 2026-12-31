@@ -1,0 +1,31 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_dim.x + tl.arange(0, tl.block_dim.x)
+    x = tl.load(x_ptr + offsets, mask=offsets < N)
+    y = tl.load(y_ptr + offsets, mask=offsets < N)
+    
+    relu_y = tl.maximum(y, 0.0)
+    relu_y_squared = relu_y * relu_y
+    abs_x = tl.abs(x)
+    
+    out = tl.maximum(abs_x, relu_y_squared)
+    
+    tl.store(out_ptr + offsets, out, mask=offsets < N)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 1024),)
+    ref_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), N=N)
+    return out
+```
+
+After defining the `solution` function, you can call it with two PyTorch tensors to get the output tensor. ``` ```

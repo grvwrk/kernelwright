@@ -1,0 +1,172 @@
+- Avoid calling any `triton.ops` to compute ReLU, Abs, etc. inside the kernel.
+- Do not do any operations in Python outside of the kernel.
+- Avoid using CUDA intrinsics, e.g., `cuda.broadcast`.
+- Avoid using any library that is not imported above.
+- Avoid using `CUDA_` prefixed functions.
+- Avoid using `HALT`, `TDR`, or any other kernel error trapping mechanism.
+- Avoid using `BLOCK_SIZE * tl.num_warps` to compute `n_elements`.
+- Avoid using `triton.nested_loops` or `triton.reduce` inside the kernel.
+- Avoid making the kernel too large; triton will automatically pipeline the kernels.
+- Avoid using any other functions or features recommended by triton.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(input_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    input = tl.load(input_ptr + offsets, mask=mask)
+    # Implement the ref function (torch.relu(x) ** 2 - x)
+    # Do not use torch ops for the math, do it with triton ops or custom operations
+    # ...
+
+def solution(x):
+    x = x.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, output, n, BLOCK_SIZE=1024)
+    return output
+```
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(input_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    input = tl.load(input_ptr + offsets, mask=mask)
+    # Implement the ref function (torch.relu(x) ** 2 - x)
+    # Do not use torch ops for the math, do it with triton ops or custom operations
+    # Using ReLU from triton language
+    relu = tl.maximum(input, 0.0)
+    # Squaring the relu output
+    squared_relu = relu * relu
+    # Subtracting the input from the squared relu
+    output = squared_relu - input
+    # Storing the result
+    tl.store(output_ptr + offsets, output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, output, n, BLOCK_SIZE=1024)
+    return output
+```
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(input_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    input = tl.load(input_ptr + offsets, mask=mask)
+    # Implement the ref function (torch.relu(x) ** 2 - x)
+    # Do not use torch ops for the math, do it with triton ops or custom operations
+    # Using ReLU from triton language
+    relu = tl.maximum(input, 0.0)
+    # Squaring the relu output
+    squared_relu = relu * relu
+    # Subtracting the input from the squared relu
+    output = squared_relu - input
+    # Storing the result
+    tl.store(output_ptr + offsets, output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, output, n, BLOCK_SIZE=1024)
+    return output
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(input_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    input = tl.load(input_ptr + offsets, mask=mask)
+    # Implement the ref function (torch.relu(x) ** 2 - x)
+    # Do not use torch ops for the math, do it with triton ops or custom operations
+    # Using ReLU from triton language
+    relu = tl.maximum(input, 0.0)
+    # Squaring the relu output
+    squared_relu = relu * relu
+    # Subtracting the input from the squared relu
+    output = squared_relu - input
+    # Storing the result
+    tl.store(output_ptr + offsets, output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, output, n, BLOCK_SIZE=1024)
+    return output
+```
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(input_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    input = tl.load(input_ptr + offsets, mask=mask)
+    # Implement the ref function (torch.relu(x) ** 2 - x)
+    # Do not use torch ops for the math, do it with triton ops or custom operations
+    # Using ReLU from triton language
+    relu = tl.maximum(input, 0.0)
+    # Squaring the relu output
+    squared_relu = relu * relu
+    # Subtracting the input from the squared relu
+    output = squared_relu - input
+    # Storing the result
+    tl.store(output_ptr + offsets, output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, output, n, BLOCK_SIZE=1024)
+    return output
+```
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(input_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask =

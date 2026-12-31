@@ -1,0 +1,32 @@
+Triton API guidance for launching kernels:
+- Use the `triton.cdiv` function to divide `n` by `BLOCK_SIZE` and round up. This function is provided by Triton and can be used to determine how many blocks are needed for the kernel to run with a given block size.
+- Use the `triton.grid` function to create a grid of blocks with the specified block size. The `grid` function takes a tuple of block sizes and returns a tuple of coordinates that can be used to index into the grid.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu_value = cuda.silu(x)
+    min_value = tl.minimum(silu_value, x)
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the `torch.minimum` and `torch.nn.functional.silu` operations. The function `solution` launches the kernel and returns the output tensor. Note that the `cuda.silu` function is used instead of `torch.nn.functional.silu` because Triton does not have a direct equivalent to PyTorch's functional operations. ```python
+```python
+```

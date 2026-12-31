@@ -1,0 +1,31 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    # (-(y) * x) = y * (-x)
+    neg_x = - x
+    x_times_y_neg_x = y * neg_x
+    mask = x_times_y_neg_x >= 0.0  # equivalent to tl.relu(x_times_y_neg_x)
+    # x * mask = x * (y * (-x) >= 0.0) = x * (y * (-x) > 0.0) = x * (y * (-x) > 0.0)
+    out = tl.load(out_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, x * x_times_y_neg_x, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This solution defines a Triton kernel `ref_kernel` that computes the same operation as the provided PyTorch function `ref`. The kernel uses Triton's memory access patterns and operations to efficiently compute the desired result. The `solution` function launches this kernel using the correct grid and block sizes, and returns the resulting tensor. ``` ```

@@ -1,0 +1,62 @@
+- Do not use `triton.reduce`.
+- No assertion checks in the kernel.
+- Assume that `x` and `y` are `float32`. No type checks inside kernel.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    triton_ops = libdevice.tanh(y)  # Use tanh from libdevice
+    out = x + triton_ops
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Great! The Triton kernel `ref_kernel` successfully implements the function `ref(x, y)` by adding `x` to the element-wise `tanh` of `y`. The kernel calculates the output `out` for each element in `x` and `y` using `BLOCK_SIZE` for efficient processing.
+
+Here's the complete code:
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    triton_ops = libdevice.tanh(y)  # Use tanh from libdevice
+    out = x + triton_ops
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This solution should work for any input tensors `x` and `y` with arbitrary shapes, provided that they are contiguous and `float32`. The kernel efficiently processes the tensors using Triton's Just-In-Time compilation capabilities. ``` ```

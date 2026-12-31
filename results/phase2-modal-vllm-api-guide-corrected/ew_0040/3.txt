@@ -1,0 +1,56 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def gelu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute element-wise gelu
+    elementwise_gelu = libdevice.tanh(x)
+    value_to_add = 0.5 * x * tl.math.square(elementwise_gelu)
+    value_to_add = value_to_add * (1.0 + elementwise_gelu * elementwise_gelu)
+    tl.store(out_ptr + offsets, x + value_to_add, mask=mask)
+
+@triton.jit
+def sigmoid_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute element-wise sigmoid
+    elementwise_sigmoid = (1.0 + tl.math.exp(-x)) ** -1
+    tl.store(out_ptr + offsets, elementwise_sigmoid, mask=mask)
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    gid = tl.program_id(0)
+    offsets = gid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute element-wise gelu
+    elementwise_gelu = libdevice.tanh(x)
+    value_to_add = 0.5 * x * tl.math.square(elementwise_gelu)
+    value_to_add = value_to_add * (1.0 + elementwise_gelu * elementwise_gelu)
+    tl.store(out_ptr + offsets, x + value_to_add, mask=mask)
+
+    # Compute element-wise sigmoid
+    elementwise_sigmoid = (1.0 + tl.math.exp(-x)) ** -1
+    tl.store(out_ptr + offsets, elementwise_sigmoid + elementwise_gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 512),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=512)
+    return out
+```
+```

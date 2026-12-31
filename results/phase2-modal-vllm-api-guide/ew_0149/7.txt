@@ -1,0 +1,118 @@
+- You can assume that the inputs `x` and `y` are 2D tensors of arbitrary size, so no need for padding.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid_x = tl.program_id(0)
+    pid_y = tl.program_id(1)
+    row_id = pid_x * n_cols + pid_y
+    offsets_x = pid_x * BLOCK_SIZE
+    offsets_y = pid_y * BLOCK_SIZE
+    mask_x = offsets_x < n_rows * n_cols
+    mask_y = offsets_y < n_cols
+    x = tl.load(x_ptr + offsets_x * n_cols + offsets_y, mask=mask_x and mask_y)
+    y = tl.load(y_ptr + offsets_y, mask=mask_y)
+    sig_y = libdevice.sigmoid(y)
+    sig_y_inv = 1.0 - sig_y
+    x_plus_sig_y_inv = x + sig_y_inv
+    out = tl.maximum(x_plus_sig_y_inv, 0.0)
+    tl.store(out_ptr + offsets_x * n_cols + offsets_y, out, mask=mask_x and mask_y)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    x = x.flatten()
+    y = y.flatten()
+    grid = (triton.cdiv(x.numel(), 1024), triton.cdiv(y.numel(), 1024))
+    ref_kernel[grid](x, y, out, x.numel(), y.numel(), BLOCK_SIZE=1024)
+    out = out.reshape(x.shape)
+    return out
+```
+
+Original task:
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid_x = tl.program_id(0)
+    pid_y = tl.program_id(1)
+    row_id = pid_x * n_cols + pid_y
+    offsets_x = pid_x * BLOCK_SIZE
+    offsets_y = pid_y * BLOCK_SIZE
+    mask_x = offsets_x < n_rows * n_cols
+    mask_y = offsets_y < n_cols
+    x = tl.load(x_ptr + offsets_x * n_cols + offsets_y, mask=mask_x and mask_y)
+    y = tl.load(y_ptr + offsets_y, mask=mask_y)
+    sig_y = libdevice.sigmoid(y)
+    sig_y_inv = 1.0 - sig_y
+    x_plus_sig_y_inv = x + sig_y_inv
+    out = tl.maximum(x_plus_sig_y_inv, 0.0)
+    tl.store(out_ptr + offsets_x * n_cols + offsets_y, out, mask=mask_x and mask_y)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    x = x.flatten()
+    y = y.flatten()
+    grid = (triton.cdiv(x.numel(), 1024), triton.cdiv(y.numel(), 1024))
+    ref_kernel[grid](x, y, out, x.numel(), y.numel(), BLOCK_SIZE=1024)
+    out = out.reshape(x.shape)
+    return out
+```
+
+Explanation:
+- The `ref_kernel` function takes two 2D tensors `x` and `y` as input and computes the output tensor `out` using the `torch.relu((x * torch.sigmoid(y)))` function.
+- The `ref_kernel` function uses the `triton.jit` decorator to compile the code into a kernel.
+- The `ref_kernel` function uses the `tl.program_id` function to get the program ID for each thread block and each thread.
+- The `ref_kernel` function uses the `tl.load` function to load the values of `x` and `y` into registers.
+- The `ref_kernel` function uses the `libdevice.sigmoid` function to compute the sigmoid of `y`.
+- The `ref_kernel` function uses the `tl.maximum` function to compute the maximum of `x + sig_y_inv` and `0.0`.
+- The `ref_kernel` function uses the `tl.store` function to store the result in the output tensor `out`.
+- The `solution` function takes two 2D tensors `x` and `y` as input and launches the `ref_kernel` function using the `triton.grid` function to compute the grid size.
+- The `solution` function flattens the input tensors and calls the `ref_kernel` function with the appropriate grid size and block size.
+- The `solution` function reshapes the output tensor to the original shape and returns it.
+
+Note: The code above is a working example for a different function (x * 2.0 + 1.0). Follow the same launch conventions and use the same API guidance for the kernel. ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid_x = tl.program_id(0)
+    pid_y = tl.program_id(1)
+    row_id = pid_x * n_cols + pid_y
+    offsets_x = pid_x * BLOCK_SIZE
+    offsets_y = pid_y * BLOCK_SIZE
+    mask_x = offsets_x < n_rows * n_cols
+    mask_y = offsets_y < n_cols
+    x = tl.load(x_ptr + offsets_x * n_cols + offsets_y, mask=mask_x and mask_y)
+    y = tl.load(y_ptr + offsets_y, mask=mask_y)
+    sig_y = libdevice.sigmoid(y)
+    sig_y_inv = 1.0 - sig_y
+    x_plus_sig_y_inv = x + sig_y_inv
+    out = tl.maximum(x_plus_sig_y_inv, 0.0)
+    tl.store(out_ptr + offsets_x * n_cols + offsets_y, out, mask=mask_x and mask_y)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows = x.shape[0]
+    n_cols = x.shape[1]
+    x = x.flatten()
+    y = y.flatten()
+    grid = (triton.cdiv(n_rows * n_cols, 1024), triton.cdiv(y.numel(), 1024))
+    ref_kernel[grid](x, y, out, n_rows, n_cols, BLOCK_SIZE=1024)
+    out = out.reshape(n_rows, n_cols)
+    return out
+``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ``` ```

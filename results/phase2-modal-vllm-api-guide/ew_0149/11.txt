@@ -1,0 +1,56 @@
+- For matrix multiplication (e.g., `x @ y`), use `tl.tensordot(x, y, axes=1)`.
+- For a 1D conv, use `tl.conv(x, w, dim=0)`.
+- For a non-zero stride/offset in the last dimension, use `tl.arange(start, stop, stride)` or
+  `tl.arange(start, stop, stride, device=)`.
+- To load multiple items like `x = tl.load(x_ptr + offsets, num_items=4, mask=mask)`, call `libdevice.ldmatrix(...)`. Do not use `tl.load` in that case.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = libdevice.sigmoid(libdevice.log(libdevice.exp(x_ptr + offsets)))
+    y = libdevice.log(libdevice.exp(y_ptr + offsets))
+    z = x * y
+    z = libdevice.relu(z)
+    tl.store(out_ptr + offsets, z, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = libdevice.sigmoid(libdevice.log(libdevice.exp(x_ptr + offsets)))
+    y = libdevice.log(libdevice.exp(y_ptr + offsets))
+    z = x * y
+    z = libdevice.relu(z)
+    tl.store(out_ptr + offsets, z, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```

@@ -1,0 +1,36 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute tanh(x)
+    tanh_x = libdevice.tanh(x)
+
+    # Compute gelu(x)
+    gelu_x = x * (0.5 * (1.0 + tl.math.erf(x / 1.4142135623731)))
+
+    # Compute min(max(x, tanh_x), gelu_x)
+    result = tl.maximum(tl.minimum(x, tanh_x), gelu_x)
+
+    # Store the result
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation defines a `ref_kernel` that performs the same operations as the `ref` function in PyTorch, including `tanh`, `gelu`, and `max/min` operations. It uses the `libdevice.tanh` function to compute the hyperbolic tangent. The `solution` function launches the kernel with the appropriate grid configuration and returns the computed output tensor. ```

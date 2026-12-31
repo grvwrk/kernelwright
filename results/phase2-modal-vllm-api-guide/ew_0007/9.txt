@@ -1,0 +1,158 @@
+- The kernel will be called with the arguments `x_ptr`, `out_ptr`,
+  `n_elements`, `BLOCK_SIZE`, where `BLOCK_SIZE` is a compile-time argument.
+- `x_ptr` and `out_ptr` are pointers to the input and output data, respectively. They are
+  aligned to `tl.constexpr` block size and `n_elements` is the size of the batch.
+- `mask` is a boolean mask used to filter the elements that are within the bounds of the batch.
+- No special setups are needed for `x_ptr` and `out_ptr`, but it is important to ensure that
+  they are correctly aligned to avoid memory access violations.
+- The kernel will be launched with the grid size such that the work is evenly distributed across the number of blocks.
+- The kernel implementation should follow the guidelines for efficient GPU programming and avoid any performance bottlenecks.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def abs_max_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = x * x
+    abs_y = y * y
+    max_abs = tl.maximum(abs_x, abs_y)
+    tl.store(out_ptr + offsets, max_abs, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    abs_max_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def abs_max_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = x * x
+    abs_y = y * y
+    max_abs = tl.maximum(abs_x, abs_y)
+    tl.store(out_ptr + offsets, max_abs, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    abs_max_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def abs_max_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = x * x
+    abs_y = y * y
+    max_abs = tl.maximum(abs_x, abs_y)
+    tl.store(out_ptr + offsets, max_abs, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    abs_max_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def abs_max_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = x * x
+    abs_y = y * y
+    max_abs = tl.maximum(abs_x, abs_y)
+    tl.store(out_ptr + offsets, max_abs, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    abs_max_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def abs_max_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = x * x
+    abs_y = y * y
+    max_abs = tl.maximum(abs_x, abs_y)
+    tl.store(out_ptr + offsets, max_abs, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    abs_max_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def abs_max_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = x * x
+    abs_y = y * y
+    max_abs = tl.maximum(abs_x, abs_y)
+    tl.store(out_ptr + offsets, max_abs, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)

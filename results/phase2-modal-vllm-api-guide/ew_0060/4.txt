@@ -1,0 +1,143 @@
+- On your laptop, run for 10 seconds with:
+  `python example.py --test-torch`
+
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_kernel(x_ptr, y_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    silu = x * (1 / (1 + x * x))
+    tl.store(y_ptr + offsets, silu, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, y, n, BLOCK_SIZE=1024)
+    return y
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_kernel(x_ptr, y_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = x * (1 / (1 + x * x))
+    tl.store(y_ptr + offsets, silu, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, y, n, BLOCK_SIZE=1024)
+    return y
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_and_multiply_kernel(x_ptr, y_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = x * (1 / (1 + x * x))
+    y = tl.load(y_ptr + offsets, mask=mask)
+    output = silu * y
+    tl.store(y_ptr + offsets, output, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_and_multiply_kernel[grid](x, y, n, BLOCK_SIZE=1024)
+    return y
+``` ```python
+Given the requirements, the `solution` function and the `silu_and_multiply_kernel` are defined. The kernel computes the element-wise product of the output of `torch.nn.functional.silu(x)` and `y`. The `solution` function contiguously reserves memory for the output tensor `y` and launches the kernel with the appropriate dimensions.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_and_multiply_kernel(x_ptr, y_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = x * (1 / (1 + x * x))
+    y = tl.load(y_ptr + offsets, mask=mask)
+    output = silu * y
+    tl.store(y_ptr + offsets, output, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_and_multiply_kernel[grid](x, y, n, BLOCK_SIZE=1024)
+    return y
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_and_multiply_kernel(x_ptr, y_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = x * (1 / (1 + x * x))
+    y = tl.load(y_ptr + offsets, mask=mask)
+    output = silu * y
+    tl.store(y_ptr + offsets, output, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_and_multiply_kernel[grid](x, y, n, BLOCK_SIZE=1024)
+    return y
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_and_multiply_kernel(x_ptr, y_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = x * (1 / (1 + x * x))
+    y = tl.load(y_ptr + offsets, mask=mask)
+    output = silu * y
+    tl.store(y_ptr + offsets, output, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_and_multiply_kernel[grid](x, y, n, BLOCK_SIZE=1024)
+    return y
+```

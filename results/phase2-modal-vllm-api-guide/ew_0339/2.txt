@@ -1,0 +1,178 @@
+- Do not use `triton.ops.sigmoid`.
+- Use `tl.cdiv()` to compute the number of blocks (`triton.cdiv(x, y)` gives
+  the ceiling of the division `x / y`).
+- Use `tl.tensor` for tensors that do not fit in registers, using
+  `tl.tensor(x_ptr)` to create a tensor from a raw pointer.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdev
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = libdev.abs(x)
+    max_abs_x = libdev.maximum(abs_x, x)
+    result = x * max_abs_x
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdev
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = libdev.abs(x)
+    max_abs_x = libdev.maximum(abs_x, x)
+    result = x * max_abs_x
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdev
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = libdev.abs(x)
+    max_abs_x = libdev.maximum(abs_x, x)
+    result = x * max_abs_x
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdev
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = libdev.abs(x)
+    max_abs_x = libdev.maximum(abs_x, x)
+    result = x * max_abs_x
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdev
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = libdev.abs(x)
+    max_abs_x = libdev.maximum(abs_x, x)
+    result = x * max_abs_x
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdev
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = libdev.abs(x)
+    max_abs_x = libdev.maximum(abs_x, x)
+    result = x * max_abs_x
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdev
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = libdev.abs(x)
+    max_abs_x = libdev.maximum(abs_x, x)
+    result = x * max_abs_x
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+   

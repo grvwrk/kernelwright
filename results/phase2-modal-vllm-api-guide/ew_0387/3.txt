@@ -1,0 +1,155 @@
+- For matrix multiplication, use `tl.dot`.
+- Use `x + y` for addition; do not use `x + y` or `x.__add__(y)`
+- Use `x * y` for multiplication; do not use `x * y` or `x.__mul__(y)`
+- Use `x - y` for subtraction; do not use `x - y` or `x.__sub__(y)`
+- Use `x / y` for division; do not use `x / y` or `x.__truediv__(y)`
+- Use `x // y` for integer division; do not use `x // y` or `x.__floordiv__(y)`
+- Use `x % y` for remainder division; do not use `x % y` or `x.__mod__(y)`
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the Triton kernel
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, N: tl.constexpr):
+    # Calculate the program ID
+    pid = tl.program_id(0)
+    
+    # Calculate the offsets for each element of the matrices
+    i = pid
+    
+    # Load the values from the input pointers
+    xi = tl.load(x_ptr + i)
+    yi = tl.load(y_ptr + i)
+    zi = tl.load(z_ptr + i)
+    
+    # Perform the computation: ref(x, y, z) = min(x, -(y) + z)
+    result = tl.minimum(xi, zi - yi)
+    
+    # Store the result back to the output pointer
+    tl.store(out_ptr + i, result, mask=True)
+
+# Define the Python function to launch the kernel
+def solution(x, y, z):
+    # Ensure the input tensors are contiguous
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    
+    # Allocate memory for the output tensor
+    out = torch.empty_like(x)
+    
+    # Determine the number of elements in the matrices
+    N = x.numel()
+    
+    # Launch the kernel with the appropriate grid dimensions
+    grid = (triton.cdiv(N, 512),)
+    ref_kernel[grid](x, y, z, out, N=N)
+    
+    # Return the result tensor
+    return out
+
+# Example usage
+x = torch.tensor([1.0, 2.0, 3.0], dtype=torch.float32, device=torch.cuda.current_device())
+y = torch.tensor([-1.0, -2.0, -3.0], dtype=torch.float32, device=torch.cuda.current_device())
+z = torch.tensor([4.0, 5.0, 6.0], dtype=torch.float32, device=torch.cuda.current_device())
+
+result = solution(x, y, z)
+print(result)
+```
+
+This code snippet defines a Triton kernel `ref_kernel` that implements the `ref` function and a Python function `solution` that launches the kernel and returns the output tensor. The `ref_kernel` uses `tl.load` to load elements from the input pointers, performs the computation using `tl.minimum`, and stores the result back to the output pointer. The `solution` function ensures the input tensors are contiguous and launches the kernel with the appropriate grid dimensions. ```python
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < N
+    xi = tl.load(x_ptr + offsets, mask=mask)
+    yi = tl.load(y_ptr + offsets, mask=mask)
+    zi = tl.load(z_ptr + offsets, mask=mask)
+    result = tl.minimum(xi, zi - yi)
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 1024),)
+    ref_kernel[grid](x, y, z, out, N=N)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < N
+    xi = tl.load(x_ptr + offsets, mask=mask)
+    yi = tl.load(y_ptr + offsets, mask=mask)
+    zi = tl.load(z_ptr + offsets, mask=mask)
+    result = tl.minimum(xi, zi - yi)
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 1024),)
+    ref_kernel[grid](x, y, z, out, N=N)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < N
+    xi = tl.load(x_ptr + offsets, mask=mask)
+    yi = tl.load(y_ptr + offsets, mask=mask)
+    zi = tl.load(z_ptr + offsets, mask=mask)
+    result = tl.minimum(xi, zi - yi)
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 1024),)
+    ref_kernel[grid](x, y, z, out, N=N)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < N
+    xi = tl.load(x_ptr + offsets, mask=mask)
+    yi = tl.load(y_ptr + offsets, mask=mask)
+    zi = tl.load(z_ptr + offsets, mask=mask)
+    result = tl.minimum(xi, zi - yi)
+    tl.store(out_ptr + offsets, result,

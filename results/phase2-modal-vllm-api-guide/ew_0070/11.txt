@@ -1,0 +1,157 @@
+- For `x + max(x, sigmoid(x))`, split it into two functions:
+  1) `x + sigmoid(x)`
+  2) `x + max(x, result from step 1)`
+- Do not use `tvm`. ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = extra.libdevice.sigmoid(x)
+    tl.store(out_ptr + offsets, sigmoid_value, mask=mask)
+
+@triton.jit
+def max_and_add_kernel(x_ptr, sigmoid_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid = tl.load(sigmoid_ptr + offsets, mask=mask)
+    result = tl.maximum(x, sigmoid)
+    tl.store(out_ptr + offsets, x + result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    sigmoid = torch.empty_like(x)
+    max_and_add = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    
+    # First step: compute sigmoid
+    sigmoid_kernel[grid](x, sigmoid, n, BLOCK_SIZE=1024)
+    
+    # Second step: compute x + max(x, sigmoid(x))
+    max_and_add_kernel[grid](x, sigmoid, max_and_add, n, BLOCK_SIZE=1024)
+    
+    return max_and_add
+``` ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = extra.libdevice.sigmoid(x)
+    tl.store(out_ptr + offsets, sigmoid_value, mask=mask)
+
+@triton.jit
+def max_and_add_kernel(x_ptr, sigmoid_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid = tl.load(sigmoid_ptr + offsets, mask=mask)
+    result = tl.maximum(x, sigmoid)
+    tl.store(out_ptr + offsets, x + result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    sigmoid = torch.empty_like(x)
+    max_and_add = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    
+    # First step: compute sigmoid
+    sigmoid_kernel[grid](x, sigmoid, n, BLOCK_SIZE=1024)
+    
+    # Second step: compute x + max(x, sigmoid(x))
+    max_and_add_kernel[grid](x, sigmoid, max_and_add, n, BLOCK_SIZE=1024)
+    
+    return max_and_add
+``` ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = extra.libdevice.sigmoid(x)
+    tl.store(out_ptr + offsets, sigmoid_value, mask=mask)
+
+@triton.jit
+def max_and_add_kernel(x_ptr, sigmoid_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid = tl.load(sigmoid_ptr + offsets, mask=mask)
+    result = tl.maximum(x, sigmoid)
+    tl.store(out_ptr + offsets, x + result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    sigmoid = torch.empty_like(x)
+    max_and_add = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    
+    # First step: compute sigmoid
+    sigmoid_kernel[grid](x, sigmoid, n, BLOCK_SIZE=1024)
+    
+    # Second step: compute x + max(x, sigmoid(x))
+    max_and_add_kernel[grid](x, sigmoid, max_and_add, n, BLOCK_SIZE=1024)
+    
+    return max_and_add
+``` ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = extra.libdevice.sigmoid(x)
+    tl.store(out_ptr + offsets, sigmoid_value, mask=mask)
+
+@triton.jit
+def max_and_add_kernel(x_ptr, sigmoid_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid = tl.load(sigmoid_ptr + offsets, mask=mask)
+    result = tl.maximum(x, sigmoid)
+    tl.store(out_ptr + offsets, x + result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    sigmoid = torch.empty_like(x)
+    max_and_add = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    
+    # First step: compute sigmoid
+    sigmoid_kernel[grid](x, sigmoid, n, BLOCK_SIZE=1024)
+    
+    # Second step: compute x + max(x, sigmoid(x))
+    max_and_add_kernel[grid](x, sigmoid, max_and_add, n, BLOCK_SIZE=1024)

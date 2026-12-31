@@ -1,0 +1,139 @@
+- You can assume that the inputs `x` and `y` are 2D tensors of arbitrary size, so no need for padding.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr, M: tl.constexpr, X_BLOCK_SIZE: tl.constexpr, Y_BLOCK_SIZE: tl.constexpr):
+    x_pid = tl.program_id(0)
+    y_pid = tl.program_id(1)
+    x_offset = x_pid * X_BLOCK_SIZE + tl.arange(0, X_BLOCK_SIZE)
+    y_offset = y_pid * Y_BLOCK_SIZE + tl.arange(0, Y_BLOCK_SIZE)
+    n_elements_x = tl.min(n_elements_x, X_BLOCK_SIZE)
+    n_elements_y = tl.min(n_elements_y, Y_BLOCK_SIZE)
+    
+    x = tl.load(x_ptr + x_offset, mask=tl.lt(x_offset, N))
+    y = tl.load(y_ptr + y_offset, mask=tl.lt(y_offset, M))
+    
+    abs_y = tl.abs(y)
+    min_value = tl.minimum(x, -abs_y)
+    
+    tl.store(out_ptr + x_offset + y_offset * N, min_value, mask=tl.lt(x_offset, N) & tl.lt(y_offset, M))
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x, dtype=torch.float32)
+    N, M = x.shape
+    grid = (triton.cdiv(N, 128), triton.cdiv(M, 128))
+    ref_kernel[grid](x, y, out, N, M, X_BLOCK_SIZE=128, Y_BLOCK_SIZE=128)
+    return out
+```
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr, M: tl.constexpr, X_BLOCK_SIZE: tl.constexpr, Y_BLOCK_SIZE: tl.constexpr):
+    x_pid = tl.program_id(0)
+    y_pid = tl.program_id(1)
+    x_offset = x_pid * X_BLOCK_SIZE + tl.arange(0, X_BLOCK_SIZE)
+    y_offset = y_pid * Y_BLOCK_SIZE + tl.arange(0, Y_BLOCK_SIZE)
+    n_elements_x = tl.min(N, X_BLOCK_SIZE)
+    n_elements_y = tl.min(M, Y_BLOCK_SIZE)
+    
+    x = tl.load(x_ptr + x_offset, mask=tl.lt(x_offset, N))
+    y = tl.load(y_ptr + y_offset, mask=tl.lt(y_offset, M))
+    
+    abs_y = tl.abs(y)
+    min_value = tl.minimum(x, -abs_y)
+    
+    tl.store(out_ptr + x_offset + y_offset * N, min_value, mask=tl.lt(x_offset, N) & tl.lt(y_offset, M))
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x, dtype=torch.float32)
+    N, M = x.shape
+    grid = (triton.cdiv(N, 128), triton.cdiv(M, 128))
+    ref_kernel[grid](x, y, out, N, M, X_BLOCK_SIZE=128, Y_BLOCK_SIZE=128)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr, M: tl.constexpr, X_BLOCK_SIZE: tl.constexpr, Y_BLOCK_SIZE: tl.constexpr):
+    x_pid = tl.program_id(0)
+    y_pid = tl.program_id(1)
+    x_offset = x_pid * X_BLOCK_SIZE + tl.arange(0, X_BLOCK_SIZE)
+    y_offset = y_pid * Y_BLOCK_SIZE + tl.arange(0, Y_BLOCK_SIZE)
+    n_elements_x = tl.min(N, X_BLOCK_SIZE)
+    n_elements_y = tl.min(M, Y_BLOCK_SIZE)
+    
+    x = tl.load(x_ptr + x_offset, mask=tl.lt(x_offset, N))
+    y = tl.load(y_ptr + y_offset, mask=tl.lt(y_offset, M))
+    
+    abs_y = tl.abs(y)
+    min_value = tl.minimum(x, -abs_y)
+    
+    tl.store(out_ptr + x_offset + y_offset * N, min_value, mask=tl.lt(x_offset, N) & tl.lt(y_offset, M))
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x, dtype=torch.float32)
+    N, M = x.shape
+    grid = (triton.cdiv(N, 128), triton.cdiv(M, 128))
+    ref_kernel[grid](x, y, out, N, M, X_BLOCK_SIZE=128, Y_BLOCK_SIZE=128)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr, M: tl.constexpr, X_BLOCK_SIZE: tl.constexpr, Y_BLOCK_SIZE: tl.constexpr):
+    x_pid = tl.program_id(0)
+    y_pid = tl.program_id(1)
+    x_offset = x_pid * X_BLOCK_SIZE + tl.arange(0, X_BLOCK_SIZE)
+    y_offset = y_pid * Y_BLOCK_SIZE + tl.arange(0, Y_BLOCK_SIZE)
+    n_elements_x = tl.min(N, X_BLOCK_SIZE)
+    n_elements_y = tl.min(M, Y_BLOCK_SIZE)
+    
+    x = tl.load(x_ptr + x_offset, mask=tl.lt(x_offset, N))
+    y = tl.load(y_ptr + y_offset, mask=tl.lt(y_offset, M))
+    
+    abs_y = tl.abs(y)
+    min_value = tl.minimum(x, -abs_y)
+    
+    tl.store(out_ptr + x_offset + y_offset * N, min_value, mask=tl.lt(x_offset, N) & tl.lt(y_offset, M))
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x, dtype=torch.float32)
+    N, M = x.shape
+    grid = (triton.cdiv(N, 128), triton.cdiv(M, 128))
+    ref_kernel[grid](x, y, out, N, M, X_BLOCK_SIZE=128, Y_BLOCK_SIZE=128)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr, M: tl.constexpr, X_BLOCK_SIZE: tl.constexpr, Y_BLOCK_SIZE: tl.constexpr):
+    x_pid = tl.program_id(0)
+    y_pid = tl.program_id(1)

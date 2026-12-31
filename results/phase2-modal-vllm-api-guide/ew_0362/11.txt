@@ -1,0 +1,265 @@
+- Use `triton.cdiv(x, y)` for ceil division between `x` and `y`.
+- Use `tl.arange(0, BLOCK_SIZE)` for local thread id inside a block.
+- Use `tl.load(ptr, mask)` to load elements from global memory to local memory.
+- Use `tl.store(ptr, value, mask)` to store elements from local memory to global memory.
+- Use `tl.where(pred, x, y)` to compute `x` if `pred` is true, otherwise compute `y`; do not use `torch.where`.
+- Use `tl.maximum(value_a, value_b)` to compute the maximum of `value_a` and `value_b`; do not use `torch.max`.
+- Use `tl.minimum(value_a, value_b)` to compute the minimum of `value_a` and `value_b`; do not use `torch.min`.
+- Use `tl.sum(value)` to compute the sum of elements in a tensor; do not use `torch.sum`.
+- Use `tl.prod(value)` to compute the product of elements in a tensor; do not use `torch.prod`.
+- Use `tl.any(value)` to check if any element of a tensor is true; do not use `torch.any`.
+- Use `tl.all(value)` to check if all elements of a tensor are true; do not use `torch.all`.
+- Use `tl.cast(value, data_type)` to cast elements of a tensor from one data type to another; do not use `torch.type_as` or `torch.to`.
+- Use `tl.reduce(value, axis, op)` to perform a reduction operation (e.g., sum, prod) along a specified axis; do not use `torch.reduce` or `torch.linalg.reduce`.
+- Use `tl.take_along_axis(value, indices, axis)` to select elements from a tensor along a specified axis using indices; do not use `torch.take_along_axis`.
+- Use `tl.scatter_along_axis(value, indices, axis)` to update elements in a tensor along a specified axis using indices; do not use `torch.scatter_along_axis`.
+- Use `tl.sort(value, axis)` to sort elements in a tensor along a specified axis; do not use `torch.sort`.
+- Use `tl.unique(value, axis)` to get unique elements in a tensor along a specified axis; do not use `torch.unique`.
+- Use `tl.manual_seed(seed)` to set the random seed for the current process; do not use `torch.manual_seed`.
+- Use `tl.random_uniform(low, high, shape)` to generate random uniform values between `low` and `high` with the specified shape; do not use `torch.rand`.
+
+remember to use the same launch conventions as the previous example: `solution` takes float32 cuda tensors of shape (rows, cols), arbitrary sizes (not only powers of two); `grid` is computed using `triton.cdiv(n_elements, BLOCK_SIZE)`, where `n_elements` is the product of the tensor's dimensions. The kernel should be launched with `grid` and `BLOCK_SIZE` as arguments. triton.cdiv(x, y) is a helper function that performs ceil division.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    out = tl.where(mask, tl.minimum(tl.sigmoid(x), y) * tl.abs(x), 0.0)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous().cuda()
+    y = y.contiguous().cuda()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out.cpu()
+
+``` ```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```

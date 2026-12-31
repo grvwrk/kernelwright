@@ -1,0 +1,37 @@
+- The kernel must operate on contiguous memory.
+- Assume the input shape is (rows, cols), and assume rows >= cols.
+- Do not use `torch.ops` inside the kernel.
+
+Let's implement the `ref` function using Triton:
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute relu(x) with tanh
+    relu_x = libdevice.tanh(x)
+    
+    # Compute (relu(x) - x)
+    result = relu_x - x
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation uses the `libdevice.tanh` function to compute the ReLU of `x` and then performs the subtraction to compute `(relu(x) - x)`. The kernel operates on contiguous memory and assumes the input shape is (rows, cols), with rows >= cols. ``` ``` ```

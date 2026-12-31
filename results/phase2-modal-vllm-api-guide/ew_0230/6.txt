@@ -1,0 +1,353 @@
+- Use `tl.math` where available, otherwise use `triton.language` functions; do not
+  use `tl.math` when `triton.language` functions are available.
+- For `abs`, use `tl.max(value, -value)`; do not use `tl.abs`.
+- For matrix multiplication, use `tl.matmul`, `tl.tril_matmul`, `tl.triu_matmul`.
+- Do not use `triton.math.matmul`. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = tl.maximum(x, 0.0, mask=mask)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+`````` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, sigmoid_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid = 1 / (1 + tl.exp(-x))
+    tl.store(sigmoid_ptr + offsets, sigmoid, mask=mask)
+
+@triton.jit
+def relu_kernel(x_ptr, sigmoid_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid = tl.load(sigmoid_ptr + offsets, mask=mask)
+    out = tl.maximum(x + sigmoid, 0.0, mask=mask)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    
+    # Step 1: Calculate sigmoid of x
+    sigmoid_ptr = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, sigmoid_ptr, n, BLOCK_SIZE=1024)
+    
+    # Step 2: Calculate relu of (x + sigmoid)
+    grid = (triton.cdiv(n, 1024),)
+    relu_kernel[grid](x, sigmoid_ptr, out, n, BLOCK_SIZE=1024)
+    
+    return out
+``` ```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python

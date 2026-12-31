@@ -1,0 +1,61 @@
+- For `torch.relu`, do not use any torch ops.
+- For `torch.cat`, do not use any torch ops.
+- Do not use `torch.no_grad()`.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.maximum(x, 0.0), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+To implement the `ref` function using Triton, we need to create a @triton.jit kernel and a Python function to launch it. The `ref` function uses two ReLU activations. Here's how you can do it:
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.maximum(x, 0.0), mask=mask)
+    tl.store(out_ptr + offsets, tl.maximum(tl.maximum(x, 0.0), 0.0), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+- **`ref_kernel`**: This kernel takes the input tensor `x_ptr`, an output tensor `out_ptr`, and the number of elements `n_elements`. It uses `tl.maximum` to apply the ReLU function twice.
+  - First, `tl.maximum(x, 0.0)` applies the first ReLU.
+  - Then, `tl.maximum(tl.maximum(x, 0.0), 0.0)` applies the second ReLU.
+- **`solution`**: This function initializes the input tensor `x`, allocates an output tensor `out`, and launches the `ref_kernel` with the appropriate grid and block size.
+- **`triton.cdiv(n, BLOCK_SIZE)`**: This function calculates the number of blocks needed to process all the elements in the tensor.
+
+This implementation should correctly compute the `ref` function using Triton. Note that the block size is set to 1024, which is a common choice for performance. Adjust the block size based on your specific hardware and requirements.

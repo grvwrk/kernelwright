@@ -1,0 +1,142 @@
+- For hyperbolic functions, call the corresponding functions and pass them values.
+- A float32 as an argument to a function with an `f` suffix (e.g., `libdevice.sinf(value)`) is expected to have an explicit `f` suffix.
+- A float32 as an argument to a function with an `l` suffix (e.g., `libdevice.asinl(value)`) is expected to have an explicit `l` suffix.
+- For hello or reference modules, use `libdevice.hello()` or `libdevice.reference()` inside the `@triton.jit` kernel.
+- Do not use `fopen`, `fread`, or `fwrite`.
+- Do not use `math` module.
+- Do not use `libdevice.acosf(value)` from `triton.language.extra.cuda`.
+- Do not use `triton.tensor_ops.matmul` or `triton.tensor_ops.tril`
+- Do not use `triton.backend_config` or `triton.config`
+- Do not use `triton.backend_config.scratchpad`
+- Do not use `triton.utils`
+- Do not use `triton.keras`
+- Do not use `triton.ops.sigmoid`, `triton.ops.cosh`, `triton.ops.tanh`, `triton.ops.log`, `triton.ops.exp`, `triton.ops.sqrt`
+- Do not use `triton.linalg.matmul`, `triton.linalg.tril`
+- Do not use `triton.backend_config.scratchpad`, `triton.config`
+- Do not use `triton.utils`, `triton.keras`
+- Do not use `triton.ops.sigmoid`, `triton.ops.cosh`, `triton.ops.tanh`, `triton.ops.log`, `triton.ops.exp`, `triton.ops.sqrt`
+- Do not use `triton.linalg.matmul`, `triton.linalg.tril`
+- Do not use `triton.backend_config.scratchpad`, `triton.config`
+- Do not use `triton.utils`, `triton.keras` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // cols
+    col = pid % cols
+    x = tl.load(x_ptr + row * cols + col)
+    y = tl.load(y_ptr + row * cols + col)
+    out = x - tl.maximum(y, 0.0)
+    tl.store(out_ptr + row * cols + col, out)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_elements = x.numel()
+    rows = x.shape[0]
+    cols = x.shape[1]
+    grid = (triton.cdiv(n_elements, 1024),)
+    ref_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), rows=rows, cols=cols)
+    return out
+```
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // cols
+    col = pid % cols
+    x = tl.load(x_ptr + row * cols + col)
+    y = tl.load(y_ptr + row * cols + col)
+    out = x - tl.maximum(y, 0.0)
+    tl.store(out_ptr + row * cols + col, out)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_elements = x.numel()
+    rows = x.shape[0]
+    cols = x.shape[1]
+    grid = (triton.cdiv(n_elements, 1024),)
+    ref_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), rows=rows, cols=cols)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // cols
+    col = pid % cols
+    x = tl.load(x_ptr + row * cols + col)
+    y = tl.load(y_ptr + row * cols + col)
+    out = x - tl.maximum(y, 0.0)
+    tl.store(out_ptr + row * cols + col, out)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_elements = x.numel()
+    rows = x.shape[0]
+    cols = x.shape[1]
+    grid = (triton.cdiv(n_elements, 1024),)
+    ref_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), rows=rows, cols=cols)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // cols
+    col = pid % cols
+    x = tl.load(x_ptr + row * cols + col)
+    y = tl.load(y_ptr + row * cols + col)
+    out = x - tl.maximum(y, 0.0)
+    tl.store(out_ptr + row * cols + col, out)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_elements = x.numel()
+    rows = x.shape[0]
+    cols = x.shape[1]
+    grid = (triton.cdiv(n_elements, 1024),)
+    ref_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), rows=rows, cols=cols)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // cols
+    col = pid % cols
+    x = tl.load(x_ptr + row * cols + col)
+    y = tl.load(y_ptr + row * cols + col)
+    out = x - tl.maximum(y, 0.0)
+    tl.store(out_ptr + row * cols + col, out)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_elements = x.numel()
+    rows = x.shape[0]
+    cols = x.shape[

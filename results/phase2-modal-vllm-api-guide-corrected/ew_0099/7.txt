@@ -1,0 +1,27 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, ref_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Calculate relu(x) using max
+    relu_x = tl.maximum(x, 0.0)
+    # Calculate relu(x) ** 2
+    relu_x_squared = relu_x * relu_x
+    # Calculate the final result: relu(x) ** 2 - x
+    ref = relu_x_squared - x
+    tl.store(ref_ptr + offsets, ref, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    ref = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, ref, n, BLOCK_SIZE=1024)
+    return ref
+``` ```

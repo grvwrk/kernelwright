@@ -1,0 +1,65 @@
+- Do not use any torch ops.
+- Do not use any CUDA intrinsics that require a source operand.
+- Do not use any `libdevice` functions not specifically mentioned above.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    y = tl.load(y_ptr + offsets, mask=mask)
+    exp = libdevice.exp(y)
+    out = tl.load(out_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, exp / (1.0 + exp), mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](y, out, n, BLOCK_SIZE=1024)
+    return (x - out)
+```
+
+Certainly! Below is the Triton kernel that implements the `ref` function:
+
+```python
+import torch
+import triton
+import triton.language as tl
+import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    exp = libdevice.exp(y)
+    out = tl.load(out_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, x - (exp / (1.0 + exp)), mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+- **Kernel (`ref_kernel`)**: This kernel takes three pointers (`x_ptr`, `y_ptr`, `out_ptr`) and a number of elements (`n_elements`). It uses `tl.program_id(0)` to get the program ID, which is used for indexing.
+- **Offsets**: `offsets` is calculated based on the program ID to determine the starting index for each block of elements.
+- **Mask**: `mask` ensures that only valid elements are processed, preventing out-of-bounds accesses.
+- **Loading and Storing**: `tl.load` is used to load values from the input pointers, and `tl.store` is used to store results back to the output pointer.
+- **Tanh Calculation**: The kernel uses `libdevice.exp` to compute the exponent of `y`, and then computes the sigmoid using the formula \( \frac{e^y}{1 + e^y} \).
+- **Output Calculation**: The final output is computed as \( x - \frac{e^y}{1 + e^y} \).
+
+This kernel should work for tensors of arbitrary sizes. The `BLOCK_SIZE` is set to 1024, but you can adjust it based on your specific needs and hardware characteristics. The `solution` function ensures that the tensor is contiguous and launches the kernel with the correct grid size.

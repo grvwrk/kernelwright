@@ -1,0 +1,87 @@
+- For a single-op kernel like `x * 2.0 + 1.0`, use `tl.store(out_ptr + offsets, x * 2.0 + 1.0, mask=mask)`.
+- For a double-op kernel like `x * 2.0 + y * 3.0`, use `tl.store(out_ptr + offsets, x * 2.0 + y * 3.0, mask=mask)`.
+- For a ternary/op kernel like `ref(x, y, z)`, use nested `tl.maximum` or `tl.minimum` calls; do not use `tl.select`.
+- For a kernel that requires both read and write from the same address, use `mask=mask` when calling `tl.store` and `tl.load`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    a = tl.maximum(x, -y)
+    b = tl.maximum(a, z)
+    tl.store(out_ptr + offsets, b, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    a = tl.maximum(x, -y)
+    b = tl.maximum(a, z)
+    tl.store(out_ptr + offsets, b, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    a = tl.maximum(x, -y)
+    b = tl.maximum(a, z)
+    tl.store(out_ptr + offsets, b, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+````````

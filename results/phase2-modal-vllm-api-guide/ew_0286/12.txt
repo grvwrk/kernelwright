@@ -1,0 +1,179 @@
+- Functions like `tanh`, `max`, `pow`, and `sqrt` from `triton.language` are OK.
+- Functions like `sqrt`, `max`, and `pow` from `triton.language.extra.cuda` are OK.
+- You may use `libdevice` for functions like `sin`, `cos`, and `tan`. Do not use
+  `triton.ops`.
+- Arithmetic operations (`+`, `-`, `*`, `/`) are OK in triton kernel.
+- For `x * 2 + 1`, use `x + x + 1` instead of `x * 2 + 1` to avoid overflow.
+- For `x / 2 + y`, use `x + y - x // 2` to avoid overflow.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Use libdevice for abs and -x
+    abs_x = libdevice.abs(-(x))
+    neg_x = libdevice.neg(x)
+    abs_neg_x = libdevice.abs(neg_x)
+    
+    # Calculate the result
+    result = -((abs_neg_x + x))
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Use libdevice for abs and -x
+    abs_x = libdevice.abs(-(x))
+    neg_x = libdevice.neg(x)
+    abs_neg_x = libdevice.abs(neg_x)
+    
+    # Calculate the result
+    result = -((abs_neg_x + x))
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Use libdevice for abs and -x
+    abs_x = libdevice.abs(-(x))
+    neg_x = libdevice.neg(x)
+    abs_neg_x = libdevice.abs(neg_x)
+    
+    # Calculate the result
+    result = -((abs_neg_x + x))
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Use libdevice for abs and -x
+    abs_x = libdevice.abs(-(x))
+    neg_x = libdevice.neg(x)
+    abs_neg_x = libdevice.abs(neg_x)
+    
+    # Calculate the result
+    result = -((abs_neg_x + x))
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Use libdevice for abs and -x
+    abs_x = libdevice.abs(-(x))
+    neg_x = libdevice.neg(x)
+    abs_neg_x = libdevice.abs(neg_x)
+    
+    # Calculate the result
+    result = -((abs_neg_x + x))
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Use libdevice for abs and -x
+    abs_x = libdevice.abs(-(x))
+    neg_x = libdevice.neg(x)
+    abs_neg_x = libdevice.abs(neg_x)
+    
+    # Calculate the result
+    result = -((abs_neg_x + x

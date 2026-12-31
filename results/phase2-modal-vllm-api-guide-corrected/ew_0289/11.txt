@@ -1,0 +1,140 @@
+
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)  # Load x into registers
+    
+    # Perform the computation
+    relu = tl.maximum(x, 0.0)  # Apply ReLU
+    quadratic_term = relu * relu  # Compute the quadratic term
+    result = x - quadratic_term  # Compute the final result
+    
+    tl.store(out_ptr + offsets, result, mask=mask)  # Store the result back to out
+
+def solution(x):
+    x = x.contiguous()  # Ensure x is contiguous for CUDA operations
+    out = torch.empty_like(x)  # Create an output tensor of the same shape as x
+    n = x.numel()  # Get the number of elements in x
+    grid = (triton.cdiv(n, 1024),)  # Calculate the grid dimensions for the kernel
+    ref_kernel[grid](x_ptr=x, out_ptr=out_ptr=out, n_elements=n, BLOCK_SIZE=1024)  # Call the kernel
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)  # Load x into registers
+    
+    # Compute the quadratic term: relu * relu
+    relu = tl.maximum(x, 0.0)  # Apply ReLU
+    quadratic_term = relu * relu  # Compute the quadratic term
+    
+    # Compute the final result: x - quadratic_term
+    result = x - quadratic_term  # Compute the final result
+    
+    tl.store(out_ptr + offsets, result, mask=mask)  # Store the result back to out
+
+def solution(x):
+    x = x.contiguous()  # Ensure x is contiguous for CUDA operations
+    out = torch.empty_like(x)  # Create an output tensor of the same shape as x
+    n = x.numel()  # Get the number of elements in x
+    grid = (triton.cdiv(n, 1024),)  # Calculate the grid dimensions for the kernel
+    ref_kernel[grid](x_ptr=x, out_ptr=out_ptr=out, n_elements=n, BLOCK_SIZE=1024)  # Call the kernel
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)  # Load x into registers
+    
+    # Compute the quadratic term: relu * relu
+    relu = tl.maximum(x, 0.0)  # Apply ReLU
+    quadratic_term = relu * relu  # Compute the quadratic term
+    
+    # Compute the final result: x - quadratic_term
+    result = x - quadratic_term  # Compute the final result
+    
+    tl.store(out_ptr + offsets, result, mask=mask)  # Store the result back to out
+
+def solution(x):
+    x = x.contiguous()  # Ensure x is contiguous for CUDA operations
+    out = torch.empty_like(x)  # Create an output tensor of the same shape as x
+    n = x.numel()  # Get the number of elements in x
+    grid = (triton.cdiv(n, 1024),)  # Calculate the grid dimensions for the kernel
+    ref_kernel[grid](x_ptr=x, out_ptr=out_ptr=out, n_elements=n, BLOCK_SIZE=1024)  # Call the kernel
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)  # Load x into registers
+    
+    # Compute the quadratic term: relu * relu
+    relu = tl.maximum(x, 0.0)  # Apply ReLU
+    quadratic_term = relu * relu  # Compute the quadratic term
+    
+    # Compute the final result: x - quadratic_term
+    result = x - quadratic_term  # Compute the final result
+    
+    tl.store(out_ptr + offsets, result, mask=mask)  # Store the result back to out
+
+def solution(x):
+    x = x.contiguous()  # Ensure x is contiguous for CUDA operations
+    out = torch.empty_like(x)  # Create an output tensor of the same shape as x
+    n = x.numel()  # Get the number of elements in x
+    grid = (triton.cdiv(n, 1024),)  # Calculate the grid dimensions for the kernel
+    ref_kernel[grid](x_ptr=x, out_ptr=out_ptr=out, n_elements=n, BLOCK_SIZE=1024)  # Call the kernel
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)  # Load x into registers
+    
+    # Compute the quadratic term: relu * relu
+    relu = tl.maximum(x, 0.0)  # Apply ReLU
+    quadratic_term = relu * relu  # Compute the quadratic term
+    
+    # Compute the final result: x - quadratic_term
+    result = x - quadratic_term  # Compute the final result
+    
+    tl.store(out_ptr + offsets, result, mask=mask)  # Store the result back to out
+
+def solution(x):
+    x = x.contiguous()  # Ensure x is contiguous for CUDA operations
+    out = torch.empty_like(x)  # Create an output tensor of the same shape as x
+    n = x.numel()  # Get the number of elements in x
+    grid = (triton.cdiv(n, 1024),)  # Calculate the grid dimensions for the kernel
+    ref_kernel[grid](x_ptr=x, out_ptr=out_ptr=out, n_elements=n, BLOCK_SIZE=102

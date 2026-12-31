@@ -1,0 +1,30 @@
+- Do not use `triton.math`.
+- Use `block id` and `program id` for parallelism within a block and within a kernel, respectively.
+- Use `tl.arange(0, BLOCK_SIZE)` to get an array of `BLOCK_SIZE` indices.
+- Use `tl.load(x_ptr + offsets)` and `tl.store(out_ptr + offsets)` to load values from and store values to memory.
+- Use `tl.exec_mask(mask)` to apply a mask to the data loaded in memory. ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def silu_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu_result = libdevice.silu(x)
+    y_plus_silu = tl.load(y_ptr + offsets, mask=mask)
+    out = silu_result * y_plus_silu
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

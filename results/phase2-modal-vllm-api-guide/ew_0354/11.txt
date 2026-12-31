@@ -1,0 +1,38 @@
+- For sigmoid, use `tl.sigmoid(value)`;
+  do not use `tl.math.sigmoid`.
+- Do not do any operations in Python, everything must be in the kernel.
+- For `sin`, `cos`, `tan`, use `libdevice` (`libdevice.sin(value)`,
+  `libdevice.cos(value)`, `libdevice.tan(value)`); do not use `tl.sin`,
+  `tl.cos`, `tl.math.sin`, `tl.math.cos`, `tl.math.tan`.
+```python
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    out = -((tl.sigmoid(x) + y))
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    # Ensure x and y are contiguous
+    x = x.contiguous()
+    y = y.contiguous()
+    # Create an output tensor with the same shape as x
+    out = torch.empty_like(x)
+    # Calculate the number of elements in the tensor
+    n = x.numel()
+    # Define the grid for launching the kernel
+    grid = (triton.cdiv(n, 1024),)
+    # Launch the kernel
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```

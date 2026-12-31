@@ -1,0 +1,143 @@
+- Do not use `triton.nn`.
+- Use `tl.arange` for looping over ranges within each block.
+- Use `mask` to skip non-existing elements in the tensor.
+- Use `tl.load` to load elements from the tensor.
+- Use `tl.store` to store elements in the tensor.
+- For `tl.math.max` and `tl.math.abs`, use `tl.maximum` and `tl.abs` for simplicity.
+- Use `triton.cdiv(n, BLOCK_SIZE)` to determine the number of blocks for a grid.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_part = tl.maximum(x, 0.0)
+    abs_relu_part_squared = tl.maximum(abs(relu_part ** 2), 0.0)
+    
+    out = tl.maximum(relu_part, abs_relu_part_squared)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel implements the `ref` function using Triton, which is designed to run efficiently on NVIDIA GPUs. The kernel processes the input tensor in chunks of 1024 elements per block, computes the `relu` and `abs` operations on each element, squares the `abs` result, and then takes the maximum of the `relu` and squared `abs` results. The final result is stored back to the output tensor. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_part = tl.maximum(x, 0.0)
+    abs_relu_part_squared = tl.maximum(abs(relu_part ** 2), 0.0)
+    
+    out = tl.maximum(relu_part, abs_relu_part_squared)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel implements the `ref` function using Triton, which is designed to run efficiently on NVIDIA GPUs. The kernel processes the input tensor in chunks of 1024 elements per block, computes the `relu` and `abs` operations on each element, squares the `abs` result, and then takes the maximum of the `relu` and squared `abs` results. The final result is stored back to the output tensor. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_part = tl.maximum(x, 0.0)
+    abs_relu_part_squared = tl.maximum(abs(relu_part ** 2), 0.0)
+    
+    out = tl.maximum(relu_part, abs_relu_part_squared)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel implements the `ref` function using Triton, which is designed to run efficiently on NVIDIA GPUs. The kernel processes the input tensor in chunks of 1024 elements per block, computes the `relu` and `abs` operations on each element, squares the `abs` result, and then takes the maximum of the `relu` and squared `abs` results. The final result is stored back to the output tensor. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_part = tl.maximum(x, 0.0)
+    abs_relu_part_squared = tl.maximum(abs(relu_part ** 2), 0.0)
+    
+    out = tl.maximum(relu_part, abs_relu_part_squared)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel implements the `ref` function using Triton, which is designed to run efficiently on NVIDIA GPUs. The kernel processes the input tensor in chunks of 1024 elements per block, computes the `relu` and `abs` operations on each element, squares the `abs` result, and then takes the maximum of the `relu` and squared `abs` results. The final result is stored back to the output tensor. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_part = tl.maximum(x, 0.0)
+    abs_relu_part_squared = tl.maximum(abs(relu_part ** 2), 0.0)
+    
+    out = tl.maximum(relu_part, abs_relu_part_squared)
+    
+    tl.store(out_ptr + offsets

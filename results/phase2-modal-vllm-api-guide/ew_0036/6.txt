@@ -1,0 +1,35 @@
+- Use `tl.where` to conditionally compute values, but do not use
+  `torch.where` or any other torch ops.
+- Do not use `triton.ops.sigmoid` or `tl.sigmoid`.
+- Use `tl.load` to load a value from a given pointer.
+- Use `tl.store` to store a value to a given pointer.
+- Use `tl.arange` to generate a range of numbers.
+- Use `tl.sum` to compute the sum of values in a given range.
+- Use `tl.max` to compute the maximum value in a given range.
+- Use `tl.constexpr` to define a constant expression.
+- Use `triton.cdiv(n, m)` to compute the ceiling of `n / m`.
+- Use `triton.fdiv(n, m)` to compute the floating-point division of `n / m`.
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_lib
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, (torch.abs(x) - -(x)), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

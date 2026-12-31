@@ -1,0 +1,69 @@
+- Do not use `triton.more`.
+- Do not use `torch.special.expm1`.
+- For cosine function, import `extra.cos` and use `extra.cos(value)`
+
+To implement the given PyTorch function `ref(x, y, z)` in Triton, we need to translate the operations step by step. Here's how you can do it:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load x, y, z
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Compute relu(x) ** 2
+    relu_x_squared = tl.maximum(x, 0.0) * tl.maximum(x, 0.0)
+    
+    # Compute minimum(relu_x_squared, y)
+    min_relu_x_squared_and_y = tl.minimum(relu_x_squared, y)
+    
+    # Compute min_relu_x_squared_and_y * z
+    out = min_relu_x_squared_and_y * z
+    
+    # Store the result
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024)
+y = torch.rand(1024, 1024)
+z = torch.rand(1024, 1024)
+result = solution(x, y, z)
+print(result)
+```
+
+### Explanation:
+
+1. **Input Load**: We load the input tensors `x`, `y`, and `z` into Triton's registers.
+
+2. **ReLU and Square**: We use `tl.maximum(x, 0.0)` to compute the ReLU of `x`, and then multiply it by itself to get `relu_x_squared`.
+
+3. **Minimum Calculation**: We use `tl.minimum(relu_x_squared, y)` to get the minimum between `relu_x_squared` and `y`.
+
+4. **Output Calculation**: We multiply the result of the minimum calculation by `z` to get the final output.
+
+5. **Store Output**: We store the result back into the output tensor using `tl.store`.
+
+6. **Grid and Launch**: We define the grid size based on the number of elements and launch the kernel with the specified block size.
+
+This code should correctly implement the `ref` function in Triton. Note that the triton.jit is invoked with the appropriate parameters, and the grid size is derived from the number of elements. Adjust the grid size as needed for your specific use case.

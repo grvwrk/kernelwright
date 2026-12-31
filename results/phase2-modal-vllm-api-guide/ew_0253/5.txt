@@ -1,0 +1,59 @@
+- Use `tl.arange` to create an array of indices, e.g.,
+  `indices = tl.arange(0, n_elements)`; do not use `torch.arange`.
+- Use `tl.load` to load elements from a pointer+offset; do not use `x[pid]`.
+- Use `tl.store` to write elements from a pointer+offset; do not use
+  `x[pid] = value`.
+- Use `n_elements = tl.sum(mask)` to compute the total number of elements
+  in the mask.
+
+Triton API guidance for the solution function:
+- Use `triton.cdiv(n, BLOCK_SIZE)` to compute the number of blocks
+  needed for a tensor of size `n` and block size `BLOCK_SIZE`; do not
+  use `n // BLOCK_SIZE`.
+- If the tensor size is not a multiple of the block size, use the incomplete
+  last block. This means having fewer elements than the block size in the last
+  block. Use `tl.sum(mask)` to compute the total number of elements in the
+  mask; do not use `n % BLOCK_SIZE`.
+- If you do not need a mask, use `n_elements = n`; do not use `tl.sum(mask)`.
+
+Triton API guidance for the kernel loading:
+- Pass the data pointer to the kernel as a parameter, for example,
+  `x_ptr = x.data_ptr()`, and load the data using `tl.load`; do not use
+  `x`.
+- Pass the output data pointer to the kernel as a parameter, for example,
+  `out_ptr = out.data_ptr()`, and store the data using `tl.store`; do not
+  use `out`.
+
+Triton API guidance for the kernel grid:
+- Use the `triton.cdiv` function to compute the number of blocks needed for a tensor of size `n` and block size `BLOCK_SIZE`; do not use `n // BLOCK_SIZE`. ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def sigmoid_min_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = tl.select(mask, x.abs(), 0.0)
+    abs_y = tl.select(mask, y.abs(), 0.0)
+    min_abs = libdevice.minimum(abs_x, abs_y)  # Use libdevice.tanh
+    sig_min_abs = libdevice.sigmoid(min_abs)  # Use libdevice.tanh
+    tl.store(out_ptr + offsets, sig_min_abs, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_min_abs_kernel[grid](x.data_ptr(), y.data_ptr(), out.data_ptr(), n, BLOCK_SIZE=1024)
+    return out
+```
+
+This solution defines a Triton kernel that implements the `ref` function, which computes the element-wise minimum of the absolute values of `x` and `y`, and then applies the sigmoid function to the result. The kernel uses `libdevice.tanh` for the ReLU and sigmoid operations. The `solution` function launches the kernel and returns the output tensor. ```python
+```python
+```

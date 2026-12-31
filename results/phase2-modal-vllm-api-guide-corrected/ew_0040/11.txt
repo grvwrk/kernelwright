@@ -1,0 +1,38 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_and_sigmoid_kernel(x_ptr, gelu_out_ptr, sigmoid_out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Perform element-wise operations
+    gelu_value = 0.5 * x * (1.0 + tl.tanh(x / 3.0))
+    sigmoid_value = 1.0 / (1.0 + tl.exp(-x))
+
+    tl.store(gelu_out_ptr + offsets, gelu_value, mask=mask)
+    tl.store(sigmoid_out_ptr + offsets, sigmoid_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    gelu_out = torch.empty_like(x)
+    sigmoid_out = torch.empty_like(x)
+
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_and_sigmoid_kernel[grid](x, gelu_out, sigmoid_out, n, BLOCK_SIZE=1024)
+
+    # Combine outputs
+    result = gelu_out + sigmoid_out
+
+    return result
+
+# Example usage
+x = torch.randn(1024, 1024)
+output = solution(x)
+print(output)
+``` ```

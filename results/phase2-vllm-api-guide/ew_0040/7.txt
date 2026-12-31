@@ -1,0 +1,176 @@
+- Use `tl.store` for writing only; do not use `out_ptr[:] = ...`.
+
+Triton API guidance for the solution function:
+- The kernel launches with `triton.cdiv` to determine how many iterations
+  are needed. For the example of `x * 2.0 + 1.0`, it would be
+  `triton.cdiv(x.numel(), BLOCK_SIZE)`, which means that the kernel
+  will be launched `n // BLOCK_SIZE` times if `n` is the total number of
+  elements in the tensor. If `n` is not divisible by `BLOCK_SIZE`, you
+  should add an additional block to handle the remaining elements.
+- The total output tensor has the same shape as the input tensor `x`.
+- The input tensor `x` and the output tensor `out` are both contiguous
+  and must have the same shape.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute gelu using tanh and squeeze
+    gelu = tl.tanh(x) * (1 + 0.044715 * x ** 3)
+    sigmoid = tl.sigmoid(x)
+    tl.store(out_ptr + offsets, gelu + sigmoid, mask=mask)
+
+@torch.no_grad()
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute gelu using tanh and squeeze
+    gelu = tl.tanh(x) * (1 + 0.044715 * x ** 3)
+    sigmoid = tl.sigmoid(x)
+    tl.store(out_ptr + offsets, gelu + sigmoid, mask=mask)
+
+@torch.no_grad()
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute gelu using tanh and squeeze
+    gelu = tl.tanh(x) * (1 + 0.044715 * x ** 3)
+    sigmoid = tl.sigmoid(x)
+    tl.store(out_ptr + offsets, gelu + sigmoid, mask=mask)
+
+@torch.no_grad()
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024), )
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute gelu using tanh and squeeze
+    gelu = tl.tanh(x) * (1 + 0.044715 * x ** 3)
+    sigmoid = tl.sigmoid(x)
+    tl.store(out_ptr + offsets, gelu + sigmoid, mask=mask)
+
+@torch.no_grad()
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024), )
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute gelu using tanh and squeeze
+    gelu = tl.tanh(x) * (1 + 0.044715 * x ** 3)
+    sigmoid = tl.sigmoid(x)
+    tl.store(out_ptr + offsets, gelu + sigmoid, mask=mask)
+
+@torch.no_grad()
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024), )
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute gelu using tanh and squeeze
+    gelu = tl.tanh(x) * (1 + 0.044715 * x ** 3)
+    sigmoid = tl.sigmoid(x)
+    tl.store(out_ptr + offsets, gelu + sigmoid, mask=mask)
+
+@torch.no_grad()
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.num

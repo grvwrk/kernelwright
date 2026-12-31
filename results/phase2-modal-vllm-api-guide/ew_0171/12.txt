@@ -1,0 +1,156 @@
+- Floating-point comparison should be using the C-style
+  operators: `==`, `!=`, `<`, `<=`, `>`, `>=`.
+- For integer comparisons, use `==`, `!=`, `<`, `<=`, `>`, `>=`, `&`, `|`
+  `~`, `&&`, `||`, `!`.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // cols
+    col_id = pid % cols
+    
+    if row_id >= rows or col_id >= cols:
+        return
+    
+    x = tl.load(x_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+    y = tl.load(y_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+    
+    tl.store(out_ptr + row_id * cols + col_id, tl.minimum((x * y), y), mask=row_id < rows and col_id < cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, rows=x.shape[0], cols=x.shape[1], BLOCK_SIZE=1024)
+    return out
+```
+
+In the provided code block, replace the placeholders with the correct shape information and other necessary details to conform to the requirements for the given PyTorch function `ref`. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // cols
+    col_id = pid % cols
+    
+    if row_id >= rows or col_id >= cols:
+        return
+    
+    x = tl.load(x_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+    y = tl.load(y_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+    
+    # Calculate x * y using integer multiplication
+    product = x * y
+    
+    # Use bitwise AND to ensure the result does not exceed the original y value
+    mask = product <= y
+    tl.store(out_ptr + row_id * cols + col_id, tl.where(mask, product, y), mask=row_id < rows and col_id < cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, rows=x.shape[0], cols=x.shape[1], BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // cols
+    col_id = pid % cols
+    
+    if row_id >= rows or col_id >= cols:
+        return
+    
+    x = tl.load(x_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+    y = tl.load(y_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+    
+    # Calculate x * y using integer multiplication
+    product = x * y
+    
+    # Use bitwise AND to ensure the result does not exceed the original y value
+    mask = product <= y
+    tl.store(out_ptr + row_id * cols + col_id, tl.where(mask, product, y), mask=row_id < rows and col_id < cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, rows=x.shape[0], cols=x.shape[1], BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // cols
+    col_id = pid % cols
+    
+    if row_id >= rows or col_id >= cols:
+        return
+    
+    x = tl.load(x_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+    y = tl.load(y_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+    
+    # Calculate x * y using integer multiplication
+    product = x * y
+    
+    # Use bitwise AND to ensure the result does not exceed the original y value
+    mask = product <= y
+    tl.store(out_ptr + row_id * cols + col_id, tl.where(mask, product, y), mask=row_id < rows and col_id < cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, rows=x.shape[0], cols=x.shape[1], BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // cols
+    col_id = pid % cols
+    
+    if row_id >= rows or col_id >= cols:
+        return
+    
+    x = tl.load(x_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+    y = tl.load(y_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+    
+    # Calculate x * y using integer multiplication
+    product = x * y
+    
+    # Use bitwise AND to ensure the result does not exceed the original y value
+    mask = product <= y
+    tl.store(out_ptr + row_id * cols + col_id, tl.where(mask, product,

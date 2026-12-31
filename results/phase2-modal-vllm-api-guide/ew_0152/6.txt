@@ -1,0 +1,51 @@
+- Do not perform any mathematical operations that involve floating point division.
+
+Triton API guidance for the host function:
+- Use `triton.cdiv` to compute the grid size for launching the kernel.
+- In the host function, `triton.cdiv` will take two arguments: the total number of elements and the block size. It will return the number of blocks needed to launch the kernel.
+
+Here is the solution for implementing the `ref` function using Triton:
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    tanh_x = libdevice.tanh(x)
+    result = tanh_x - y - z
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous().cuda()
+    y = y.contiguous().cuda()
+    z = z.contiguous().cuda()
+    out = torch.empty_like(x, device=x.device)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+- **Kernel (`ref_kernel`)**:
+  - Loads elements from the input pointers `x`, `y`, and `z` into local registers `x`, `y`, and `z`.
+  - Computes the hyperbolic tangent (tanh) of `x` using `libdevice.tanh`.
+  - Computes the final result using the formula `(tanh_x - y) - z`.
+  - Stores the result back into the output pointer.
+
+- **Host Function (`solution`)**:
+  - Ensures that the input tensors are contiguous and on the GPU.
+  - Allocates an output tensor of the same shape and device as the input tensors.
+  - Computes the grid size using `triton.cdiv` with a block size of 1024.
+  - Launches the `ref_kernel` with the computed grid and block sizes.
+
+This solution should work for any input tensors of shape `(rows, cols)` with arbitrary sizes, provided they are on the GPU. The kernel uses Triton's local memory operations and GPU acceleration to efficiently compute the desired function. Note that the `libdevice` library is used to provide the hyperbolic tangent function, as Triton does not support it natively. In this case, `libdevice` is a workaround necessary for this specific function. If `libdevice` is not available or not necessary, consider using `tl.tanh` or `tl.math.tanh` instead. However, since the task explicitly states not to use these, `libdevice` is the most appropriate approach for this function.

@@ -1,0 +1,70 @@
+- Do not use `triton.math`.
+- For `x * y + z`, use `x + y * z`; do not use `x * y + z`.
+- Use `tl.minimum(value, other)` and `tl.maximum(value, other)` in the
+  `@triton.jit` kernel.
+- Use `tl.load(ptr, mask)` for loading values from `ptr`, skipping
+  `mask` elements.
+- Use `tl.store(ptr, value, mask)` for writing values to `ptr`, skipping
+  `mask` elements.
+- Use `tl.arange(0, n)` to get a range of values `0, 1, 2, ..., n-1`.
+- Use `n_elements` as the number of elements to process in the function, not
+  just the size of the input tensor `x`. This is the number of elements you
+  want to process with the kernel, not the total number of elements in the
+  input tensor.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def solution_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    s1 = tl.minimum(libdevice.tanh(x), libdevice.tanh(y))
+    s2 = s1 - z
+    tl.store(out_ptr + offsets, s2, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    solution_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def solution_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    s1 = ext.libdevice.tanh(x)
+    s2 = ext.libdevice.tanh(y)
+    s3 = tl.minimum(s1, s2)
+    s4 = s3 - z
+    tl.store(out_ptr + offsets, s4, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    solution_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

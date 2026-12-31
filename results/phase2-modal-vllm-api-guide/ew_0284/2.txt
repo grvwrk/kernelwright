@@ -1,0 +1,157 @@
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def silu_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    silu_value = libdevice.silu(x)
+    silu_min_value = tl.minimum(silu_value, y)
+    
+    with tl.switch(tl.max(silu_min_value, z)):
+        with tl.else_case():
+            out = silu_min_value + z
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+The `silu_kernel` is the kernel that implements the `ref` function. It takes three float32 tensors `x`, `y`, and `z` as inputs and computes the result using the `libdevice.silu` function and the `torch.nn.functional.silu` function. The result is then stored in the `out` tensor.
+
+Note that the `libdevice.silu` function is not available in all Triton versions. If it is not available, you can implement the `silu` function manually using the formula `silu(x) = x * (1.0 / (1.0 + exp(-x)))`. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def silu_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    silu_value = libdevice.silu(x)
+    silu_min_value = tl.minimum(silu_value, y)
+    
+    with tl.switch(tl.max(silu_min_value, z)):
+        with tl.else_case():
+            out = silu_min_value + z
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def silu_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    silu_value = libdevice.silu(x)
+    silu_min_value = tl.minimum(silu_value, y)
+    
+    with tl.switch(tl.max(silu_min_value, z)):
+        with tl.else_case():
+            out = silu_min_value + z
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def silu_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    silu_value = libdevice.silu(x)
+    silu_min_value = tl.minimum(silu_value, y)
+    
+    with tl.switch(tl.max(silu_min_value, z)):
+        with tl.else_case():
+            out = silu_min_value + z
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def silu_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    silu_value = libdevice.silu(x)
+    silu_min_value = tl.minimum(silu_value, y)
+    
+    with tl.switch(tl.max(silu_min_value, z)):
+        with tl.else_case():
+            out

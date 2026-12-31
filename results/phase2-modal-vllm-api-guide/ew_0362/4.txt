@@ -1,0 +1,356 @@
+- Arithmetic, logical, comparison ops on `value` are allowed. Use `*`, `/`, `+`, `-`, `**`, `>`, `>=`, `<`, `<=`, `==`, `!=`, `~` (bitwise not), `|` (bitwise or), `&` (bitwise and) and `^` (bitwise xor).
+- Memory read/write operations are allowed. Use `tl.load(ptr, mask)` to load from a
+  pointer with a valid range, and use `tl.store(ptr, value, mask)` to store to a pointer
+  with a valid range.
+- Use `tl.where(condition, a, b)` to implement conditional logic. The valid ranges for `a` and `b` must be the same as the range of `condition`.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    # Implement ref(x, y) computation here
+    out = (tl.minimum(tl.sigmoid(x), y) * tl.abs(x))
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    # Implement ref(x, y) computation here
+    sig_x = tl.sigmoid(x)
+    min_sig_y_x = tl.minimum(sig_x, y)
+    abs_x = tl.abs(x)
+    out = min_sig_y_x * abs_x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python

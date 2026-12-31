@@ -1,0 +1,47 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(y_ptr, sigmoid_data_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    y = tl.load(y_ptr + offsets, mask=mask)
+    sigmoid_data = tl.maximum(y, -40.0)
+    sigmoid_data = tl.minimum(sigmoid_data, 40.0)
+    sigmoid_value = 1.0 / (1.0 + tl.exp(-sigmoid_data))
+    tl.store(sigmoid_data_ptr + offsets, sigmoid_value, mask=mask)
+
+@triton.jit
+def scale_and_add_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y_data_ptr = y_ptr + offsets * 16
+    z_data_ptr = z_ptr + offsets * 16
+    sigmoid_data_ptr = y_data_ptr + offsets * 8
+    sigmoid_value = tl.load(sigmoid_data_ptr, mask=mask)
+    result = x + (sigmoid_value * tl.load(z_data_ptr, mask=mask))
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    n = x.numel()
+    out = torch.empty_like(x)
+
+    # Step 1: Compute sigmoid(y) and store it
+    sigmoid_data = torch.empty(n * 16, dtype=torch.float32)
+    sigmoid_kernel[triton.cdiv(n, 1024)](y, sigmoid_data_ptr=sigmoid_data, n_elements=n, BLOCK_SIZE=1024)
+
+    # Step 2: Perform the final computation (x + (sigmoid(y) * z))
+    scale_and_add_kernel[triton.cdiv(n, 1024)](x, y, z, out_ptr=out, n_elements=n, BLOCK_SIZE=1024)
+
+    return out
+```
+
+This code defines a Triton kernel for computing the sigmoid of `y` and then using it to scale and add `z` to `x`. The `solution` function launches these kernels with the appropriate grids and offsets. ```

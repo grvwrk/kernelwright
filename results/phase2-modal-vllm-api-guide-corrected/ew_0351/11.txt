@@ -1,0 +1,171 @@
+
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, dim, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets, mask=offsets >= 0)
+    y = tl.load(y_ptr + offsets, mask=offsets >= 0)
+    z = tl.load(z_ptr + offsets, mask=offsets >= 0)
+    mask = x >= 0
+    out = tl.maximum(x * y, z)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, dim=0, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, dim, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+
+    x = tl.load(x_ptr + offsets, mask=offsets >= 0)
+    y = tl.load(y_ptr + offsets, mask=offsets >= 0)
+    z = tl.load(z_ptr + offsets, mask=offsets >= 0)
+
+    # Calculate minimum of x and absolute value of y
+    min_xy = tl.minimum(x, tl.abs(y))
+
+    # Element-wise multiplication of min_xy and z
+    out = min_xy * z
+
+    # Store the result
+    tl.store(out_ptr + offsets, out, mask=offsets >= 0)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, dim=0, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, dim, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+
+    x = tl.load(x_ptr + offsets, mask=offsets >= 0)
+    y = tl.load(y_ptr + offsets, mask=offsets >= 0)
+    z = tl.load(z_ptr + offsets, mask=offsets >= 0)
+
+    # Calculate minimum of x and absolute value of y
+    min_xy = tl.minimum(x, tl.abs(y))
+
+    # Element-wise multiplication of min_xy and z
+    out = tl.maximum(min_xy, z)
+
+    # Store the result
+    tl.store(out_ptr + offsets, out, mask=offsets >= 0)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, dim=0, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, dim, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+
+    x = tl.load(x_ptr + offsets, mask=offsets >= 0)
+    y = tl.load(y_ptr + offsets, mask=offsets >= 0)
+    z = tl.load(z_ptr + offsets, mask=offsets >= 0)
+
+    # Calculate minimum of x and absolute value of y
+    min_xy = tl.minimum(x, tl.abs(y))
+
+    # Element-wise multiplication of min_xy and z
+    out = tl.maximum(min_xy, z)
+
+    # Store the result
+    tl.store(out_ptr + offsets, out, mask=offsets >= 0)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, dim=0, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, dim, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+
+    x = tl.load(x_ptr + offsets, mask=offsets >= 0)
+    y = tl.load(y_ptr + offsets, mask=offsets >= 0)
+    z = tl.load(z_ptr + offsets, mask=offsets >= 0)
+
+    # Calculate minimum of x and absolute value of y
+    min_xy = tl.minimum(x, tl.abs(y))
+
+    # Element-wise multiplication of min_xy and z
+    out = tl.maximum(min_xy, z)
+
+    # Store the result
+    tl.store(out_ptr + offsets, out, mask=offsets >= 0)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, dim=0, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, dim, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+
+    x = tl.load(x_ptr + offsets, mask=offsets >= 0)
+    y = tl.load(y_ptr + offsets, mask=offsets >= 0)
+    z = tl.load(z_ptr + offsets, mask=offsets >= 0)
+
+    # Calculate minimum of x and absolute value of y

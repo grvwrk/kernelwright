@@ -1,0 +1,203 @@
+- For sigmoid, use `tl.sigmoid(value)`; do not use `tl.math.sigmoid`.
+- For `torch.abs`, use `tl.maximum(value, -value)`; do not use
+  `tl.abs`.
+- For `torch.relu`, use `tl.maximum(value, 0.0)`; do not use `tl.relu`.
+- For `torch.sigmoid`, use `tl.sigmoid(value)`; do not use `tl.math.sigmoid`.
+- For `torch.abs`, use `tl.maximum(value, -value)`; do not use `tl.abs`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def custom_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Relu
+    relu_x = tl.maximum(x, 0.0)
+    
+    # Sigmoid
+    sigmoid_x = tl.sigmoid(relu_x)
+    
+    # Abs
+    abs_x = tl.maximum(x, -x)
+    
+    # Sigmoid (second)
+    sigmoid_x_2 = tl.sigmoid(abs_x)
+    
+    # Square
+    squared_x = x * x
+    
+    # Abs (second)
+    abs_x_2 = tl.maximum(x, -x)
+    
+    # Tanh
+    tanh_x = libdevice.tanh(x)
+    
+    # ReLU
+    relu_x_2 = tl.maximum(x, 0.0)
+    
+    # Sigmoid (third)
+    sigmoid_x_3 = tl.sigmoid(relu_x_2)
+    
+    # Abs (third)
+    abs_x_3 = tl.maximum(x, -x)
+    
+    # Square (second)
+    squared_x_2 = x * x
+    
+    # Tanh (second)
+    tanh_x_2 = libdevice.tanh(relu_x)
+    
+    # ReLU (second)
+    relu_x_3 = tl.maximum(x, 0.0)
+    
+    # Sigmoid (fourth)
+    sigmoid_x_4 = tl.sigmoid(relu_x_3)
+    
+    # Abs (fourth)
+    abs_x_4 = tl.maximum(x, -x)
+    
+    # Square (third)
+    squared_x_3 = x * x
+    
+    # Tanh (third)
+    tanh_x_3 = libdevice.tanh(relu_x_2)
+    
+    # ReLU (third)
+    relu_x_4 = tl.maximum(x, 0.0)
+    
+    # Sigmoid (fifth)
+    sigmoid_x_5 = tl.sigmoid(relu_x_4)
+    
+    # Abs (fifth)
+    abs_x_5 = tl.maximum(x, -x)
+    
+    # Square (fourth)
+    squared_x_4 = x * x
+    
+    # Tanh (fourth)
+    tanh_x_4 = libdevice.tanh(relu_x_3)
+    
+    # ReLU (fourth)
+    relu_x_5 = tl.maximum(x, 0.0)
+    
+    # Sigmoid (sixth)
+    sigmoid_x_6 = tl.sigmoid(relu_x_5)
+    
+    # Abs (sixth)
+    abs_x_6 = tl.maximum(x, -x)
+    
+    # Square (fifth)
+    squared_x_5 = x * x
+    
+    # Tanh (fifth)
+    tanh_x_5 = libdevice.tanh(relu_x_4)
+    
+    # ReLU (fifth)
+    relu_x_6 = tl.maximum(x, 0.0)
+    
+    # Sigmoid (seventh)
+    sigmoid_x_7 = tl.sigmoid(relu_x_6)
+    
+    # Abs (seventh)
+    abs_x_7 = tl.maximum(x, -x)
+    
+    # Square (sixth)
+    squared_x_6 = x * x
+    
+    # Tanh (sixth)
+    tanh_x_6 = libdevice.tanh(relu_x_5)
+    
+    # ReLU (sixth)
+    relu_x_7 = tl.maximum(x, 0.0)
+    
+    # Sigmoid (eighth)
+    sigmoid_x_8 = tl.sigmoid(relu_x_7)
+    
+    # Abs (eighth)
+    abs_x_8 = tl.maximum(x, -x)
+    
+    # Square (seventh)
+    squared_x_7 = x * x
+    
+    # Tanh (seventh)
+    tanh_x_7 = libdevice.tanh(relu_x_6)
+    
+    # ReLU (seventh)
+    relu_x_8 = tl.maximum(x, 0.0)
+    
+    # Sigmoid (ninth)
+    sigmoid_x_9 = tl.sigmoid(relu_x_8)
+    
+    # Abs (ninth)
+    abs_x_9 = tl.maximum(x, -x)
+    
+    # Square (eighth)
+    squared_x_8 = x * x
+    
+    # Tanh (eighth)
+    tanh_x_8 = libdevice.tanh(relu_x_7)
+    
+    # ReLU (eighth)
+    relu_x_9 = tl.maximum(x, 0.0)
+    
+    # Sigmoid (tenth)
+    sigmoid_x_10 = tl.sigmoid(relu_x_9)
+    
+    # Abs (tenth)
+    abs_x_10 = tl.maximum(x, -x)
+    
+    # Square (ninth)
+    squared_x_9 = x * x
+    
+    # Tanh (ninth)
+    tanh_x_9 = libdevice.tanh(relu_x_8)
+    
+    # ReLU (ninth)
+    relu_x_10 = tl.maximum(x, 0.0)
+    
+    # Sigmoid (eleventh)
+    sigmoid_x_11 = tl.sigmoid(relu_x_10)
+    
+    # Abs (eleventh)
+    abs_x_11 = tl.maximum(x, -x)
+    
+    # Square (tenth)
+    squared_x_10 = x * x
+    
+    # Tanh (tenth)
+    tanh_x_10 = libdevice.tanh(relu_x_9)
+    
+    # ReLU (tenth)
+    relu_x_11 = tl.maximum(x, 0.0)
+    
+    # Sigmoid (twelfth)
+    sigmoid_x_12 = tl.sigmoid(relu_x_11)
+    
+    # Abs (twelfth)
+    abs_x_12 = tl.maximum(x, -x)
+    
+    # Square (eleventh)
+    squared_x_11 = x * x
+    
+    # Tanh (eleventh)
+    tanh_x_11 = libdevice.tanh(relu_x_10)
+    
+    # ReLU (twelfth)
+    relu_x_12 = tl.maximum(x, 0.0)
+    
+    # Sigmoid (thirteenth)
+    sigmoid_x_13 = tl.sigmoid(relu_x_12)
+    
+    # Abs (thirteenth)
+    abs_x_13 = tl.maximum(x, -x)
+    
+    # Square (twelfth)
+    squared_x_12 = x * x
+    
+    # Tanh (twelfth)
+   

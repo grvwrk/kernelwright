@@ -1,0 +1,131 @@
+- Do not use `triton.metric.kernels`. Add the line `triton.autotune.enable()` at the
+  top of the file. Then, replace `triton.jit` with `triton.jit.autotuned()`.
+- Use `tl.load` and `tl.store` to load and store blocks of data from and to global memory;
+  `tl.xt_load` and `tl.xt_store` can be used to load and store memory with
+  wider elements.
+- Use `tl.rand` for initializing blocks of data in global memory; `libdevice.xt_float_init` for
+  initializing with wider elements.
+- Use `tl.arange` to generate sequences in GPU memory.
+- If you need to perform element-wise operations, use `tl.scatter`, `tl.scatter_add`,
+  and `tl.scatter_mul` to avoid out-of-bounds accesses. Avoid using `tl.ops.scatter`, which
+  may lead to incorrect results for out-of-bounds accesses.
+- Use `tl.where` as a ternary operator instead of `torch.where`.
+- Use `tl.math.max`, `tl.math.min`, `tl.math.mul`, `tl.math.div` for element-wise
+  arithmetic operations.
+- Use `tl.math.pow`, `tl.math.sqrt`, `tl.math.exp`, `tl.math.log` for element-wise
+  arithmetic functions.
+- Use `tl.math.sqrt`, `tl.math.exp`, and `tl.math.log` for element-wise arithmetic functions.
+- Use `tl.math.sqrt`, `tl.math.exp`, and `tl.math.log` for element-wise arithmetic functions.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = libdevice.tanh(x)  # Using libdevice.tanh to implement tanh
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel that computes the element-wise negative tangent of the input tensor `x`, similar to the PyTorch function `ref(x)`. The `libdevice.tanh` function from Triton's extra CUDA library is used to perform the computation. The `solution` function launches the kernel and returns the result tensor. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = libdevice.tanh(x)  # Using libdevice.tanh to implement tanh
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel that computes the element-wise negative tangent of the input tensor `x`, similar to the PyTorch function `ref(x)`. The `libdevice.tanh` function from Triton's extra CUDA library is used to perform the computation. The `solution` function launches the kernel and returns the result tensor. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = libdevice.tanh(x)  # Using libdevice.tanh to implement tanh
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel that computes the element-wise negative tangent of the input tensor `x`, similar to the PyTorch function `ref(x)`. The `libdevice.tanh` function from Triton's extra CUDA library is used to perform the computation. The `solution` function launches the kernel and returns the result tensor. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = libdevice.tanh(x)  # Using libdevice.tanh to implement tanh
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel that computes the element-wise negative tangent of the input tensor `x`, similar to the PyTorch function `ref(x)`. The `libdevice.tanh` function from Triton's extra CUDA library is used to perform the computation. The `solution` function launches the kernel and returns the result tensor. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = libdevice.tanh(x

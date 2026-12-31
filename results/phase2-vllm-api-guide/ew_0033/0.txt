@@ -1,0 +1,86 @@
+- You can use `tl.load` for loads, `tl.store` for stores, and `tl.where` for conditionally
+  loading or storing.
+- Use `tl.sum` or `tl.prod` for reductions; do not use `triton.reduce`.
+- Do not use `triton.empty` or `triton.zeros`.
+- Do not use `triton.tile` or `triton.repeat`.
+- Do not use `triton.arange`.
+- You can use pointers to load and store data, use these like pointers in CUDA.
+- Do not use `triton.supply_memory` or `triton.supply_memory_async`.
+- You can use `triton.cdiv` for division-by-integer rounding-up; do not use `triton.ceil`.
+- For matrix operations, use `tl.mm` or `tl.trmm` depending on whether you need to transpose the matrices. `trtl` is not allowed.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def abs_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Use tl.maximum to achieve ReLU and then calculate absolute value
+    relu_value = tl.maximum(x, 0.0)
+    abs_value = tl.abs(relu_value)
+    tl.store(out_ptr + offsets, abs_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    abs_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def abs_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Use tl.maximum to achieve ReLU and then calculate absolute value
+    relu_value = tl.maximum(x, 0.0)
+    abs_value = tl.abs(relu_value)
+    tl.store(out_ptr + offsets, abs_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    abs_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```````
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Use tl.maximum to achieve ReLU and then calculate absolute value
+    relu_value = tl.maximum(x, 0.0)
+    abs_value = tl.abs(relu_value)
+    tl.store(out_ptr + offsets, abs_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+`````````

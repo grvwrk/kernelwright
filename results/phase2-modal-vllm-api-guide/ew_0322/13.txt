@@ -1,0 +1,80 @@
+- For exp, use `libdevice.exp(value)` inside the `@triton.jit` kernel; do not use
+  `tl.exp` or `tl.math.exp`.
+- Do not use `triton.math.lt` or `triton.math.max` in the kernel; use the
+  `mask` argument for boolean operations and keep the computations dense.
+- Do not use `triton.math.cos` or `triton.language.extra.cuda.cos` in the kernel; use
+  `libdevice.cos(value)` instead.
+- Do not use `triton.math.atan2` or `tl.math.atan2` in the kernel; use the
+  expression `atan2(x, y) = atan2f(x / abs(x), y / abs(y))` and avoid
+  using the absolute value function within the kernel.
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def silu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    s = libdevice.silu(x)
+    tl.store(out_ptr + offsets, x * s, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def silu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    s = libdevice.silu(x)
+    tl.store(out_ptr + offsets, x * s, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = libdevice.abs(x)
+    silu_x = libdevice.silu(abs_x)
+    min_x = libdevice.minimum(abs_x, x)
+    tl.store(out_ptr + offsets, min_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

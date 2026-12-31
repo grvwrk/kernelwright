@@ -1,0 +1,171 @@
+python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_min_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Calculate minimum absolute values
+    min_abs_x = tl.minimum(tl.abs(x), tl.abs(y))
+    
+    # Apply sigmoid function
+    out = tl.sigmoid(min_abs_x)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    
+    # Ensure both tensors have the same shape
+    assert x.shape == y.shape, "Both tensors must have the same shape"
+    
+    # Calculate the minimum block size
+    min_block_size = max(triton.cdiv(x.shape[0], 1024), triton.cdiv(x.shape[1], 1024))
+    
+    # Launch the kernel
+    grid = (triton.cdiv(n, min_block_size),)
+    sigmoid_min_abs_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), n_elements=n, BLOCK_SIZE=min_block_size)
+    
+    return out
+```
+
+This solution defines a Triton kernel `sigmoid_min_abs_kernel` that computes the element-wise minimum of the absolute values of two tensors and then applies the sigmoid function to each result. The `solution` function launches this kernel with the correct block size and data pointers, and returns the resulting tensor. It also ensures that both input tensors have the same shape before launching the kernel. ```python
+```python
+import torch
+import triton
+
+@triton.jit
+def sigmoid_min_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Calculate minimum absolute values
+    min_abs_x = tl.minimum(tl.abs(x), tl.abs(y))
+    
+    # Apply sigmoid function
+    out = tl.sigmoid(min_abs_x)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    
+    # Ensure both tensors have the same shape
+    assert x.shape == y.shape, "Both tensors must have the same shape"
+    
+    # Calculate the minimum block size
+    min_block_size = max(triton.cdiv(x.shape[0], 1024), triton.cdiv(x.shape[1], 1024))
+    
+    # Launch the kernel
+    grid = (triton.cdiv(n, min_block_size),)
+    sigmoid_min_abs_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), n_elements=n, BLOCK_SIZE=min_block_size)
+    
+    return out
+``` ```python
+```python
+import torch
+import triton
+
+@triton.jit
+def sigmoid_min_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Calculate minimum absolute values
+    min_abs_x = tl.minimum(tl.abs(x), tl.abs(y))
+    
+    # Apply sigmoid function
+    out = tl.sigmoid(min_abs_x)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    
+    # Ensure both tensors have the same shape
+    assert x.shape == y.shape, "Both tensors must have the same shape"
+    
+    # Calculate the minimum block size
+    min_block_size = max(triton.cdiv(x.shape[0], 1024), triton.cdiv(x.shape[1], 1024))
+    
+    # Launch the kernel
+    grid = (triton.cdiv(n, min_block_size),)
+    sigmoid_min_abs_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), n_elements=n, BLOCK_SIZE=min_block_size)
+    
+    return out
+``` ```python
+import torch
+import triton
+
+@triton.jit
+def sigmoid_min_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Calculate minimum absolute values
+    min_abs_x = tl.minimum(tl.abs(x), tl.abs(y))
+    
+    # Apply sigmoid function
+    out = tl.sigmoid(min_abs_x)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    
+    # Ensure both tensors have the same shape
+    assert x.shape == y.shape, "Both tensors must have the same shape"
+    
+    # Calculate the minimum block size
+    min_block_size = max(triton.cdiv(x.shape[0], 1024), triton.cdiv(x.shape[1], 1024))
+    
+    # Launch the kernel
+    grid = (triton.cdiv(n, min_block_size),)
+    sigmoid_min_abs_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), n_elements=n, BLOCK_SIZE=min_block_size)
+    
+    return out
+``` ```python
+import torch
+import triton
+
+@triton.jit
+def sigmoid_min_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Calculate minimum absolute values
+    min_abs_x = tl.minimum(tl.abs(x), tl.abs(y))
+    
+    # Apply sigmoid function
+   

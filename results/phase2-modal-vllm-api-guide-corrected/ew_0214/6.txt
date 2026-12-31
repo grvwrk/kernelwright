@@ -1,0 +1,68 @@
+
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.maximum(x, 0.0), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    exp_x = tl.exp(-x)
+    out = 1 / (1 + exp_x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def ref(x):
+    return torch.abs(torch.abs(torch.sigmoid(torch.relu(x))))
+
+@triton.jit
+def sig_relu_abs_kernel(x_ptr, y_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Sigmoid
+    exp_x = tl.exp(-x)
+    sig_out = 1 / (1 + exp_x)
+    
+    # ReLU
+    relu_out = tl.maximum(sig_out, 0.0)
+    
+    # Abs
+    abs_out = tl.abs(relu_out)
+    
+    tl.store(y_ptr + offsets, abs_out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    y = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sig_relu_abs_kernel[grid](x, y, n, BLOCK_SIZE=1024)
+    return y
+``` ```

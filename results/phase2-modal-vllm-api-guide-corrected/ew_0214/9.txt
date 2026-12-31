@@ -1,0 +1,40 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Define a constant for the sigmoid coefficient
+    SIGMOID_COEFF = 1.0
+
+    # Compute the sigmoid of x
+    sigmoid_x = 1.0 / (1.0 + libdevice.exp(-SIGMOID_COEFF * x))
+
+    # Compute the relu of sigmoid_x
+    relu_sigmoid_x = tl.maximum(sigmoid_x, 0.0)
+
+    # Compute the abs of relu_sigmoid_x
+    abs_relu_sigmoid_x = tl.maximum(-relu_sigmoid_x, relu_sigmoid_x)
+
+    # Compute the abs of abs_relu_sigmoid_x
+    abs_abs_relu_sigmoid_x = tl.maximum(-abs_abs_relu_sigmoid_x, abs_relu_sigmoid_x)
+
+    tl.store(out_ptr + offsets, abs_abs_relu_sigmoid_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 256),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=256)
+    return out
+```
+
+This kernel uses the `libdevice.exp` function to compute the exponential and the `tl.maximum` function to apply the ReLU and absolute value operations as per the `ref` function's implementation. ```

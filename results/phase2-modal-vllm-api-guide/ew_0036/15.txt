@@ -1,0 +1,145 @@
+- Do not use `triton.math.*` or `triton.ops.*` unless you implement it yourself.
+- Do not use loops in `@triton.jit` kernels.
+- Do not use `triton.cuda.fused_softmax`, `triton.cuda.gelu`, etc.
+```python
+
+import torch
+import triton
+import triton.language as tl
+
+# Define the triton kernel for the given function
+@triton.jit
+def abs_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_value = abs_value = x * x
+    tl.store(out_ptr + offsets, abs_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    abs_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+In the above solution, the kernel `abs_ref_kernel` calculates the element-wise absolute value of the input tensor `x`. This is done by loading the values from the input pointer, squaring them, and storing the squared values back into the output pointer. The function `solution` launches this kernel and returns the resulting tensor. The grid size is determined by the number of elements in the input tensor, divided by the block size. The block size is set to 1024 for optimal performance. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the triton kernel for the given function
+@triton.jit
+def abs_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, x * x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    abs_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024)
+result = solution(x)
+print(result)
+```
+
+This code defines a triton kernel `abs_ref_kernel` that calculates the element-wise absolute value of the input tensor `x`. The kernel loads the values from the input pointer, squares them, and stores the squared values back into the output pointer. The function `solution` launches this kernel and returns the resulting tensor. The grid size is determined by the number of elements in the input tensor, divided by the block size. The block size is set to 1024 for optimal performance. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the triton kernel for the given function
+@triton.jit
+def abs_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, x * x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    abs_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024)
+result = solution(x)
+print(result)
+```
+
+This code defines a triton kernel `abs_ref_kernel` that calculates the element-wise absolute value of the input tensor `x`. The kernel loads the values from the input pointer, squares them, and stores the squared values back into the output pointer. The function `solution` launches this kernel and returns the resulting tensor. The grid size is determined by the number of elements in the input tensor, divided by the block size. The block size is set to 1024 for optimal performance. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the triton kernel for the given function
+@triton.jit
+def abs_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, x * x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    abs_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024)
+result = solution(x)
+print(result)
+```
+
+This code defines a triton kernel `abs_ref_kernel` that calculates the element-wise absolute value of the input tensor `x`. The kernel loads the values from the input pointer, squares them, and stores the squared values back into the output pointer. The function `solution` launches this kernel and returns the resulting tensor. The grid size is determined by the number of elements in the input tensor, divided by the block size. The block size is set to 1024 for optimal performance. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the triton kernel for the given function
+@triton.jit
+def abs_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, x * x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    abs_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024)
+result = solution(x)
+print(result)
+```
+
+This code defines a triton

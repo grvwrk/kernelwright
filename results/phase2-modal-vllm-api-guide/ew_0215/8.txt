@@ -1,0 +1,167 @@
+- Do not use `triton.auto-broadcast`.
+- Use the `solution` function with a triton as input tensor to compare the output to PyTorch's result.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def relu_relu_multi_square_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    r1 = tl.maximum(x, 0.0)
+    r2 = tl.maximum(r1, 0.0)
+    r2_squared = r2 * r2
+    tl.store(out_ptr + offsets, r2_squared, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_relu_multi_square_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def relu_relu_multi_square_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    r1 = tl.maximum(x, 0.0)
+    r2 = tl.maximum(r1, 0.0)
+    r2_squared = r2 * r2
+    tl.store(out_ptr + offsets, r2_squared, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_relu_multi_square_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def relu_relu_multi_square_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    r1 = tl.maximum(x, 0.0)
+    r2 = tl.maximum(r1, 0.0)
+    r2_squared = r2 * r2
+    tl.store(out_ptr + offsets, r2_squared, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_relu_multi_square_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def relu_relu_multi_square_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    r1 = tl.maximum(x, 0.0)
+    r2 = tl.maximum(r1, 0.0)
+    r2_squared = r2 * r2
+    tl.store(out_ptr + offsets, r2_squared, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_relu_multi_square_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def relu_relu_multi_square_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    r1 = tl.maximum(x, 0.0)
+    r2 = tl.maximum(r1, 0.0)
+    r2_squared = r2 * r2
+    tl.store(out_ptr + offsets, r2_squared, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_relu_multi_square_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def relu_relu_multi_square_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    r1 = tl.maximum(x, 0.0)
+    r2 = tl.maximum(r1, 0.0)
+    r2_squared = r2 * r2
+    tl.store(out_ptr + offsets, r2_squared, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_relu_multi_square_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def relu_relu_multi_square_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    r1 = tl.maximum(x, 0.0)
+    r2 = tl.maximum(r1, 0.0)
+    r2_squared = r2 * r2
+    tl.store

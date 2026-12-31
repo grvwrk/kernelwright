@@ -1,0 +1,181 @@
+- Do not use `torch`.
+- Do not use `triton.cdiv`.
+- Use `tl.arange` to generate indices. Do not generate indices using
+  other methods, such as `torch.arange`.
+- Use `tl.load` and `tl.store` to load and store values. Do not use
+  `triton.load` and `triton.store`.
+- Use `tl.composite.maximum` to compute the element-wise maximum, but
+  not `triton.composite.maximum`.
+- Use `tl.composite.elementwise` to compute the element-wise operations
+  you need, but not `triton.composite.elementwise`.
+- Use `tl.composite.sigmoid` to compute the element-wise sigmoid, but
+  not `triton.composite.sigmoid`.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    diff = x - y
+    sig_abs_y = ext.tanh(torch.abs(y))
+    sig_diff = ext.tanh(torch.abs(diff))
+    max_val = tl.maximum(sig_diff, sig_abs_y)
+    out = tl.maximum(x, max_val)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Define all necessary computations inside the kernel
+    abs_y = tl.abs(y)
+    softplus_y = -ext.log1p(1 / (1 + ext.exp(-abs_y)))
+    sigmoid_abs_y = ext.sigmoid(abs_y)
+    sigmoid_diff = ext.sigmoid(abs(x - y))
+    
+    # Element-wise maximum computation
+    max_val = tl.maximum(sig_diff, sigmoid_abs_y)
+    
+    # Output computation: maximum of x and max_val
+    out = tl.maximum(x, max_val)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load data
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Compute absolute values
+    abs_y = tl.abs(y)
+    abs_x = tl.abs(x)
+    
+    # Compute softplus and sigmoid for y and abs(x - y)
+    softplus_y = -ext.log1p(1 / (1 + ext.exp(-abs_y)))
+    sigmoid_abs_y = ext.sigmoid(abs_y)
+    sig_diff = ext.sigmoid(abs_x - y)
+    
+    # Element-wise maximum computation
+    max_val = tl.maximum(sig_diff, sigmoid_abs_y)
+    
+    # Output computation: maximum of x and max_val
+    out = tl.maximum(x, max_val)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load data
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Compute absolute values
+    abs_y = tl.abs(y)
+    abs_x = tl.abs(x)
+    
+    # Compute softplus and sigmoid for y and abs(x - y)
+    softplus_y = -ext.log1p(1 / (1 + ext.exp(-abs_y)))
+    sigmoid_abs_y = ext.sigmoid(abs_y)
+    sig_diff = ext.sigmoid(abs(x - y))
+    
+    # Element-wise maximum computation
+    max_val = tl.maximum(sig_diff, sigmoid_abs_y)
+    
+    # Output computation: maximum of x and max_val
+    out = tl.maximum(x, max_val)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements

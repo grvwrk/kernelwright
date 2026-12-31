@@ -1,0 +1,25 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets, mask=offsets < n_elements)
+    abs_y = tl.load(y_ptr + offsets, mask=offsets < n_elements)
+    out = -x + abs_y
+    tl.store(out_ptr + offsets, out, mask=offsets < n_elements)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(y)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x.get_device(), x.ctypes.data, y.ctypes.data, out.ctypes.data, n_elements=n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: In the kernel, `x.get_device()` is used to ensure that data is transferred correctly between host and device. Also, the offsets are calculated directly from `pid` and `BLOCK_SIZE` to avoid using `triton.cdiv` multiple times. ``` ```

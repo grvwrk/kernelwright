@@ -1,0 +1,26 @@
+- Use `tl.math.sigmoid`, which implements the Sigmoid function.
+- Implement custom functions using `tl.math.special` or `tl.math`, for example, square_root with `tl.math.sqrt`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.math.sigmoid(x * (x - tl.maximum(x, 0.0) ** 2)), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+The function `sigmoid_ref_kernel` follows the requirements specified in the problem statement. It calculates the output by applying the sigmoid function to the modified input `x * (x - tl.maximum(x, 0.0) ** 2)`. The `solution` function launches this kernel and returns the output tensor. ```python
+```

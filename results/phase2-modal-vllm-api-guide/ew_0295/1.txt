@@ -1,0 +1,192 @@
+- Use `triton.cdiv` for ceiling division and `triton.fdiv` for floating-point division.
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_sigmoid = libdevice.sigmoid(x)
+    x_tanh = libdevice.tanh(x)
+    out = tl.maximum(tl.minimum(x, x_sigmoid * x_tanh), x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute tanh(x)
+    x_tanh = libdevice.tanh(x)
+    
+    # Compute sigmoid(x)
+    x_sigmoid = libdevice.sigmoid(x)
+    
+    # Compute minimum of x and x_sigmoid * x_tanh
+    min_val = tl.minimum(x, x_sigmoid * x_tanh)
+    
+    # Compute maximum of min_val and x
+    out = tl.maximum(min_val, x)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute tanh(x)
+    x_tanh = libdevice.tanh(x)
+    
+    # Compute sigmoid(x)
+    x_sigmoid = libdevice.sigmoid(x)
+    
+    # Compute minimum of x and x_sigmoid * x_tanh
+    min_val = tl.minimum(x, x_sigmoid * x_tanh)
+    
+    # Compute maximum of min_val and x
+    out = tl.maximum(min_val, x)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute tanh(x)
+    x_tanh = libdevice.tanh(x)
+    
+    # Compute sigmoid(x)
+    x_sigmoid = libdevice.sigmoid(x)
+    
+    # Compute minimum of x and x_sigmoid * x_tanh
+    min_val = tl.minimum(x, x_sigmoid * x_tanh)
+    
+    # Compute maximum of min_val and x
+    out = tl.maximum(min_val, x)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute tanh(x)
+    x_tanh = libdevice.tanh(x)
+    
+    # Compute sigmoid(x)
+    x_sigmoid = libdevice.sigmoid(x)
+    
+    # Compute minimum of x and x_sigmoid * x_tanh
+    min_val = tl.minimum(x, x_sigmoid * x_tanh)
+    
+    # Compute maximum of min_val and x
+    out = tl.maximum(min_val, x)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute tanh(x)
+    x_tanh = libdevice.tanh(x)
+    
+    # Compute sigmoid(x)
+    x_sigmoid = libdevice.sigmoid(x)
+    
+    # Compute minimum of x and x_sigmoid * x_tanh
+    min_val = tl.minimum(x, x_sigmoid * x_tanh)
+    
+    # Compute maximum of min_val and x
+    out = tl.maximum(min_val, x)
+    
+    tl.store(out_ptr +

@@ -1,0 +1,31 @@
+- Arithmetic, comparison, logical ops on `value` are allowed. Use `tl.where(value > 0.0, ..., ...)`, `tl.sum(...)`, etc.
+- Do not use `triton.math`, `triton.cuda`, or `triton.cudnn` modules.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    relu_value = libdevice.tanh(y)  # Replace tanh with libdevice.tanh
+    relu_value_squared = relu_value * relu_value  # Square value
+    result = x - (relu_value_squared + x)
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation uses `triton.language.extra.cuda` to access the `libdevice.tanh` function for the ReLU activation, which is the same as `torch.relu`. The rest of the implementation follows the same pattern as the previous example, but uses `libdevice.tanh` instead of `tl.relu`. ```python

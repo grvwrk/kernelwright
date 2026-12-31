@@ -1,0 +1,44 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the Triton JIT kernel
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Compute sigmoid for x and y
+    sig_x = triton.language.extra.cuda.libdevice.sigmoid(x)
+    sig_y = triton.language.extra.cuda.libdevice.sigmoid(y)
+    
+    # Compute minimum of sig_x and sig_y
+    min_sig = triton.tanh(min(sig_x, sig_y))  # Use tanh as an approximation for min
+    
+    # Compute the final result
+    result = min_sig - z
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+# Define the Python solution function
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(1000, 1000, dtype=torch.float32, device='cuda')
+y = torch.randn(1000, 1000, dtype=torch.float32, device='cuda')
+z = torch.randn(1000, 1000, dtype=torch.float32, device='cuda')
+result = solution(x, y, z)
+print(result)
+``` ```

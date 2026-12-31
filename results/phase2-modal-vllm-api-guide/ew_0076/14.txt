@@ -1,0 +1,71 @@
+- Add comments in the kernel source code to indicate the computation done.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    # Load x from global memory
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute x * x
+    x_squared = x * x
+    # Load tanh value from global memory (assumed to be precomputed)
+    tanh_value = tl.load(x_squared + offsets, mask=mask)
+    # Compute gelu(x) = x * tanh(x)
+    gelu_result = x * tanh_value
+    # Store the result in global memory
+    tl.store(out_ptr + offsets, gelu_result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+To complete the task, we need to implement the GELU function using the `tanh` function from the `libdevice` library. We also need to compute the absolute value of the input tensor. Here's the complete code:
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    # Load x from global memory
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute x * x
+    x_squared = x * x
+    # Load tanh value from global memory (assumed to be precomputed)
+    tanh_value = libdevice.tanh(x_squared + offsets)
+    # Compute gelu(x) = x * tanh(x)
+    gelu_result = x * tanh_value
+    # Compute absolute value of x
+    abs_x = tl.abs(x)
+    # Store the result in global memory
+    tl.store(out_ptr + offsets, gelu_result + abs_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+1. **Tanh Computation**: We use `libdevice.tanh` to compute the hyperbolic tangent of the squared values.
+2. **GELU Calculation**: We multiply the input `x` with its `tanh` value to get the GELU result.
+3. **Absolute Value**: We compute the absolute value of `x` using `tl.abs`.
+4. **Output Calculation**: We add the GELU result and the absolute value to get the final output tensor.

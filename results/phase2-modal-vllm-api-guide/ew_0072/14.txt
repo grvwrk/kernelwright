@@ -1,0 +1,64 @@
+- Add comments in the kernel source code to indicate the computation done.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute ReLU of x
+    relu = tl.maximum(x, 0.0)
+    # Compute Silu of x
+    silu = (x + relu) / (1 + relu)
+    tl.store(out_ptr + offsets, silu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Here is the triton kernel for the `ref` function:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute ReLU of x
+    relu = tl.maximum(x, 0.0)
+    # Compute Silu of x
+    silu = (x + relu) / (1 + relu)
+    # Compute x + x * Silu(x)
+    x_plus_silu = (x + x * silu)
+    # Compute the absolute value of x_plus_silu
+    result = tl.abs(x_plus_silu)
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel computes the function \( f(x) = \text{abs}(x + \text{Silu}(x)) \) by following these steps:
+1. Compute the ReLU of \( x \).
+2. Compute the Silu of \( x \).
+3. Compute \( x + x \times \text{Silu}(x) \).
+4. Compute the absolute value of the result. ```

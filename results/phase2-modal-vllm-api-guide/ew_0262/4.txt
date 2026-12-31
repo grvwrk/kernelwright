@@ -1,0 +1,184 @@
+- Arithmetic, comparison, logical ops on `value` are allowed. Use `tl.where(value > 0.0, ..., ...)`, `tl.sum(...)`, etc.
+- Do not use `triton.math`, `triton.cuda`, or `triton.cudnn` modules.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def mytanh_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Apply tanh using libdevice
+    tanh_value = extra.libdevice.tanh(x)
+    tl.store(out_ptr + offsets, tanh_value, mask=mask)
+
+def solution_mytanh(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    mytanh_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### MyTanh Kernel
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def mytan_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Apply tanh using libdevice
+    tanh_value = extra.libdevice.tanh(x)
+    tl.store(out_ptr + offsets, tanh_value, mask=mask)
+
+def solution_mytan(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    mytan_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### MyTanh Kernel with ReLU
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def mytanh_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Apply ReLU
+    relu_value = tl.maximum(x, 0.0)
+    # Apply tanh using libdevice
+    tanh_value = extra.libdevice.tanh(relu_value)
+    tl.store(out_ptr + offsets, tanh_value, mask=mask)
+
+def solution_mytanh_relu(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    mytanh_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### MyTanh Kernel with Square
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def mytanh_square_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Apply tanh
+    tanh_value = extra.libdevice.tanh(x)
+    # Apply square
+    square_value = tanh_value * tanh_value
+    tl.store(out_ptr + offsets, square_value, mask=mask)
+
+def solution_mytanh_square(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    mytanh_square_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### MyTanh Kernel with Multiply
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def mytanh_multiply_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Apply tanh
+    tanh_value = extra.libdevice.tanh(x)
+    # Apply multiply
+    multiply_value = tanh_value * tanh_value
+    tl.store(out_ptr + offsets, multiply_value, mask=mask)
+
+def solution_mytanh_multiply(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    mytanh_multiply_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### MyTanh Kernel with Divide
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def mytanh_divide_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Apply tanh
+    tanh_value = extra.libdevice.tanh(x)
+    # Apply divide
+    divide_value = tanh_value / tanh_value
+    tl.store(out_ptr + offsets, divide_value, mask=mask)
+
+def solution_mytanh_divide(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    mytanh_divide_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### MyTanh Kernel with Exponentiation
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def mytanh_exponentiation_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+   

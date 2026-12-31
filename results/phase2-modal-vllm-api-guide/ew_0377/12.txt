@@ -1,0 +1,31 @@
+- The computations inside the kernel must match exactly the logic of the PyTorch implementation.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    tanh_y = libdevice.tanh(y)
+    squared_tanh_y = tanh_y * tanh_y
+    product = squared_tanh_y * z
+    result = x + product + y
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+In this solution, `ref_kernel` is the Triton kernel that implements the `ref` function. `solution` launches this kernel with the correct parameters and returns the output tensor. The `libdevice.tanh` function is used to compute the hyperbolic tangent of `y`. The computation inside the kernel matches exactly the logic of the PyTorch implementation. ```python

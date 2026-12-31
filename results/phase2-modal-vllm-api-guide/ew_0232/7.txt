@@ -1,0 +1,40 @@
+- You can assume that the inputs `x` and `y` are 2D tensors of arbitrary size, so no need for padding.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid_x = tl.program_id(0)
+    pid_y = tl.program_id(1)
+    row_offset = pid_x * BLOCK_SIZE
+    col_offset = pid_y * BLOCK_SIZE
+
+    # Load values from x and y
+    x_val = tl.load(x_ptr + row_offset * n_cols + col_offset)
+    y_val = tl.load(y_ptr + row_offset * n_cols + col_offset)
+
+    # Compute the result
+    result = (-(x_val) + tl.abs(y_val))
+
+    # Store the result
+    tl.store(out_ptr + row_offset * n_cols + col_offset, result)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+
+    # Determine the number of elements in both dimensions
+    n_rows = x.shape[0]
+    n_cols = x.shape[1]
+
+    # Create a new tensor to store the results
+    out = torch.empty_like(x)
+
+    # Use triton to launch the kernel
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x, y, out, n_rows, n_cols, BLOCK_SIZE=1024)
+
+    return out
+``` ```

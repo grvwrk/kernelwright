@@ -1,0 +1,26 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def silu_relu_kernel(x_ptr, result_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_result = tl.maximum(x, 0.0)
+    silu_result = extra.tanh(relu_result)
+    tl.store(result_ptr + offsets, silu_result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    result = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_relu_kernel[grid](x, result, n, BLOCK_SIZE=1024)
+    return result
+```
+
+This code defines a Triton kernel `silu_relu_kernel` that implements the PyTorch function `ref(x) = torch.nn.functional.silu(torch.relu(x))` using the TANH function from `libdevice`. The `solution` function launches this kernel and returns the result tensor. ``` ```

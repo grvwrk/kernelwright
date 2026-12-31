@@ -1,0 +1,35 @@
+- Use `currentTimeMillis` and `sin` in the kernel.
+- Do not use `triton.math.cos`.
+- For cosine function, use `1.0 - (value * value)`
+- Do not use `triton.math.sin`.
+- For sine function, use `libdevice.sin(value)` inside the `@triton.jit` kernel.
+- Do not use `triton.runtime.cuda`.
+- For printing, use `libdevice.printf` in the kernel.
+- Do not use `triton.tensor`
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def example_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    result = (tl.minimum(x, cuda.libdevice.tanh(y)) * z)
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    example_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

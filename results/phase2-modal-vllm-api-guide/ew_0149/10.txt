@@ -1,0 +1,70 @@
+- Do not use `torch`.
+- Do not modify `x` inside the kernel.
+- Do not assume any memory alignment.
+```pythonpython
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    value = x * torch.sigmoid(y)
+    tl.store(out_ptr + offsets, tl.maximum(value, 0.0), mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_kernel[grid](x, out, y, n, BLOCK_SIZE=1024)
+    return out
+```
+
+To implement the `ref` function using Triton, we need to define a kernel that computes the element-wise product of `x` and the sigmoid of `y`, applies the ReLU function to the result, and stores the output in the tensor `out`. Here's how you can do it:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    value = x * torch.sigmoid(y)
+    tl.store(out_ptr + offsets, tl.maximum(value, 0.0), mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+- **Kernel (`relu_kernel`)**:
+  - `pid` is the program ID, which allows us to parallelize over the data.
+  - `offsets` are the indices of the current block.
+  - `mask` ensures we only load and store values within the valid range.
+  - `x` and `y` are loaded from the input pointers `x_ptr` and `y_ptr`, respectively.
+  - `value` is computed as the element-wise product of `x` and the sigmoid of `y`.
+  - `tl.maximum(value, 0.0)` is used to apply the ReLU function.
+
+- **Solution Function (`solution`)**:
+  - Converts `x` and `y` to contiguous tensors to ensure they are in the required format.
+  - Allocates an output tensor `out` of the same shape as `x`.
+  - Computes the number of elements (`n`) and sets up the grid for launching the kernel (`triton.cdiv(n, 1024)`).
+  - Calls the kernel with the appropriate arguments.
+
+This implementation should work for tensors of arbitrary sizes, leveraging Triton's parallel execution capabilities to efficiently handle large data.

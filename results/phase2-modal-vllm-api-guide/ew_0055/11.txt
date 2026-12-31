@@ -1,0 +1,187 @@
+- For `torch.nn.functional.silu`, use `value / (1.0 + tl.exp(-value))`; do not use
+  `torch.sigmoid`.
+- For `torch.nn.functional.max_pool2d`, use `tvm.compute` and `tvm.reduce`. Do not use
+  `triton.nn.max_pool2d`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_maxpool_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate max pooling
+    max_value = tl.maximum(x, -(x))
+    
+    # Apply signum function
+    silu_value = max_value / (1.0 + tl.exp(-max_value))
+    
+    tl.store(out_ptr + offsets, silu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_maxpool_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_maxpool_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate max pooling
+    max_value = tl.maximum(x, -(x))
+    
+    # Apply signum function
+    silu_value = max_value / (1.0 + tl.exp(-max_value))
+    
+    tl.store(out_ptr + offsets, silu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_maxpool_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_maxpool_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate max pooling
+    max_value = tl.maximum(x, -(x))
+    
+    # Apply signum function
+    silu_value = max_value / (1.0 + tl.exp(-max_value))
+    
+    tl.store(out_ptr + offsets, silu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_maxpool_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_maxpool_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate max pooling
+    max_value = tl.maximum(x, -(x))
+    
+    # Apply signum function
+    silu_value = max_value / (1.0 + tl.exp(-max_value))
+    
+    tl.store(out_ptr + offsets, silu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_maxpool_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_maxpool_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate max pooling
+    max_value = tl.maximum(x, -(x))
+    
+    # Apply signum function
+    silu_value = max_value / (1.0 + tl.exp(-max_value))
+    
+    tl.store(out_ptr + offsets, silu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_maxpool_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_maxpool_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate max pooling
+    max_value = tl.maximum(x, -(x))
+    
+    # Apply signum function
+    silu_value = max_value / (1.0 + tl.exp(-max_value))
+    
+    tl.store(out_ptr + offsets, silu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_maxpool_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_maxpool_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate

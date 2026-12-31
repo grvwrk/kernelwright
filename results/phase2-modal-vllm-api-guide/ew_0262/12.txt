@@ -1,0 +1,137 @@
+- The default precision is float32
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as tlc
+
+@triton.jit
+def my_kernel(x_ptr, y_ptr, out_ptr, rows, cols, BLOCK_SIZE_X: tl.constexpr, BLOCK_SIZE_Y: tl.constexpr):
+    pid = tl.program_id(0)
+    x_offset = pid // BLOCK_SIZE_Y * rows + pid % BLOCK_SIZE_Y * cols
+    y_offset = pid // BLOCK_SIZE_X * cols + pid % BLOCK_SIZE_X
+
+    x = tl.load(x_ptr + x_offset, mask=tl.program_id(1) < rows)
+    y = tl.load(y_ptr + y_offset, mask=tl.program_id(2) < cols)
+
+    mask = x > 0 and tl.relu(y) ** 2 != 0
+    x_abs = tl.max(x,.mask=mask)
+    y_relu = tl.relu(y)
+    y_relu_squared = y_relu ** 2
+
+    tl.store(out_ptr + x_offset * cols + y_offset, x_abs * y_relu_squared, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    rows, cols = x.shape
+    grid = (triton.cdiv(rows, 16), triton.cdiv(cols, 16))
+    my_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), rows=rows, cols=cols, BLOCK_SIZE_X=16, BLOCK_SIZE_Y=16)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as tlc
+
+@triton.jit
+def my_kernel(x_ptr, y_ptr, out_ptr, rows, cols, BLOCK_SIZE_X: tl.constexpr, BLOCK_SIZE_Y: tl.constexpr):
+    pid = tl.program_id(0)
+    x_offset = pid // BLOCK_SIZE_Y * rows + pid % BLOCK_SIZE_Y * cols
+    y_offset = pid // BLOCK_SIZE_X * cols + pid % BLOCK_SIZE_X
+
+    x = tl.load(x_ptr + x_offset, mask=tl.program_id(1) < rows)
+    y = tl.load(y_ptr + y_offset, mask=tl.program_id(2) < cols)
+
+    mask = x > 0.0 and tl.maximum(y, 0.0) ** 2 != 0.0
+    x_abs = tl.max(x, mask=mask)
+    y_relu = tl.maximum(y, 0.0)
+    y_relu_squared = y_relu ** 2
+
+    tl.store(out_ptr + x_offset * cols + y_offset, x_abs * y_relu_squared, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    rows, cols = x.shape
+    grid = (triton.cdiv(rows, 16), triton.cdiv(cols, 16))
+    my_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), rows=rows, cols=cols, BLOCK_SIZE_X=16, BLOCK_SIZE_Y=16)
+    return out
+``````python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as tlc
+
+@triton.jit
+def my_kernel(x_ptr, y_ptr, out_ptr, rows, cols, BLOCK_SIZE_X: tl.constexpr, BLOCK_SIZE_Y: tl.constexpr):
+    pid = tl.program_id(0)
+    x_offset = pid // BLOCK_SIZE_Y * rows + pid % BLOCK_SIZE_Y * cols
+    y_offset = pid // BLOCK_SIZE_X * cols + pid % BLOCK_SIZE_X
+
+    x = tl.load(x_ptr + x_offset, mask=tl.program_id(1) < rows)
+    y = tl.load(y_ptr + y_offset, mask=tl.program_id(2) < cols)
+
+    mask = x > 0.0 and tl.maximum(y, 0.0) ** 2 != 0.0
+    x_abs = tl.max(x, mask=mask)
+    y_relu = tl.maximum(y, 0.0)
+    y_relu_squared = y_relu ** 2
+
+    tl.store(out_ptr + x_offset * cols + y_offset, x_abs * y_relu_squared, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    rows, cols = x.shape
+    grid = (triton.cdiv(rows, 16), triton.cdiv(cols, 16))
+    my_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), rows=rows, cols=cols, BLOCK_SIZE_X=16, BLOCK_SIZE_Y=16)
+    return out
+``````python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as tlc
+
+@triton.jit
+def my_kernel(x_ptr, y_ptr, out_ptr, rows, cols, BLOCK_SIZE_X: tl.constexpr, BLOCK_SIZE_Y: tl.constexpr):
+    pid = tl.program_id(0)
+    x_offset = pid // BLOCK_SIZE_Y * rows + pid % BLOCK_SIZE_Y * cols
+    y_offset = pid // BLOCK_SIZE_X * cols + pid % BLOCK_SIZE_X
+
+    x = tl.load(x_ptr + x_offset, mask=tl.program_id(1) < rows)
+    y = tl.load(y_ptr + y_offset, mask=tl.program_id(2) < cols)
+
+    mask = x > 0.0 and tl.maximum(y, 0.0) ** 2 != 0.0
+    x_abs = tl.max(x, mask=mask)
+    y_relu = tl.maximum(y, 0.0)
+    y_relu_squared = y_relu ** 2
+
+    tl.store(out_ptr + x_offset * cols + y_offset, x_abs * y_relu_squared, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    rows, cols = x.shape
+    grid = (triton.cdiv(rows, 16), triton.cdiv(cols, 16))
+    my_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), rows=rows, cols=cols, BLOCK_SIZE_X=16, BLOCK_SIZE_Y=16)
+    return out
+``````python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as tlc
+
+@triton.jit
+def my_kernel(x_ptr, y_ptr, out_ptr, rows, cols, BLOCK_SIZE_X: tl.constexpr, BLOCK_SIZE_Y: tl.constexpr):
+    pid = tl.program_id(0)
+    x_offset = pid // BLOCK_SIZE_Y * rows + pid % BLOCK_SIZE_Y * cols
+    y_offset = pid // BLOCK_SIZE_X *

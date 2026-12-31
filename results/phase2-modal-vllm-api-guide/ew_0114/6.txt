@@ -1,0 +1,77 @@
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_square_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    squared = x * x  # Square the value
+    relu_value = tl.maximum(squared, 0.0)  # Apply ReLU
+    mask = offsets < n_elements
+    tl.store(out_ptr + offsets, relu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_square_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+from torch.cuda import libdevice
+
+@triton.jit
+def relu_square_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    squared = x * x  # Square the value
+    relu_value = tl.maximum(squared, 0.0)  # Apply ReLU
+    relu_value = libdevice.tanh(relu_value)  # Apply tanh
+    mask = offsets < n_elements
+    tl.store(out_ptr + offsets, relu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_square_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from torch.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    squared = x * x  # Square the value
+    relu_value = tl.maximum(squared, 0.0)  # Apply ReLU
+    relu_value = libdevice.tanh(relu_value)  # Apply tanh
+    out = relu_value * relu_value + x  # Ref function logic
+    mask = offsets < n_elements
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

@@ -1,0 +1,158 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # |x| as float
+    abs_x = tl.abs(x)
+    
+    # |x| < 1
+    cond1 = tl.lt(abs_x, 1.0)
+    
+    # |x| > 1
+    cond2 = tl.gt(abs_x, 1.0)
+    
+    # |x| >= 1
+    cond3 = tl.ge(abs_x, 1.0)
+    
+    # |x| > 1000
+    cond4 = tl.gt(abs_x, 1000.0)
+    
+    # |x| < 1000
+    cond5 = tl.lt(abs_x, 1000.0)
+    
+    # |x| = 1000
+    cond6 = tl.eq(abs_x, 1000.0)
+    
+    # |x| > 0
+    cond7 = tl.neq(abs_x, 0.0)
+    
+    # |x| = 0
+    cond8 = tl.eq(abs_x, 0.0)
+    
+    # |x| < 0
+    cond9 = tl.lt(abs_x, 0.0)
+    
+    # |x| = -1000
+    cond10 = tl.eq(abs_x, -1000.0)
+    
+    # |x| < -1000
+    cond11 = tl.lt(abs_x, -1000.0)
+    
+    # |x| > -1000
+    cond12 = tl.gt(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond13 = tl.eq(abs_x, -1000.0)
+    
+    # |x| > -1000
+    cond14 = tl.gt(abs_x, -1000.0)
+    
+    # |x| > -1000
+    cond15 = tl.gt(abs_x, -1000.0)
+    
+    # |x| < -1000
+    cond16 = tl.lt(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond17 = tl.eq(abs_x, -1000.0)
+    
+    # |x| > -1000
+    cond18 = tl.gt(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond19 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond20 = tl.eq(abs_x, -1000.0)
+    
+    # |x| > -1000
+    cond21 = tl.gt(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond22 = tl.eq(abs_x, -1000.0)
+    
+    # |x| > -1000
+    cond23 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond24 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond25 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond26 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond27 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond28 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond29 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond30 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond31 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond32 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond33 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond34 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond35 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond36 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond37 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond38 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond39 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond40 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond41 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond42 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond43 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond44 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond45 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond46 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond47 = tl.eq(abs_x, -1000.0)
+    
+    # |x| = -1000
+    cond48

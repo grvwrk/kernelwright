@@ -1,0 +1,30 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    silu_x = x * (1.0 + 0.5 * x * x)
+    min_val = tl.minimum(silu_x, y)
+    tl.store(out_ptr + offsets, min_val + z, mask=mask)
+
+def solution(x: torch.Tensor, y: torch.Tensor, z: torch.Tensor):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    output_shape = x.shape
+    output = torch.empty_like(x)
+    n = output.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, output, n, BLOCK_SIZE=1024)
+    return output
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the `ref` function from PyTorch, and a Python function `solution` that launches the kernel to compute the output tensor. The kernel uses TL_LANG ops for operations such as minimum and silu, and stores the result back into the output tensor. The solution function takes three float32 cuda tensors as input and returns the computed output tensor. ```

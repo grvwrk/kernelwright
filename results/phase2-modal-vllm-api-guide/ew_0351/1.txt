@@ -1,0 +1,120 @@
+- Use `tl.math.min` for element-wise minimum; do not use `tl.minimum`.
+- Use `tl.math.max` for element-wise maximum; do not use `tl.maximum`.
+- Use `tl.math.abs` for absolute value; do not use `tl.abs`.
+- For `log`, use `tl.math.log(value)`; do not use `tl.math.log`.
+- For `exp`, use `tl.exp(value)`; do not use `tl.math.exp`.
+- For `pow`, use `tl.math.pow(value, power)`; do not use `tl.math.pow`.
+- For `sigmoid`, use `1.0 / (1.0 + 1.0 / (1.0 + tl.math.exp(-value)))`; do not use `tl.math.sigmoid`.
+- Use `tl.load` to load values from memory; do not use `x = value` unless
+  you are sure you know what you are doing.
+- Use `tl.store` to store values to memory; do not use `value = x`.
+- Use `tl.math.linalg.cross` for 3D vector cross product; do not use
+  `tl.linalg.cross`.
+- Use `tl.math.linalg.norm` for vector norm; do not use `tl.linalg.norm`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    min_x_y = tl.minimum(x, tl.abs(y))
+    tl.store(out_ptr + offsets, min_x_y * z, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x.ptr, y.ptr, z.ptr, out.ptr, n, BLOCK_SIZE=1024)
+    return out
+```
+
+The provided code defines a Triton kernel `ref_kernel` that implements the `ref` function from PyTorch. The `solution` function launches this kernel and returns the output tensor. The kernel processes the input tensors `x`, `y`, and `z` element-wise to compute the minimum of `x` and the absolute value of `y`, and then multiplies it by `z`. The resulting tensor is stored in the output tensor `out`. The kernel is launched with a specified block size. ``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    min_x_y = tl.minimum(x, tl.abs(y))
+    tl.store(out_ptr + offsets, min_x_y * z, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x.ptr, y.ptr, z.ptr, out.ptr, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the `ref` function from PyTorch. The `solution` function launches this kernel and returns the output tensor. The kernel processes the input tensors `x`, `y`, and `z` element-wise to compute the minimum of `x` and the absolute value of `y`, and then multiplies it by `z`. The resulting tensor is stored in the output tensor `out`. The kernel is launched with a specified block size. ``` ``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    min_x_y = tl.minimum(x, tl.abs(y))
+    tl.store(out_ptr + offsets, min_x_y * z, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x.ptr, y.ptr, z.ptr, out.ptr, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the `ref` function from PyTorch. The `solution` function launches this kernel and returns the output tensor. The kernel processes the input tensors `x`, `y`, and `z` element-wise to compute the minimum of `x` and the absolute value of `y`, and then multiplies it by `z`. The resulting tensor is stored in the output tensor `out`. The kernel is launched with a specified block size. ``` ``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    min_x_y = tl.minimum(x, tl.abs(y))
+    tl.store(out_ptr + offsets, min_x_y * z, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.c

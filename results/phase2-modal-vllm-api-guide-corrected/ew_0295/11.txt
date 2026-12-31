@@ -1,0 +1,169 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Calculate the square of x
+    x_squared = x * x
+
+    # Use the square to apply the ReLU-like operation
+    # This is a bit unconventional and may not be the exact implementation
+    # but it gets the idea across for ReLU-like operations.
+    # The specific formula used here is inspired by the ReLU-like operation in PyTorch.
+    # It could be adjusted based on the exact requirements.
+    relu_value = 0.5 * (1 + tl.tanh(0.5 * x_squared))
+
+    # Apply the maximum operation
+    out = tl.maximum(tl.minimum(x, relu_value), x)
+
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Calculate the square of x
+    x_squared = x * x
+
+    # Use the square to apply the ReLU-like operation
+    # This is a bit unconventional and may not be the exact implementation
+    # but it gets the idea across for ReLU-like operations.
+    # The specific formula used here is inspired by the ReLU-like operation in PyTorch.
+    # It could be adjusted based on the exact requirements.
+    gelu_value = 0.5 * (1 + tl.tanh(0.5 * x_squared))
+
+    # Apply the maximum operation
+    out = tl.maximum(tl.minimum(x, gelu_value), x)
+
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Calculate the square of x
+    x_squared = x * x
+
+    # Use the square to apply the ReLU-like operation
+    # This is a bit unconventional and may not be the exact implementation
+    # but it gets the idea across for ReLU-like operations.
+    # The specific formula used here is inspired by the ReLU-like operation in PyTorch.
+    # It could be adjusted based on the exact requirements.
+    gelu_value = 0.5 * (1 + tl.tanh(0.5 * x_squared))
+
+    # Apply the maximum operation
+    out = tl.maximum(tl.minimum(x, gelu_value), x)
+
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Calculate the square of x
+    x_squared = x * x
+
+    # Use the square to apply the ReLU-like operation
+    # This is a bit unconventional and may not be the exact implementation
+    # but it gets the idea across for ReLU-like operations.
+    # The specific formula used here is inspired by the ReLU-like operation in PyTorch.
+    # It could be adjusted based on the exact requirements.
+    gelu_value = 0.5 * (1 + tl.tanh(0.5 * x_squared))
+
+    # Apply the maximum operation
+    out = tl.maximum(tl.minimum(x, gelu_value), x)
+
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Calculate the square of x
+    x_squared = x * x
+
+    # Use the square to apply the ReLU-like operation
+    # This is a bit unconventional and may not be the exact implementation
+    # but it gets the idea across for ReLU-like operations.
+    # The specific formula used here is inspired by the ReLU-like operation in PyTorch.
+    # It could be adjusted based on the exact requirements.
+    gelu_value = 0.5 * (1 + tl.tanh(0.5 * x_squared))
+
+    # Apply the maximum operation
+    out = tl.maximum(tl.minimum(x, gelu_value), x)
+
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK

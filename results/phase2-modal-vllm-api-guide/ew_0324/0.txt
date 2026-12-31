@@ -1,0 +1,56 @@
+- Use `tl.store(out_ptr + offsets, ...)` to write back the results.
+- Use `tl.load(x_ptr + offsets)` to load the input values.
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x = tl.maximum(x, 0.0)
+    relu_x_sq = relu_x * relu_x
+    sigmoid_value = libdevice.tanh((x - relu_x_sq) / 2.0)
+    tl.store(out_ptr + offsets, sigmoid_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: Sigmoid function used here is `tanh` with different scaling as given in the reference for `ref` function.
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x = tl.maximum(x, 0.0)
+    relu_x_sq = relu_x * relu_x
+    sigmoid_value = libdevice.tanh((x - relu_x_sq) / 2.0)
+    tl.store(out_ptr + offsets, sigmoid_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the `ref` function. The function first calculates the ReLU of `x`, squares it, and then applies a tanh transformation to the result. The `solution` function launches the kernel and returns the output tensor. ```python

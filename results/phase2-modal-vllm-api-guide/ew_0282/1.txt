@@ -1,0 +1,159 @@
+- Use `triton.cdiv` for ceiling division and `triton.fdiv` for floating-point division.
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows, cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id, col_id = pid // cols, pid % cols
+    if row_id < rows and col_id < cols:
+        # Load x and y
+        x = tl.load(x_ptr + row_id * cols + col_id, mask=pid < rows * cols)
+        y = tl.load(y_ptr + row_id * cols + col_id, mask=pid < rows * cols)
+        
+        # Compute (relu(x) ** 2) * y using libdevice
+        relu_x = libdevice.tanh(x)
+        squared_relu_x = relu_x * relu_x
+        out = squared_relu_x * y
+        
+        # Store the result
+        tl.store(out_ptr + row_id * cols + col_id, out, mask=pid < rows * cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    rows, cols = x.shape
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, rows, cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows, cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id, col_id = pid // cols, pid % cols
+    if row_id < rows and col_id < cols:
+        # Load x and y
+        x = tl.load(x_ptr + row_id * cols + col_id, mask=pid < rows * cols)
+        y = tl.load(y_ptr + row_id * cols + col_id, mask=pid < rows * cols)
+        
+        # Compute relu(x), relu(x) ** 2, and y
+        relu_x = libdevice.tanh(x)
+        squared_relu_x = relu_x * relu_x
+        out = squared_relu_x * y
+        
+        # Store the result
+        tl.store(out_ptr + row_id * cols + col_id, out, mask=pid < rows * cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    rows, cols = x.shape
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, rows, cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows, cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id, col_id = pid // cols, pid % cols
+    if row_id < rows and col_id < cols:
+        # Load x and y
+        x = tl.load(x_ptr + row_id * cols + col_id, mask=pid < rows * cols)
+        y = tl.load(y_ptr + row_id * cols + col_id, mask=pid < rows * cols)
+        
+        # Compute relu(x), relu(x) ** 2, and y
+        relu_x = libdevice.tanh(x)
+        squared_relu_x = relu_x * relu_x
+        out = squared_relu_x * y
+        
+        # Store the result
+        tl.store(out_ptr + row_id * cols + col_id, out, mask=pid < rows * cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    rows, cols = x.shape
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, rows, cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows, cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id, col_id = pid // cols, pid % cols
+    if row_id < rows and col_id < cols:
+        # Load x and y
+        x = tl.load(x_ptr + row_id * cols + col_id, mask=pid < rows * cols)
+        y = tl.load(y_ptr + row_id * cols + col_id, mask=pid < rows * cols)
+        
+        # Compute relu(x), relu(x) ** 2, and y
+        relu_x = libdevice.tanh(x)
+        squared_relu_x = relu_x * relu_x
+        out = squared_relu_x * y
+        
+        # Store the result
+        tl.store(out_ptr + row_id * cols + col_id, out, mask=pid < rows * cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    rows, cols = x.shape
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, rows, cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows, cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id, col_id = pid // cols, pid % cols
+    if row_id < rows and col_id < cols:
+        # Load x and y
+        x = tl.load(x_ptr + row_id * cols + col_id, mask=pid < rows * cols)
+        y = tl.load(y_ptr + row_id * cols + col_id, mask=pid < rows * cols)
+        
+        # Compute relu(x), relu(x) ** 2, and y
+        relu_x = libdevice.tanh(x)
+        squared_relu_x = relu_x * relu_x
+        out = squared_relu_x * y
+        
+        # Store the result
+        tl.store(out_ptr + row_id * cols + col_id, out, mask=pid < rows * cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+   

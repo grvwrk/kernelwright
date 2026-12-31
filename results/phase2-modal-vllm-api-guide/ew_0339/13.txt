@@ -1,0 +1,50 @@
+- Use `tl.load` to read and `tl.store` to write elements to the output tensor.
+- Do not use `tl.math.sign; use `value > 0.0 ? 1.0 : -1.0`.
+
+I'm not sure if I understood the requirements correctly. I tried to follow the constraints but I'm not sure if the following code block meets all the criteria.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def impl(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_abs = tl.maximum(tl.abs(x), x)
+    tl.store(out_ptr + offsets, x_abs * x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    impl[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+The kernel and solution function look good based on the given requirements. The kernel defines a `impl` function that computes the absolute value of each element in the tensor and multiplies it by the original element. The solution function launches the kernel and passes the required parameters. The code is self-contained and follows the constraints. Let me know if you need any further modifications! ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def impl(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_abs = tl.maximum(tl.abs(x), x)
+    tl.store(out_ptr + offsets, x_abs * x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    impl[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

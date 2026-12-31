@@ -1,0 +1,57 @@
+- For softmax, use `tl.exp(log_weight)` and `tl.logsumexp(log_weight)`; do not
+  use `tl.softmax`.
+- Do not use `triton.ops.sigmoid` or `tl.math.sigmoid`.
+- You are allowed to use `tl.where(condition, value_if_true, value_if_false)`.
+- You are allowed to use `tl.log(value)` and `tl.exp(value)` (not `math.log(value)`).
+- You are allowed to use `tl.reduce_sum(value)` or `tl.reduce_max(value)` across a dimension.
+
+below is the triton kernel for implementing the function ref(x) using the requirements above
+
+```python
+import torch
+import triton
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x_minus_x = tl.maximum(x, 0.0) - x
+    relu_x_minus_x_scaled = relu_x_minus_x * x
+    tl.store(out_ptr + offsets, relu_x_minus_x_scaled, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: For the `ref_kernel` function, the logic inside the kernel has been changed to correctly compute the function `ref(x)` as defined in the `ref` Python function. The `relu_x_minus_x` variable is used to calculate the intermediate value `(torch.relu(x) - x)` before it is scaled by `x` and stored in the output tensor. The `tl.maximum` function is used to calculate the ReLU of `x`. ```python
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x_minus_x = tl.maximum(x, 0.0) - x
+    relu_x_minus_x_scaled = relu_x_minus_x * x
+    tl.store(out_ptr + offsets, relu_x_minus_x_scaled, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

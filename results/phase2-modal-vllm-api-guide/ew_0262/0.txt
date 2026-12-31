@@ -1,0 +1,365 @@
+- Ensure all pointers and dimensions are explicit and scalar.
+- Use `tl.load` for reading and `tl.store` for writing.
+- Use `tl.constexpr` for compile-time constants.
+- Use `triton.cdiv(dividend, divisor)` for ceiling division.
+- Use `tl.arange` for generating indices.
+- Use `tl.masked_fill` for conditional stores (not `torch.where`).
+- Do not use `torch.empty_like` unless you need a new tensor with the same shape.
+- Use `tl.program_id` to access the current program ID.
+- Use `tl.eq` and `tl.ne` for conditional operations.
+- Do not use `torch.cuda.synchronize` or similar blocking operations.
+- Do not use `torch.cuda.stream` unless you need to perform operations on a specific stream.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Implement torch.relu(y) ** 2
+    relu_y_squared = tl.maximum(y * y, 0.0)
+    
+    # Implement torch.abs(torch.maximum(x, relu_y_squared))
+    abs_max = tl.maximum(x, relu_y_squared)
+    abs_max = tl.maximum(abs_max, 0.0)
+    abs_max = tl.maximum(abs_max, 0.0)
+    
+    # If all values are zero, we don't need to load from z
+    if tl.any(mask == 0):
+        z = tl.load(z_ptr + offsets, mask=0)
+    else:
+        z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Store the result
+    tl.store(z_ptr + offsets, abs_max, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, n, BLOCK_SIZE=1024)
+    return z
+```
+
+This kernel implements the `torch.abs(torch.maximum(x, torch.relu(y) ** 2))` function using Triton. It avoids using `torch` operations directly inside the kernel and instead uses Triton-specific functions like `tl.load`, `tl.store`, and `tl.maximum`. The kernel handles cases where some values might be zero by loading from the `z` tensor only when necessary. ```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python

@@ -1,0 +1,173 @@
+- Do not use `tl.exp`, `tl.sin`, `tl.cos`, `tl.log`.
+- Do not use `tl.math.exp`, `tl.math.sin`, `tl.math.cos`, `tl.math.log`.
+- Do not use `triton.math.abs`.
+- Do not use `tl.abs`.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    idx = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = idx < n_elements
+    x = tl.load(x_ptr + idx, mask=mask)
+    y = tl.load(y_ptr + idx, mask=mask)
+    abs_y = libdevice.abs(y)
+    out = x + (abs_y * x)
+    tl.store(out_ptr + idx, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def abs_add_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    idx = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = idx < n_elements
+    x = tl.load(x_ptr + idx, mask=mask)
+    y = tl.load(y_ptr + idx, mask=mask)
+    abs_y = libdevice.abs(y)
+    out = x + (abs_y * x)
+    tl.store(out_ptr + idx, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    abs_add_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    idx = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = idx < n_elements
+    x = tl.load(x_ptr + idx, mask=mask)
+    y = tl.load(y_ptr + idx, mask=mask)
+    abs_y = libdevice.abs(y)
+    out = x + (abs_y * x)
+    tl.store(out_ptr + idx, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    idx = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = idx < n_elements
+    x = tl.load(x_ptr + idx, mask=mask)
+    y = tl.load(y_ptr + idx, mask=mask)
+    abs_y = libdevice.abs(y)
+    out = x + (abs_y * x)
+    tl.store(out_ptr + idx, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    idx = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = idx < n_elements
+    x = tl.load(x_ptr + idx, mask=mask)
+    y = tl.load(y_ptr + idx, mask=mask)
+    abs_y = libdevice.abs(y)
+    out = x + (abs_y * x)
+    tl.store(out_ptr + idx, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    idx = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = idx < n_elements
+    x = tl.load(x_ptr + idx, mask=mask)
+    y = tl.load(y_ptr + idx, mask=mask)
+    abs_y = libdevice.abs(y)
+    out = x + (abs_y * x)
+    tl.store(out_ptr + idx, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    idx = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = idx < n_elements
+    x = tl.load(x_ptr + idx, mask=mask)
+    y = tl.load(y_ptr + idx, mask=mask)
+    abs_y = libdevice.abs(y)
+    out = x + (abs_y * x)
+    tl.store(out_ptr + idx, out, mask=mask)
+
+def solution

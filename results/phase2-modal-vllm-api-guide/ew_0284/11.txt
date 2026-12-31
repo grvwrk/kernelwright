@@ -1,0 +1,174 @@
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+LIBDEVICE = triton.language.extra.cuda.libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    # Load inputs from device memory
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    # Compute Silu
+    silu_x = LIBDEVICE.silu(x)
+
+    # Compute minimum between silu_x and y
+    min_value = tl.minimum(silu_x, y)
+
+    # Add z to the minimum value
+    result = min_value + z
+
+    # Store the result in device memory
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    assert x.dtype == torch.float32 and y.dtype == torch.float32 and z.dtype == torch.float32
+    assert x.is_cuda and y.is_cuda and z.is_cuda
+    assert x.shape == y.shape == z.shape
+
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out=x, n_elements=n, BLOCK_SIZE=1024)
+    return x
+```
+
+This implementation defines a Triton kernel `ref_kernel` that performs the same operation as the given PyTorch function `ref`. The kernel uses `libdevice.silu` to compute the element-wise Silu function. It then calculates the minimum between the Silu function and `y`, adds `z` to the result, and stores the output back in the device memory. The `solution` function launches the kernel and returns the output tensor. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+LIBDEVICE = triton.language.extra.cuda.libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    # Load inputs from device memory
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    # Compute Silu
+    silu_x = LIBDEVICE.silu(x)
+
+    # Compute minimum between silu_x and y
+    min_value = tl.minimum(silu_x, y)
+
+    # Add z to the minimum value
+    result = min_value + z
+
+    # Store the result in device memory
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    assert x.dtype == torch.float32 and y.dtype == torch.float32 and z.dtype == torch.float32
+    assert x.is_cuda and y.is_cuda and z.is_cuda
+    assert x.shape == y.shape == z.shape
+
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out=x, n_elements=n, BLOCK_SIZE=1024)
+    return x
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+LIBDEVICE = triton.language.extra.cuda.libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    # Load inputs from device memory
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    # Compute Silu
+    silu_x = LIBDEVICE.silu(x)
+
+    # Compute minimum between silu_x and y
+    min_value = tl.minimum(silu_x, y)
+
+    # Add z to the minimum value
+    result = min_value + z
+
+    # Store the result in device memory
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    assert x.dtype == torch.float32 and y.dtype == torch.float32 and z.dtype == torch.float32
+    assert x.is_cuda and y.is_cuda and z.is_cuda
+    assert x.shape == y.shape == z.shape
+
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out=x, n_elements=n, BLOCK_SIZE=1024)
+    return x
+````` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+LIBDEVICE = triton.language.extra.cuda.libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    # Load inputs from device memory
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    # Compute Silu
+    silu_x = LIBDEVICE.silu(x)
+
+    # Compute minimum between silu_x and y
+    min_value = tl.minimum(silu_x, y)
+
+    # Add z to the minimum value
+    result = min_value + z
+
+    # Store the result in device memory
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    assert x.dtype == torch.float32 and y.dtype == torch.float32 and z.dtype == torch.float32
+    assert x.is_cuda and y.is_cuda and z.is_cuda
+    assert x.shape == y.shape == z.shape
+
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out=x, n_elements=n, BLOCK_SIZE=1024)
+    return x
+````` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+LIBDEVICE = triton.language.extra.cuda.libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets

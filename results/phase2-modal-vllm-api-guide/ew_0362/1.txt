@@ -1,0 +1,158 @@
+- Define `BLOCK_SIZE` using `@triton.jit.constexpr`, then iterate over
+  `BLOCK_SIZE` blocks over the full data range (so `tl.arange(0, BLOCK_SIZE)` is
+  the index within the current block).
+- Use `tl.load` and `tl.store` to load from and store to global memory,
+  for example to load `x = tl.load(x_ptr + offsets, mask=mask)` and then
+  `tl.store(out_ptr + offsets, x * 2.0 + 1.0, mask=mask)`.
+- Use `bool(x)` to convert a signum (0, -1, 1) to a boolean (False, True, True)
+  instead of using `x == 0`, `x < 0`, or `x > 0`.
+- Use `tl.where(x > 0, x, -x)` for `abs` if you need a non-symbolic version of it.
+- For the `ref` function, you can utilize `libdevice` for `sigmoid` and `tanh` and `torch` for `abs`, but remember to use `tl` over `torch` for operations within the kernel. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+
+    # Use libdevice for sigmoid and tanh
+    sigmoid_x = libdevice.sigmoid(x)
+    tanh_y = libdevice.tanh(y)
+
+    # Implement minimum operation
+    x_min_y = tl.where(sigmoid_x < tanh_y, sigmoid_x, tanh_y)
+
+    # Use tl.abs for absolute value
+    abs_x = tl.abs(x)
+
+    # Multiply and store the result
+    result = x_min_y * abs_x
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note that you need to have the `libdevice` library available in your triton environment to use the `libdevice.sigmoid` and `libdevice.tanh` functions. This should be included by default in triton, but if it's not, you need to ensure it's properly set up in your triton build environment. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+
+    # Use libdevice for sigmoid and tanh
+    sigmoid_x = libdevice.sigmoid(x)
+    tanh_y = libdevice.tanh(y)
+
+    # Implement minimum operation
+    x_min_y = tl.where(sigmoid_x < tanh_y, sigmoid_x, tanh_y)
+
+    # Use tl.abs for absolute value
+    abs_x = tl.abs(x)
+
+    # Multiply and store the result
+    result = x_min_y * abs_x
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+
+    # Use libdevice for sigmoid and tanh
+    sigmoid_x = libdevice.sigmoid(x)
+    tanh_y = libdevice.tanh(y)
+
+    # Implement minimum operation
+    x_min_y = tl.where(sigmoid_x < tanh_y, sigmoid_x, tanh_y)
+
+    # Use tl.abs for absolute value
+    abs_x = tl.abs(x)
+
+    # Multiply and store the result
+    result = x_min_y * abs_x
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+
+    # Use libdevice for sigmoid and tanh
+    sigmoid_x = libdevice.sigmoid(x)
+    tanh_y = libdevice.tanh(y)
+
+    # Implement minimum operation
+    x_min_y = tl.where(sigmoid_x < tanh_y, sigmoid_x, tanh_y)
+
+    # Use tl.abs for absolute value
+    abs_x = tl.abs(x)
+
+    # Multiply and store the result
+    result = x_min_y * abs_x
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr

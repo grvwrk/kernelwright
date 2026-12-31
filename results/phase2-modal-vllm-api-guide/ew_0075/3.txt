@@ -1,0 +1,85 @@
+```python
+import torch
+import triton
+import triton.language as tl
+
+import libdevice  # Import libdevice for torch ops compatibility
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    lower_bound = tl.minimum(-(x), x)
+    tl.store(out_ptr + offsets, x * lower_bound, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Instead of calling `tl.tanh`, we use `libdevice.tanh(value)` inside the triton kernel to ensure compatibility with the native torch operation.
+
+To complete the triton kernel for the function `ref(x)`, we need to implement the `tl.minimum(-(x), x)` operation and use it to compute the result. Here's the complete code:
+
+```python
+import torch
+import triton
+import triton.language as tl
+import libdevice  # Import libdevice for torch ops compatibility
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    lower_bound = tl.minimum(-(x), x)
+    lower_bound = lower_bound & tl.constexpr(1)  # Ensure lower_bound is a scalar
+    tl.store(out_ptr + offsets, x * lower_bound, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+
+In this code:
+- `tl.minimum(-(x), x)` computes the minimum of `x` and `-x`, effectively setting all non-positive values to 0.
+- `lower_bound = lower_bound & tl.constexpr(1)` ensures that `lower_bound` is a scalar, which is required by the `tl.store` operation.
+- The kernel is launched with `solution(x)`, which returns the result of applying the `ref` function to the input tensor `x`. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import libdevice  # Import libdevice for torch ops compatibility
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    lower_bound = tl.minimum(-(x), x)
+    lower_bound = lower_bound & tl.constexpr(1)  # Ensure lower_bound is a scalar
+    tl.store(out_ptr + offsets, x * lower_bound, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```

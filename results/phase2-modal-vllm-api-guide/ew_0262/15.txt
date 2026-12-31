@@ -1,0 +1,136 @@
+- Do not use `torch.ops` or `torch.nn` inside the kernel.
+- Do not use `triton.mma` inside the kernel.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // n_cols
+    col = pid % n_cols
+    x = tl.load(x_ptr + row * n_cols + col, mask=row < n_rows and col < n_cols)
+    y = tl.load(y_ptr + row * n_cols + col, mask=row < n_rows and col < n_cols)
+    max_value = tl.maximum(x, y ** 2)
+    abs_value = tl.abs(max_value)
+    tl.store(out_ptr + row * n_cols + col, abs_value, mask=row < n_rows and col < n_cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x.cuda_ptr(), y.cuda_ptr(), out.cuda_ptr(), n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // n_cols
+    col = pid % n_cols
+    x = tl.load(x_ptr + row * n_cols + col, mask=row < n_rows and col < n_cols)
+    y = tl.load(y_ptr + row * n_cols + col, mask=row < n_rows and col < n_cols)
+    y_squared = y ** 2
+    max_value = tl.maximum(x, y_squared)
+    abs_value = tl.abs(max_value)
+    tl.store(out_ptr + row * n_cols + col, abs_value, mask=row < n_rows and col < n_cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x.cuda_ptr(), y.cuda_ptr(), out.cuda_ptr(), n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // n_cols
+    col = pid % n_cols
+    x = tl.load(x_ptr + row * n_cols + col, mask=row < n_rows and col < n_cols)
+    y = tl.load(y_ptr + row * n_cols + col, mask=row < n_rows and col < n_cols)
+    y_squared = y * y  # Square y
+    max_value = tl.maximum(x, y_squared)  # Take maximum
+    abs_value = tl.abs(max_value)  # Take absolute value
+    tl.store(out_ptr + row * n_cols + col, abs_value, mask=row < n_rows and col < n_cols)  # Store result
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x.cuda_ptr(), y.cuda_ptr(), out.cuda_ptr(), n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // n_cols
+    col = pid % n_cols
+    x = tl.load(x_ptr + row * n_cols + col, mask=row < n_rows and col < n_cols)
+    y = tl.load(y_ptr + row * n_cols + col, mask=row < n_rows and col < n_cols)
+    y_squared = y * y  # Square y
+    max_value = tl.maximum(x, y_squared)  # Take maximum
+    abs_value = tl.abs(max_value)  # Take absolute value
+    tl.store(out_ptr + row * n_cols + col, abs_value, mask=row < n_rows and col < n_cols)  # Store result
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x.cuda_ptr(), y.cuda_ptr(), out.cuda_ptr(), n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // n_cols
+    col = pid % n_cols
+    x = tl.load(x_ptr + row * n_cols + col, mask=row < n_rows and col < n_cols)
+    y = tl.load(y_ptr + row * n_cols + col, mask=row < n_rows and col < n_cols)
+    y_squared = y * y  # Square y
+    max_value = tl.maximum(x, y_squared)  # Take maximum
+    abs_value = tl.abs(max_value)  # Take absolute value
+    tl.store(out_ptr + row * n_cols + col, abs_value, mask=row < n_rows and col < n_cols)  # Store result
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x.cuda_ptr(), y.cuda_ptr(), out.cuda_ptr(), n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as

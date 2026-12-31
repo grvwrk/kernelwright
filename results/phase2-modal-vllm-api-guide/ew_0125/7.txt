@@ -1,0 +1,150 @@
+- Do not access the global memory (`__global__`) outside of the kernels.
+- Arguments are passed as pointers to constant memory.
+- For strided accesses, use `tl.load` or `tl.store` with the `stride` argument.
+- You can use the mask to apply the operation only to masked elements.
+- Use `triton.cdiv` to calculate the grid dimensions.
+- The default block size is 1024, but you can use `BLOCK_SIZE: tl.constexpr` to change it in the jit parameters.
+- You can use `pid` to identify the program_id of the thread in the kernel.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_squared_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # ReLU(x) = max(x, 0.0)
+    x = tl.maximum(x, 0.0)
+    # Square the result
+    x = x * x
+    tl.store(out_ptr + offsets, x, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_squared_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    # Apply the multiplication with y
+    return out * y
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Absolute value of tanh(x)
+    x = tl.maximum(x, 0.0)  # tanh(x) = x if x <= 1, 1 if x >= 1, so we use max to ensure it's positive
+    # Square the result
+    x = x * x
+    # ReLU(y) = max(y, 0.0)
+    y = tl.maximum(y_ptr + offsets, 0.0)
+    # Multiply the two results
+    out = x * y
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Absolute value of tanh(x)
+    x = tl.maximum(x, 0.0)  # tanh(x) = x if x <= 1, 1 if x >= 1, so we use max to ensure it's positive
+    # Square the result
+    x = x * x
+    # ReLU(y) = max(y, 0.0)
+    y = tl.maximum(y_ptr + offsets, 0.0)
+    # Multiply the two results
+    out = x * y
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Absolute value of tanh(x)
+    x = tl.maximum(x, 0.0)  # tanh(x) = x if x <= 1, 1 if x >= 1, so we use max to ensure it's positive
+    # Square the result
+    x = x * x
+    # ReLU(y) = max(y, 0.0)
+    y = tl.maximum(y_ptr + offsets, 0.0)
+    # Multiply the two results
+    out = x * y
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Absolute value of tanh(x)
+    x = tl.maximum(x, 0.0)  # tanh(x) = x if x <= 1, 1 if x >= 1, so we use max to ensure it's positive
+    # Square the result
+    x = x * x
+    # ReLU(y) = max(y, 0.0)
+    y = tl.maximum(y_ptr + offsets, 0.0)
+    # Multiply the two results
+    out = x * y
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=102

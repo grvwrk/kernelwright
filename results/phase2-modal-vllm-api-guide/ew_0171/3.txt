@@ -1,0 +1,87 @@
+- Do not use `triton.ops.mma`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, output_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid_x = tl.program_id(0)
+    pid_y = tl.program_id(1)
+    row_block = pid_x * BLOCK_SIZE
+    col_block = pid_y * BLOCK_SIZE
+    offsets_x = row_block + tl.arange(0, BLOCK_SIZE)
+    offsets_y = col_block + tl.arange(0, BLOCK_SIZE)
+    mask_x = offsets_x < n_rows
+    mask_y = offsets_y < n_cols
+    x = tl.load(x_ptr + offsets_x * n_cols + offsets_y, mask_x & mask_y)
+    y = tl.load(y_ptr + offsets_x * n_cols + offsets_y, mask_x & mask_y)
+    result = tl.minimum(tl.abs(x) * y, y)
+    tl.store(output_ptr + offsets_x * n_cols + offsets_y, result, mask_x & mask_y)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    output = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 16), triton.cdiv(n_cols, 16))
+    ref_kernel[grid](x, y, output, n_rows, n_cols, BLOCK_SIZE=16)
+    return output
+```
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, output_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid_x = tl.program_id(0)
+    pid_y = tl.program_id(1)
+    row_block = pid_x * BLOCK_SIZE
+    col_block = pid_y * BLOCK_SIZE
+    offsets_x = row_block + tl.arange(0, BLOCK_SIZE)
+    offsets_y = col_block + tl.arange(0, BLOCK_SIZE)
+    mask_x = offsets_x < n_rows
+    mask_y = offsets_y < n_cols
+    x = tl.load(x_ptr + offsets_x * n_cols + offsets_y, mask_x & mask_y)
+    y = tl.load(y_ptr + offsets_x * n_cols + offsets_y, mask_x & mask_y)
+    result = tl.minimum(tl.abs(x) * y, y)
+    tl.store(output_ptr + offsets_x * n_cols + offsets_y, result, mask_x & mask_y)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    output = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 16), triton.cdiv(n_cols, 16))
+    ref_kernel[grid](x, y, output, n_rows, n_cols, BLOCK_SIZE=16)
+    return output
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, output_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid_x = tl.program_id(0)
+    pid_y = tl.program_id(1)
+    row_block = pid_x * BLOCK_SIZE
+    col_block = pid_y * BLOCK_SIZE
+    offsets_x = row_block + tl.arange(0, BLOCK_SIZE)
+    offsets_y = col_block + tl.arange(0, BLOCK_SIZE)
+    mask_x = offsets_x < n_rows
+    mask_y = offsets_y < n_cols
+    x = tl.load(x_ptr + offsets_x * n_cols + offsets_y, mask_x & mask_y)
+    y = tl.load(y_ptr + offsets_x * n_cols + offsets_y, mask_x & mask_y)
+    result = tl.minimum(tl.abs(x) * y, y)
+    tl.store(output_ptr + offsets_x * n_cols + offsets_y, result, mask_x & mask_y)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    output = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 16), triton.cdiv(n_cols, 16))
+    ref_kernel[grid](x, y, output, n_rows, n_cols, BLOCK_SIZE=16)
+    return output
+``` ```

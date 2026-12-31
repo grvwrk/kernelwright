@@ -1,0 +1,62 @@
+- Do not use `triton.math`.
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_part = libdevice.tanh(x + x ** 2)
+    out_val = tl.minimum(x, relu_part)
+    
+    tl.store(out_ptr + offsets, out_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Explanation:
+- The `ref_kernel` is designed to compute the minimum of `x` and the result of `tanh(x + x^2)`.
+- `libdevice.tanh` is used instead of `tl.tanh` or `tl.math.tanh` for the ReLU-like part of the computation.
+- The minimum operation is performed using `tl.minimum`.
+- The rest of the kernel follows the same structure as the example provided for the scaling and shifting function, with appropriate use of `tl.load`, `tl.store`, and `tl.maximum`. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate the ReLU-like part: tanh(x + x^2)
+    tanh_part = libdevice.tanh(x + x ** 2)
+    
+    # Compute the minimum of x and the ReLU-like part
+    out_val = tl.minimum(x, tanh_part)
+    
+    tl.store(out_ptr + offsets, out_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

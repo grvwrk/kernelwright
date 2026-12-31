@@ -44,6 +44,27 @@ The vLLM path batches samples per task, exits the generation worker, then scores
 the saved kernels so vLLM releases GPU memory before evaluation. BitsAndBytes
 quantization here is not identical to Ollama's Q4_K_M model.
 
+For a prompt A/B on the selected mixed training tasks, the baseline arm is
+already saved in `results/phase2-vllm`. The guided-arm prompt and sampling
+configuration, with API guidance before the worked example, are saved in
+`results/phase2-vllm-api-guide-corrected/vllm_generation.json`. Generate the
+complete guided arm on Modal:
+
+```powershell
+uv run modal run modal_generate.py --config-path results\phase2-vllm-api-guide-corrected\vllm_generation.json --out results\phase2-modal-vllm-api-guide-corrected --budget-hours 3
+```
+
+The generator uses two A10 workers, the same vLLM/quantization and sampling
+settings as the local baseline, and checkpoints each completed task group.
+Re-running the command resumes missing samples. The initial local and Modal
+attempts with the guidance appended after the worked example are preserved in
+their separate output directories and are not part of the corrected arm.
+Score the corrected Modal arm:
+
+```powershell
+uv run modal run modal_score.py --tasks tasks\generated\train_tasks.json --samples results\phase2-modal-vllm-api-guide-corrected --out results\phase2-modal-api-guide-corrected\results.json --n 16 --budget-hours 0.75
+```
+
 The approved 3B checkpoint completed a one-task, 16-sample end-to-end smoke on
 the current WSL RTX 4050 (6 GB): all 16 responses were parsed, but 0/16 kernels
 were correct on that task. This is a plumbing check, not the train-set base
@@ -87,7 +108,7 @@ skips task groups that already completed.
 To check the cloud image and evaluator on one saved response first, add
 `--task-id ew_0000 --n 1 --out results\phase2-modal-a10-smoke\results.json --budget-hours 0.1`.
 
-Generated tasks, samples, and bake-off results are ignored by Git.
+Generated tasksets, samples, and bake-off results are tracked in Git.
 
 ## Tests
 

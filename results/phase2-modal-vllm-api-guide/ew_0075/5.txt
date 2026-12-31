@@ -1,0 +1,57 @@
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def tanh_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, libdevice.tanh(x), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    tanh_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Let's translate the PyTorch `ref` function into Triton:
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    lower_bound = -x
+    clipped_bounds = tl.maximum(lower_bound, x)
+    result = x * clipped_bounds
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This Triton kernel `ref_kernel` implements the logic of the PyTorch function `ref`:
+1. It calculates the lower bound of `-x`.
+2. It clips the lower bound and `x` to the maximum value.
+3. It multiplies `x` with its clipped value to get the result.
+
+The `solution` function initializes the input tensor, creates an output tensor with the same shape, and launches the kernel to compute the result. The `BLOCK_SIZE` is set to 1024 for efficient parallel execution. ```

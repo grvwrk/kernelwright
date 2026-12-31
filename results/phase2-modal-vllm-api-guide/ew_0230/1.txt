@@ -1,0 +1,44 @@
+- Do not use `torch.cuda.amp`.
+- For logistic function, use `libdevice.exp(value) / (libdevice.exp(value) + 1.0)` inside the `@triton.jit` kernel. Do not use `torch.sigmoid`.
+- For sum reduction of tensor elements use the `triton.ops.reduce_sum` function.
+- For element-wise operations use the `tl.store` for writing the results; do not use `tl.axpby`.
+- For element-wise multiplication use `tl.mul(a, b)` inside `@triton.jit`.
+- For element-wise addition use `tl.add(a, b)` inside `@triton.jit`.
+- For element-wise division use `tl.div(a, b)` inside `@triton.jit`.
+- For element-wise shifts (e.g., left shift) use `tl.shift(value, amount)` inside `@triton.jit`.
+- For element-wise bitwise operations use `tl.bitwise_and(value, bitmask)` inside `@triton.jit`.
+- For element-wise comparisons use `tl.eq(a, b)` inside `@triton.jit`.
+- For element-wise logical operations use `tl.logical_and(a, b)` inside `@triton.jit`.
+- For element-wise bitwise OR use `tl.bitwise_or(a, b)` inside `@triton.jit`.
+- For element-wise bitwise XOR use `tl.bitwise_xor(a, b)` inside `@triton.jit`.
+
+Here is the implementation for the given PyTorch function using Triton:
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def relu_and_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute sigmoid(x)
+    sig_x = libdevice.exp(x) / (libdevice.exp(x) + 1.0)
+    # Compute relu(x + sigmoid(x))
+    relu_x = tl.maximum(x + sig_x, 0.0)
+    tl.store(out_ptr + offsets, relu_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_and_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation defines a Triton kernel `relu_and_sigmoid_kernel` that computes `relu(x + sigmoid(x))` for each element in the input tensor `x`. The function `solution` launches this kernel and returns the resulting tensor. The kernel uses `libdevice.exp` for the sigmoid function and `tl.maximum` for the ReLU operation.

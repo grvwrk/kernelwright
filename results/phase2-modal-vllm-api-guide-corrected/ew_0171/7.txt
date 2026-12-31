@@ -1,0 +1,52 @@
+ Certainly! Below is the Triton kernel implementation for the `ref` function, along with a Python function `solution` that launches it.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    out = tl.minimum(x * y, y)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024, dtype=torch.float32, device=torch.device('cuda'))
+y = torch.randn(1024, 1024, dtype=torch.float32, device=torch.device('cuda'))
+output = solution(x, y)
+print(output)
+```
+
+### Explanation:
+- **Kernel (`ref_kernel`)**:
+  - Takes three pointers: `x_ptr`, `y_ptr`, and `out_ptr`, which point to the input tensors `x`, `y`, and the output tensor, respectively.
+  - `n_elements` is the number of elements in the tensors.
+  - `BLOCK_SIZE` is a compile-time constant that determines the number of elements processed per block.
+  - `pid` is the program ID for the current block.
+  - `offsets` is the current index within the block.
+  - `mask` ensures that elements outside the valid range are not accessed.
+  - `x` and `y` are loaded from the pointers with a mask to ensure they only access valid elements.
+  - The minimum operation is applied element-wise.
+  - The result is stored back to the output pointer.
+
+- **Solution Function (`solution`)**:
+  - Takes two input tensors `x` and `y` and returns the result of applying the `ref` function.
+  - Continues and contiguous to ensure the tensors are in the correct memory layout for Triton.
+  - Calculates the grid size for the kernel launch based on the number of elements.
+  - Calls the `ref_kernel` to compute the result.
+
+This code should work correctly for any input tensors `x` and `y` of arbitrary size, processing them in blocks as specified by `BLOCK_SIZE`. Adjust `BLOCK_SIZE` as needed to optimize performance for your specific use case.

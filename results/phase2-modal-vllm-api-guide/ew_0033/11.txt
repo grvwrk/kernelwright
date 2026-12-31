@@ -1,0 +1,36 @@
+- `tl.load` and `tl.store` can only be used to load/store from/to memory addresses that are multiples of the block size (8 bytes in this case).
+- For horizontal reduction, use `tl.scan` for prefix sum and `tl.reduction` for other reductions.
+- For floating-point precision, use `tl.float32` type.
+- For integer precision, use `tl.int32` type.
+- Converting data types, use `tl.cast`, e.g., `tl.cast(float32, int32)`
+- No explicit memory barrier, implicit memory barrier is used after each kernel instance finishes execution.
+- Use `tl.program_id` and `tl.block_id` to get the program id and block id respectively,
+inside the kernel.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def abs_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Use tl.maximum for ReLU
+    relu_value = tl.maximum(x, 0.0)
+    # Use tanh for abs
+    abs_value = ext.tanh(relu_value)
+    tl.store(out_ptr + offsets, abs_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    abs_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python

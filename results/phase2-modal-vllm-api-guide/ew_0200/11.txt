@@ -1,0 +1,42 @@
+- For non-trivial element-wise operations (like `x * y ** 2`), use
+  `tl.store` with a mask to not load or store out of bounds, e.g.:
+  `tl.store(out_ptr, x * y * y, mask=offsets < n_elements)`.
+
+Triton API guidance for launching the kernel:
+- For `triton.cdiv` and `triton.div_ceil`, follow the example above.
+- Use the `grid` variable to specify the grid of blocks, e.g. `(n_elements // BLOCK_SIZE, 1)`.
+- Use `pid` and `offsets` to specify the local coordinates within each block, e.g.:
+  `(tl.program_id(0), tl.arange(0, BLOCK_SIZE))`.
+
+```python
+
+import torch
+import triton
+import triton.language as tl
+
+def ref(x, y):
+    return (x * torch.relu(y) ** 2)
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < N
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    relu_y = tl.maximum(y, 0.0)
+    out = x * (relu_y ** 2)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 1024), 1)  # Assuming 1024 blocks per row
+    ref_kernel[grid](x, y, out, N, BLOCK_SIZE=1024)
+    return out
+
+```
+
+This implementation defines the `ref_kernel` Triton kernel and the `solution` Python function that launches it. The kernel computes the desired element-wise operation inside the kernel, and the `solution` function uses this kernel to compute the output tensor for the given input tensors `x` and `y`. ```

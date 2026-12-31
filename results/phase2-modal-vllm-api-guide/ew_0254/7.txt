@@ -1,0 +1,163 @@
+- Use `tl.store` for writing only; do not use `out_ptr[:] = ...`.
+
+python function specification:
+- The function `solution(x)` should be implemented as directly as possible for the
+  given requirements, including the use of `triton.jit`, `triton.cdiv`, and
+  `triton.program_id`.
+
+Here is the implementation of the required function using Triton:
+
+```python
+import torch
+import triton
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_value = tl.maximum(x, 0.0)
+    squared_value = relu_value * relu_value
+    abs_value = tl.abs(x)
+    
+    result = squared_value + abs_value
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, ref_kernel.block_dim),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines the `ref_kernel` Triton kernel, which computes the same operation as the reference Python function `ref`. The `solution` function launches this kernel with the appropriate grid and block configuration. The kernel uses `tl.maximum` for the ReLU operation, `tl.abs` for the absolute value, and `tl.store` to write the result back to the output tensor. The `block_dim` is set to 1024, which is a common block size for Triton kernels. The kernel is designed to be efficient and suitable for CUDA devices. The result of the kernel is returned as a PyTorch tensor. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_value = tl.maximum(x, 0.0)
+    squared_value = relu_value * relu_value
+    abs_value = tl.abs(x)
+    
+    result = squared_value + abs_value
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, ref_kernel.block_dim),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_value = tl.maximum(x, 0.0)
+    squared_value = relu_value * relu_value
+    abs_value = tl.abs(x)
+    
+    result = squared_value + abs_value
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, ref_kernel.block_dim),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_value = tl.maximum(x, 0.0)
+    squared_value = relu_value * relu_value
+    abs_value = tl.abs(x)
+    
+    result = squared_value + abs_value
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, ref_kernel.block_dim),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_value = tl.maximum(x, 0.0)
+    squared_value = relu_value * relu_value
+    abs_value = tl.abs(x)
+    
+    result = squared_value + abs_value
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, ref_kernel.block_dim),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+``` ```
+
+The implementation of the `ref_kernel` Triton kernel, which computes the same operation as the reference Python function `ref`, is provided. The `solution` function launches this kernel with the appropriate grid and block configuration. The kernel uses `tl.maximum` for the ReLU operation, `tl.abs` for the absolute value, and `tl.store` to write the result back to the output tensor. The `block_dim` is set to 1024, which is a common block size for Triton kernels. The kernel is designed to be efficient and suitable for CUDA devices. The result of the kernel is returned as a PyTorch tensor. ```python
+```python
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_value = tl.maximum(x, 0.0)
+    squared_value = relu_value

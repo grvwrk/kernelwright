@@ -1,0 +1,190 @@
+- For sigmoid, use `tl.sigmoid(value)` inside the `@triton.jit` kernel.
+- For `abs(value)`, use `tl.sign(value) * value`; do not use `tl.abs`.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute tanh(x)
+    tanh_x = cuda.libdevice.tanh(x)
+    
+    # Compute sigmoid(x)
+    sigmoid_x = tl.sigmoid(x)
+    
+    # Compute ref(x) = abs(tanh(x) - sigmoid(x))
+    result = tl.sign(tanh_x - sigmoid_x) * (tanh_x - sigmoid_x)
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute tanh(x)
+    tanh_x = cuda.libdevice.tanh(x)
+    
+    # Compute sigmoid(x)
+    sigmoid_x = tl.sigmoid(x)
+    
+    # Compute ref(x) = abs(tanh(x) - sigmoid(x))
+    result = tl.sign(tanh_x - sigmoid_x) * (tanh_x - sigmoid_x)
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute tanh(x)
+    tanh_x = cuda.libdevice.tanh(x)
+    
+    # Compute sigmoid(x)
+    sigmoid_x = tl.sigmoid(x)
+    
+    # Compute ref(x) = abs(tanh(x) - sigmoid(x))
+    result = tl.sign(tanh_x - sigmoid_x) * (tanh_x - sigmoid_x)
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute tanh(x)
+    tanh_x = cuda.libdevice.tanh(x)
+    
+    # Compute sigmoid(x)
+    sigmoid_x = tl.sigmoid(x)
+    
+    # Compute ref(x) = abs(tanh(x) - sigmoid(x))
+    result = tl.sign(tanh_x - sigmoid_x) * (tanh_x - sigmoid_x)
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute tanh(x)
+    tanh_x = cuda.libdevice.tanh(x)
+    
+    # Compute sigmoid(x)
+    sigmoid_x = tl.sigmoid(x)
+    
+    # Compute ref(x) = abs(tanh(x) - sigmoid(x))
+    result = tl.sign(tanh_x - sigmoid_x) * (tanh_x - sigmoid_x)
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute tanh(x)
+    tanh_x = cuda.libdevice.tanh(x)
+    
+    # Compute sigmoid(x)
+    sigmoid_x = tl.sigmoid(x)
+    
+    # Compute ref(x) = abs(tanh(x) - sigmoid(x))
+    result = tl.sign(tanh_x - sigmoid_x) * (tanh_x - sigmoid_x)
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n

@@ -1,0 +1,31 @@
+- Use `triton.cdiv(n, BLOCK_SIZE)` to divide scalar `n` by a compile-time constant `BLOCK_SIZE`
+
+Here is the triton kernel for the ref function:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    sig_x = libdevice.tanh(x)  # Using libdevice.tanh for tanh
+    out = -((sig_x + y))
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel uses `libdevice.tanh` to implement the tanh function, which is not available in the standard triton language. It then calculates the output as per the given formula. The `solution` function prepares the input tensors, launches the kernel, and returns the result. ```

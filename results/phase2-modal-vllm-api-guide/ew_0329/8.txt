@@ -1,0 +1,145 @@
+- The kernel should work for `torch.float32` as input type.
+
+Please note that the provided solution does not support the `torch.sigmoid` function natively within Triton kernels. To implement it, you would need to use a custom sigmoid function, or possibly rewrite the core logic of the `torch.sigmoid` function in Triton. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Custom sigmoid function using the logistic activation function
+    sig_value = 1.0 / (1.0 + tl.exp(-x))
+    
+    tl.store(out_ptr + offsets, sig_value, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    
+    result = (out - z)
+    result = tl.maximum(result, 0.0)  # Applying ReLU for minimum
+    return result
+
+# Example usage
+x = torch.tensor([[1.0, 2.0], [3.0, 4.0]], dtype=torch.float32)
+y = torch.tensor([[0.5, -0.5], [0.75, -0.75]], dtype=torch.float32)
+z = torch.tensor([0.5, -0.5], dtype=torch.float32)
+
+output = solution(x, y, z)
+print(output)
+```
+
+This solution defines a Triton kernel to compute the sigmoid of each element in the tensor `x` and then applies the `torch.minimum` function to the result with `z`. The `tl.maximum` function is used to handle the case where the sigmoid value is less than 0, as the `torch.minimum` function does not support negative values. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Custom sigmoid function using the logistic activation function
+    sig_value = 1.0 / (1.0 + tl.exp(-x))
+    
+    tl.store(out_ptr + offsets, sig_value, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    
+    # Applying torch.minimum
+    result = (out - z)
+    result = tl.maximum(result, 0.0)  # Applying ReLU for minimum
+    return result
+
+# Example usage
+x = torch.tensor([[1.0, 2.0], [3.0, 4.0]], dtype=torch.float32)
+y = torch.tensor([[0.5, -0.5], [0.75, -0.75]], dtype=torch.float32)
+z = torch.tensor([0.5, -0.5], dtype=torch.float32)
+
+output = solution(x, y, z)
+print(output)
+```
+
+This solution defines a Triton kernel to compute the sigmoid of each element in the tensor `x` and then applies the `torch.minimum` function to the result with `z`. The `tl.maximum` function is used to handle the case where the sigmoid value is less than 0, as the `torch.minimum` function does not support negative values. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Custom sigmoid function using the logistic activation function
+    sig_value = 1.0 / (1.0 + tl.exp(-x))
+    
+    tl.store(out_ptr + offsets, sig_value, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    
+    # Applying torch.minimum
+    result = (out - z)
+    result = tl.maximum(result, 0.0)  # Applying ReLU for minimum
+    return result
+
+# Example usage
+x = torch.tensor([[1.0, 2.0], [3.0, 4.0]], dtype=torch.float32)
+y = torch.tensor([[0.5, -0.5], [0.75, -0.75]], dtype=torch.float32)
+z = torch.tensor([0.5, -0.5], dtype=torch.float32)
+
+output = solution(x, y, z)
+print(output)
+```
+
+This solution defines a Triton kernel to compute the sigmoid of each element in the tensor `x` and then applies the `torch.minimum` function to the result with `z`. The `tl.maximum` function is used to handle the case where the sigmoid value is less than 0, as the `torch.minimum` function does not support negative values. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Custom sigmoid function using the logistic activation function
+    sig_value = 1.0 / (1.0 + tl.exp(-x))
+    
+    tl.store(out_ptr + offsets, sig_value, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1

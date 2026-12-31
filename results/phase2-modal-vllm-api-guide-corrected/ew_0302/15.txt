@@ -1,0 +1,189 @@
+
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_tanh_kernel(x_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_tanh = tl.tanh(x)
+    x_sig = 1 / (1 + tl.exp(-x))
+    output = tl.maximum(tl.maximum(x_tanh, x), x_sig)
+    tl.store(output_ptr + offsets, output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_tanh_kernel[grid](x, output, n, BLOCK_SIZE=1024)
+    return output
+```
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_sig = 1 / (1 + tl.exp(-x))
+    x_tanh = libdevice.tanh(x)
+
+    x_max = tl.maximum(x, x_sig)
+    x_max_tanh = tl.maximum(x_max, x_tanh)
+    output = tl.maximum(x_max_tanh, x)
+
+    tl.store(out_ptr + offsets, output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, output, n, BLOCK_SIZE=1024)
+    return output
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_sig = 1 / (1 + tl.exp(-x))
+    x_tanh = libdevice.tanh(x)
+
+    x_max = tl.maximum(x, x_sig)
+    x_max_tanh = tl.maximum(x_max, x_tanh)
+    output = tl.maximum(x_max_tanh, x)
+
+    tl.store(out_ptr + offsets, output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, output, n, BLOCK_SIZE=1024)
+    return output
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_sig = 1 / (1 + tl.exp(-x))
+    x_tanh = libdevice.tanh(x)
+
+    x_max = tl.maximum(x, x_sig)
+    x_max_tanh = tl.maximum(x_max, x_tanh)
+    output = tl.maximum(x_max_tanh, x)
+
+    tl.store(out_ptr + offsets, output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, output, n, BLOCK_SIZE=1024)
+    return output
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_sig = 1 / (1 + tl.exp(-x))
+    x_tanh = libdevice.tanh(x)
+
+    x_max = tl.maximum(x, x_sig)
+    x_max_tanh = tl.maximum(x_max, x_tanh)
+    output = tl.maximum(x_max_tanh, x)
+
+    tl.store(out_ptr + offsets, output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, output, n, BLOCK_SIZE=1024)
+    return output
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_sig = 1 / (1 + tl.exp(-x))
+    x_tanh = libdevice.tanh(x)
+
+    x_max = tl.maximum(x, x_sig)
+    x_max_tanh = tl.maximum(x_max, x_tanh)
+    output = tl.maximum(x_max_tanh, x)
+
+    tl.store(out_ptr + offsets, output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, output, n, BLOCK_SIZE=1024)
+    return output
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_sig = 1 / (1 + tl.exp(-x))
+    x_tanh = libdevice.tanh(x)
+
+    x_max = tl.maximum(x, x_sig)
+    x_max_tanh = tl.maximum(x_max, x_tanh)

@@ -1,0 +1,41 @@
+- `x_ptr` and `out_ptr` are pointers to input and output data. They are
+  expected to be of type `tl.Ptr`.
+- The kernel takes additional arguments such as `n_elements` and `BLOCK_SIZE` which are defined as `tl.constexpr`.
+
+Note: the provided solution uses torch ops for the math, which is not allowed according to the requirements. Your task is to implement the same functionality using triton ops only.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Use tanh function from triton.language.extra.cuda for sigmoid approximation
+    tanh_sigmoid_value = tl.tanh(x) + x
+    
+    # Use ReLU function for minimum comparison
+    min_sigmoid_value = tl.maximum(tanh_sigmoid_value, x)
+    
+    # Use square operation for x * x
+    squared_value = x * x
+    
+    # Use element-wise multiplication for final result
+    final_value = min_sigmoid_value * squared_value
+    
+    tl.store(out_ptr + offsets, final_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation uses triton ops for all necessary mathematical operations, including the sigmoid approximation (tanh) and ReLU comparison. The kernel processes the input tensor element-wise and stores the result in the output tensor. The `solution` function launches the kernel with the appropriate grid configuration. ```

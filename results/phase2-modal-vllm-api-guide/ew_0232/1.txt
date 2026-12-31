@@ -1,0 +1,132 @@
+- The kernel must manage its own memory. Allocating memory with `triton.testing.empty_like`
+  is not allowed.
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows, cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id, col_id = pid // cols, pid % cols
+    if row_id < rows and col_id < cols:
+        x = tl.load(x_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+        y = tl.load(y_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+        out = -x + libdevice.abs(y)
+        tl.store(out_ptr + row_id * cols + col_id, out, mask=row_id < rows and col_id < cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    rows, cols = x.shape
+    grid = (triton.cdiv(rows, 1024), triton.cdiv(cols, 1024))
+    ref_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), rows=rows, cols=cols, BLOCK_SIZE=1024)
+    return out
+```
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows, cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id, col_id = pid // cols, pid % cols
+    if row_id < rows and col_id < cols:
+        x = tl.load(x_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+        y = tl.load(y_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+        out = -x + libdevice.abs(y)
+        tl.store(out_ptr + row_id * cols + col_id, out, mask=row_id < rows and col_id < cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    rows, cols = x.shape
+    grid = (triton.cdiv(rows, 1024), triton.cdiv(cols, 1024))
+    ref_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), rows=rows, cols=cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows, cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id, col_id = pid // cols, pid % cols
+    if row_id < rows and col_id < cols:
+        x = tl.load(x_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+        y = tl.load(y_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+        out = -x + libdevice.abs(y)
+        tl.store(out_ptr + row_id * cols + col_id, out, mask=row_id < rows and col_id < cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    rows, cols = x.shape
+    grid = (triton.cdiv(rows, 1024), triton.cdiv(cols, 1024))
+    ref_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), rows=rows, cols=cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows, cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id, col_id = pid // cols, pid % cols
+    if row_id < rows and col_id < cols:
+        x = tl.load(x_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+        y = tl.load(y_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+        out = -x + libdevice.abs(y)
+        tl.store(out_ptr + row_id * cols + col_id, out, mask=row_id < rows and col_id < cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    rows, cols = x.shape
+    grid = (triton.cdiv(rows, 1024), triton.cdiv(cols, 1024))
+    ref_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), rows=rows, cols=cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows, cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id, col_id = pid // cols, pid % cols
+    if row_id < rows and col_id < cols:
+        x = tl.load(x_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+        y = tl.load(y_ptr + row_id * cols + col_id, mask=row_id < rows and col_id < cols)
+        out = -x + libdevice.abs(y)
+        tl.store(out_ptr + row_id * cols + col_id, out, mask=row_id < rows and col_id < cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    rows, cols = x.shape
+    grid = (triton.cdiv(rows, 1024), triton.cdiv(cols, 1024))
+    ref_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), rows=rows, cols=cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr,

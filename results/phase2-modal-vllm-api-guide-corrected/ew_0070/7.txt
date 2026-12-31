@@ -1,0 +1,29 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, ref_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Calculate sig(x) using tanh
+    sig_x = libdevice.tanh(x)
+    # Maximum of x and sig(x)
+    max_x_sig_x = tl.maximum(x, sig_x)
+    # Calculate x + max(x, sig(x))
+    result = x + max_x_sig_x
+    tl.store(ref_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    ref = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, ref, n, BLOCK_SIZE=1024)
+    return ref
+```
+
+Note: The above kernel uses `libdevice.tanh` and `tl.maximum` for the ReLU equivalent as per the Triton API guidance. ```

@@ -1,0 +1,100 @@
+- The kernel should manage its own memory allocation. If you need more than
+  one buffer, use the `triton.allocation` extension to manage the memory.
+- Follow the PyTorch example for putting `out_ptr` inside the kernel, since
+  PyTorch will pass in the output buffer as a `torch.cuda.FloatTensor` with
+  the same shape as the input.
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def silu_max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Use libdevice.tanh
+    silu_x = libdevice.silu(x)
+    max_x = tl.maximum(x, -(x))
+    
+    # Combine silu_x and max_x using the sign bit of max_x
+    silu_max = (silu_x * tl.sign(max_x)) + ((1 - tl.sign(max_x)) * max_x)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, silu_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_max_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def silu_max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Use libdevice.tanh
+    silu_x = libdevice.silu(x)
+    max_x = tl.maximum(x, -(x))
+    
+    # Combine silu_x and max_x using the sign bit of max_x
+    silu_max = (silu_x * tl.sign(max_x)) + ((1 - tl.sign(max_x)) * max_x)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, silu_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_max_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def silu_max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Use libdevice.tanh
+    silu_x = libdevice.silu(x)
+    max_x = tl.maximum(x, -(x))
+    
+    # Combine silu_x and max_x using the sign bit of max_x
+    silu_max = (silu_x * tl.sign(max_x)) + ((1 - tl.sign(max_x)) * max_x)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, silu_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_max_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``````python

@@ -1,0 +1,52 @@
+To implement the `ref` function using Triton, we need to define a kernel that applies the ReLU function to `y` and then adds the result to `x`. Here's how you can do it:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_dim.x + tl.arange(0, tl.block_dim.x)
+    mask = offsets < N
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    y_relu = tl.maximum(y, 0.0)
+    out = x + y_relu
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x, y = x.contiguous(), y.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    tile_size = 1024  # You can adjust this based on your hardware
+    block_size = tile_size // tl.num_warps
+    assert tile_size % tl.num_warps == 0, "Tile size must be divisible by the number of warps"
+    grid = (triton.cdiv(N, tile_size),)
+    ref_kernel[grid, block_size](x, y, out, N=N)
+    return out
+
+# Example usage:
+x = torch.randn(1024, 1024, device='cuda')
+y = torch.randn(1024, 1024, device='cuda')
+result = solution(x, y)
+print(result)
+```
+
+### Explanation:
+- **`ref_kernel` Function:**
+  - We define a kernel that takes three pointers (`x_ptr`, `y_ptr`, `out_ptr`) and an integer `N` representing the number of elements.
+  - We use `tl.program_id(0)` to get the program ID (tid) and `tl.block_id.x` to get the block ID (bid) in the x dimension within a warp.
+  - We calculate the offsets for each element within the warp and apply a mask to handle edge cases.
+  - We load values from `x` and `y` using `tl.load` and store the results in `out`.
+  - We apply the ReLU function using `tl.maximum` and add the result to `x`.
+
+- **`solution` Function:**
+  - We convert the input tensors to contiguous tensors.
+  - We allocate a new tensor `out` with the same shape as `x`.
+  - We calculate the grid size for the kernel using `triton.cdiv`.
+  - We launch the kernel with the specified grid and block sizes.
+  - We return the computed output tensor.
+
+This approach leverages Triton's hardware-specific optimizations to efficiently compute the `ref` function on CUDA devices. Adjust the `tile_size` and `block_size` based on your specific hardware to achieve the best performance.

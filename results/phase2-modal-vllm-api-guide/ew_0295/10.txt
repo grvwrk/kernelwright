@@ -1,0 +1,137 @@
+- Do not use `tl.exp`, `tl.sin`, `tl.cos`, `tl.log`.
+- Do not use `tl.math.exp`, `tl.math.sin`, `tl.math.cos`, `tl.math.log`.
+- Do not use `triton.math.floor`.
+- Do not use `triton.math.ceil`.
+- Do not use `triton.math.round`.
+- Do not use `triton.math.isnan`.
+- For `min(x, y)`, use `tl.minimum(x, y)` or `tl.minimum(x, y)`. Do not use `tl.min`.
+- For `max(x, y)`, use `tl.maximum(x, y)` or `tl.maximum(x, y)`. Do not use `tl.max`.
+- For `constant(x, y)`, use `tl.constexpr` or `tl.const`. Do not use `triton.constexpr`.
+- For `pow(x, y)`, use `tl.pow(value, z)` or `value ** z` with constants. Do not use `triton.math.pow`.
+- For `sqrt(x)`, use `tl.sqrt(value)` or `value ** 0.5` with constants. Do not use `triton.math.sqrt`.
+- For `abs(x)`, use `tl.abs(value)` or `value` with `z == 1`. Do not use `triton.math.abs`.
+- For `clamp(x, min_val, max_val)`, use `tl.maximum(min_val, tl.minimum(value, max_val))`. Do not use `triton.math.clamp`.
+- For `sigmoid(x)`, use `1 / (1 + exp(-x))` and `tl.exp(-value)` inside the `@triton.jit` kernel. Do not use `triton.math.sigmoid`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    exp = tl.exp(-x * x * 0.5)
+    tanh = (1 + exp) / (1 - exp)  # libdevice.tanh is not available in current triton
+    out = tl.maximum(tanh, x)  # tl.maximum and tl.minimum
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu = tl.exp(-x * x * 0.5) / (1 + tl.exp(-x * x * 0.5))
+    minimum = tl.minimum(gelu, x)
+    maximum = tl.maximum(minimum, x)
+    out = maximum
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu = (1 + tl.exp(-x * x * 0.5)) / (1 - tl.exp(-x * x * 0.5))
+    minimum = tl.minimum(gelu, x)
+    maximum = tl.maximum(minimum, x)
+    out = maximum
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu = (1 + tl.exp(-x * x * 0.5)) / (1 - tl.exp(-x * x * 0.5))
+    minimum = tl.minimum(gelu, x)
+    maximum = tl.maximum(minimum, x)
+    out = maximum
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu = (1 + tl.exp(-x * x * 0.5)) / (1 - tl.exp(-x * x * 0.5))
+    minimum = tl.minimum(gelu, x)
+    maximum = tl.maximum(minimum, x)
+    out = maximum
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language

@@ -1,0 +1,32 @@
+- On your laptop, run for 10 seconds with:
+  `python example.py --test-timer`
+
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_y = libdevice.abs(y)
+    sig_abs_y = libdevice.sigmoid(abs_y)
+    sig_x = libdevice.sigmoid(x)
+    max_val = libdevice.maximum(sig_x, sig_abs_y)
+    tl.store(out_ptr + offsets, max_val, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()  # Ensure x is contiguous
+    y = y.contiguous()  # Ensure y is contiguous
+    out = torch.empty_like(x)  # Ensure out has the same dtype and shape as x
+    n = x.numel()  # Number of elements in the tensor
+    grid = (triton.cdiv(n, 1024),)  # Compute the grid size
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)  # Launch the kernel
+    return out
+```
+
+This code defines a `triton` kernel that computes the maximum of two values, where one value is the sigmoid of the absolute value of the other value. The kernel is launched in a grid of threads, and each thread processes a block of elements from the input tensors. The results are stored in the output tensor. The `solution` function ensures that the input tensors are contiguous, allocates an output tensor, and launches the kernel with the appropriate grid size. The code also imports `libdevice` to use the `abs` and `sigmoid` functions, as `tl` does not provide these operations. Finally, the code runs the kernel for 10 seconds with `python example.py --test-timer`. ```

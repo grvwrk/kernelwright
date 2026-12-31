@@ -1,0 +1,36 @@
+- Use `triton.cdiv(int a, int b)` to compute `a / b` with ceiling rounding.
+- The argument signature for @triton.jit kernels is `(..., n_elements: tl.constexpr, BLOCK_SIZE: tl.constexpr)`.
+- The `BLOCK_SIZE` is the number of elements each program computes.
+- The `tl.program_id(0)` returns the index of the program within the program launchgrid. It can be used to compute an id for each element that is being processed.
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+
+    sigmoid_y = libdevice.sigmoid(y)
+    abs_sig_y = libdevice.abs(sigmoid_y)
+
+    sigmoid_abs_sig_y = libdevice.sigmoid(abs_sig_y)
+    ref_sig_y = tl.maximum(x, sigmoid_abs_sig_y)
+
+    tl.store(out_ptr + offsets, ref_sig_y, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python

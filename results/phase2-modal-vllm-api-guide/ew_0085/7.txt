@@ -1,0 +1,77 @@
+- For sigmoid, use `1 / (1 + libdevice.exp(-value))`; do not use `tl.sigmoid`.
+- For tanh, use `libdevice.tanh(value)` inside the `@triton.jit` kernel.
+- Do not use `triton.math.exp` or `tl.math.exp`.
+- For ReLU, use `tl.maximum(value, 0.0)`; do not use `tl.relu`.
+- Square a value with `value * value`; do not use `value ** 2`.
+- Do not use `triton.ops`.
+- For sigmoid, use `1 / (1 + libdevice.exp(-value))`; do not use `tl.sigmoid`.
+- For tanh, use `libdevice.tanh(value)` inside the `@triton.jit` kernel.
+- Do not use `triton.math.exp` or `tl.math.exp`.
+- For ReLU, use `tl.maximum(value, 0.0)`; do not use `tl.relu`.
+- Square a value with `value * value`; do not use `value ** 2`.
+- Do not use `triton.ops`.
+- For sigmoid, use `1 / (1 + libdevice.exp(-value))`; do not use `tl.sigmoid`.
+- For tanh, use `libdevice.tanh(value)` inside the `@triton.jit` kernel.
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    sigmoid_y = 1 / (1 + libdevice.exp(-y))
+    out = x + (sigmoid_y * z)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x_ptr = x.contiguous().data_ptr().cast(tl.device_ptr_t)
+    y_ptr = y.contiguous().data_ptr().cast(tl.device_ptr_t)
+    z_ptr = z.contiguous().data_ptr().cast(tl.device_ptr_t)
+    out = torch.empty_like(x)
+    out_ptr = out.contiguous().data_ptr().cast(tl.device_ptr_t)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x_ptr, y_ptr, z_ptr, out_ptr, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    sigmoid_y = 1 / (1 + libdevice.exp(-y))
+    out = x + (sigmoid_y * z)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x_ptr = x.contiguous().data_ptr().cast(tl.device_ptr_t)
+    y_ptr = y.contiguous().data_ptr().cast(tl.device_ptr_t)
+    z_ptr = z.contiguous().data_ptr().cast(tl.device_ptr_t)
+    out = torch.empty_like(x)
+    out_ptr = out.contiguous().data_ptr().cast(tl.device_ptr_t)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x_ptr, y_ptr, z_ptr, out_ptr, n, BLOCK_SIZE=1024)
+    return out
+```

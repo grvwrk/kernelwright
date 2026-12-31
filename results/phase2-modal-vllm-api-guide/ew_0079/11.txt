@@ -1,0 +1,80 @@
+- Avoid calling any `torch` functions from within the kernel; you may only use
+  `tl.load`, `tl.store`, and other Triton primitives.
+  ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_ref_kernel(x_ptr, y_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid = 1.0 / (1.0 + tl.exp(-x))
+    tl.store(y_ptr + offsets, sigmoid, mask=mask)
+
+@triton.jit
+def sigmoid_ref_kernel_bwd(x_ptr, y_ptr, dy_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid = 1.0 / (1.0 + tl.exp(-x))
+    y = tl.load(y_ptr + offsets, mask=mask)
+    dy = tl.load(dy_ptr + offsets, mask=mask)
+    grad_x = dy * y * (1 - y)
+    tl.store(x_ptr + offsets, grad_x, mask=mask)
+
+def ref(x):
+    y = x - tl.exp(x)
+    return y
+
+def solution(x):
+    x = x.contiguous()
+    y = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_ref_kernel[grid](x, y, n, BLOCK_SIZE=1024)
+    return y
+```
+
+In this solution, the `sigmoid_ref_kernel` computes the sigmoid of each element in the input tensor `x` and stores the result in the output tensor `y`. The `sigmoid_ref_kernel_bwd` computes the gradient of the sigmoid function with respect to the input tensor `x` and stores the result in the output tensor `dy`. The `ref` function then subtracts the sigmoid of `x` from `x` to get the final result. The `solution` function launches the kernel with the appropriate grid size and block size. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def sig(x_ptr, sig_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sig_val = 1.0 / (1.0 + libdevice.tanh(x))
+    tl.store(sig_ptr + offsets, sig_val, mask=mask)
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(x_ptr + offsets, mask=mask)
+    sig_val = sig(x_ptr + offsets, y_ptr + offsets, n_elements, BLOCK_SIZE=1024)
+    x_val = x - sig_val
+    tl.store(y_ptr + offsets, x_val, mask=mask)
+
+def ref(x):
+    return (x - (sig(x) * x))
+
+def solution(x):
+    x = x.contiguous()
+    y = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, n, BLOCK_SIZE=1024)
+    return y
+``` ```

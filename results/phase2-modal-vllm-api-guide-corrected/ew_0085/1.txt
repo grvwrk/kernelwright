@@ -1,0 +1,42 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the triton kernel for the custom function ref(x, y, z)
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    # Calculate sigmoid(y) using tanh and scale it appropriately
+    sig_y = 0.5 * (1.0 + tl.tanh(2.0 * y))
+    # Compute the result using the custom function ref(x, y, z)
+    out = x + (sig_y * z)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    # Ensure tensors are contiguous for optimal performance
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    
+    # Allocate output tensor
+    out = torch.empty_like(x)
+    
+    # Calculate the number of elements in the tensor
+    n = x.numel()
+    
+    # Determine the grid size based on the number of elements and block size
+    grid = (triton.cdiv(n, 1024),)
+    
+    # Launch the triton kernel
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the custom function `ref(x, y, z)` and a Python function `solution` that launches this kernel and returns the output tensor. The kernel uses the `tanh` function to compute the sigmoid of `y` and then applies the custom formula to produce the result. The solution function ensures the tensors are contiguous and launches the kernel with an appropriate grid size. ```

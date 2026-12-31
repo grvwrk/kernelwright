@@ -1,0 +1,37 @@
+- Do not use `triton.nn`.
+- Use `tl.load` for reading from global memory and use `tl.store` for writing to global memory. You may also use `tl.sigmoid`, `tl.exp`, `tl.log`, `tl.minimum`, and `tl.maximum` if needed.
+- Align the global memory to `16 bytes`.
+- Do not use global memory barriers.
+- Do not use temporary registers.
+- Do not use local variables.
+- Do not use any intrinsic functions from `triton.language`.
+- Do not use any other CUDA intrinsics.
+```python
+
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // cols
+    col = pid % cols
+    offsets = row * cols + col
+    mask = offsets < rows * cols
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, x * libdevice.relu(-(y) * x), mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, rows=x.size(0), cols=x.size(1), BLOCK_SIZE=1024)
+    return out
+```
+```python
+```

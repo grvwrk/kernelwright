@@ -1,0 +1,38 @@
+- For sigmoid, use the exponential function included in `triton.language`, not
+  `torch.exp`; e.g., `tl.exp(value)`.
+- For torch.max, use `tl.maximum(a, b)`, where `a` and `b` are
+  `tl.float32` tensors, and they are computed within the kernel.
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # sigmoid
+    sigmoid_val = tl.exp(x) / (1.0 + tl.exp(x))
+    
+    # relu
+    relu_val = tl.maximum(sigmoid_val, x)
+    
+    # torch.maximum
+    max_val = tl.maximum(relu_val, x)
+    
+    tl.store(out_ptr + offsets, max_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python

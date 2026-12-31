@@ -1,0 +1,151 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_softmax_kernel(x_ptr, out_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    exp_x = tl.exp(x)
+    tanh_x = tl.maximum(x, 0.0) - tl.minimum(x, 0.0)
+    gelu = 0.5 * exp_x * (1.0 + tanh_x)
+    logit = x + 0.5 * exp_x * (1.0 - tanh_x)
+    tl.store(out_ptr + offsets, gelu, mask=True)
+    tl.store(out_ptr + offsets + 1, logit, mask=True)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_softmax_kernel[grid](x, out, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_softmax_kernel(x_ptr, out_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    exp_x = tl.exp(x)
+    tanh_x = tl.maximum(x, 0.0) - tl.minimum(x, 0.0)
+    gelu = 0.5 * exp_x * (1.0 + tanh_x)
+    logit = x + 0.5 * exp_x * (1.0 - tanh_x)
+    tl.store(out_ptr + offsets, gelu, mask=True)
+    tl.store(out_ptr + offsets + 1, logit, mask=True)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_softmax_kernel[grid](x, out, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_softmax_kernel(x_ptr, out_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    exp_x = tl.exp(x)
+    tanh_x = tl.maximum(x, 0.0) - tl.minimum(x, 0.0)
+    gelu = 0.5 * exp_x * (1.0 + tanh_x)
+    logit = x + 0.5 * exp_x * (1.0 - tanh_x)
+    tl.store(out_ptr + offsets, gelu, mask=True)
+    tl.store(out_ptr + offsets + 1, logit, mask=True)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_softmax_kernel[grid](x, out, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_softmax_kernel(x_ptr, out_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    exp_x = tl.exp(x)
+    tanh_x = tl.maximum(x, 0.0) - tl.minimum(x, 0.0)
+    gelu = 0.5 * exp_x * (1.0 + tanh_x)
+    logit = x + 0.5 * exp_x * (1.0 - tanh_x)
+    tl.store(out_ptr + offsets, gelu, mask=True)
+    tl.store(out_ptr + offsets + 1, logit, mask=True)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_softmax_kernel[grid](x, out, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_softmax_kernel(x_ptr, out_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    exp_x = tl.exp(x)
+    tanh_x = tl.maximum(x, 0.0) - tl.minimum(x, 0.0)
+    gelu = 0.5 * exp_x * (1.0 + tanh_x)
+    logit = x + 0.5 * exp_x * (1.0 - tanh_x)
+    tl.store(out_ptr + offsets, gelu, mask=True)
+    tl.store(out_ptr + offsets + 1, logit, mask=True)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_softmax_kernel[grid](x, out, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_softmax_kernel(x_ptr, out_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    exp_x = tl.exp(x)
+    tanh_x = tl.maximum(x, 0.0) - tl.minimum(x, 0.0)
+    gelu = 0.5 * exp_x * (1.0 + tanh_x)
+    logit = x + 0.5 * exp_x * (1.0 - tanh_x)
+    tl.store(out_ptr + offsets, gelu, mask=True)
+    tl.store(out_ptr + offsets + 1, logit, mask=True)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_softmax_kernel[grid](x, out, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_softmax_kernel(x_ptr

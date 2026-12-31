@@ -1,0 +1,32 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    sigmoid = x * 2.0 - 1.0  # Approximation for sigmoid(x)
+    sigmoid = tl.tanh(sigmoid / 2.0)  # Approximation for torch.sigmoid(x)
+    sigmoid = 0.5 * (sigmoid + 1.0)  # Scale to [0, 1]
+
+    relu = tl.maximum(sigmoid, 0.0)  # torch.relu(x)
+
+    max_output = tl.maximum(relu, x)  # torch.maximum(torch.relu(torch.sigmoid(x)), x)
+
+    tl.store(out_ptr + offsets, max_output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel implements the PyTorch function `ref(x)` using Triton operations. It includes the necessary approximations for the sigmoid and ReLU functions, as well as the maximum operation. The kernel is launched with a block size of 1024, and it processes the input tensor in parallel using multiple threads. The output tensor is stored in the same location as the input tensor, and the function returns the result. ``` ```

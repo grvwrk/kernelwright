@@ -1,0 +1,85 @@
+- For sigmoid, use the following. Do not use `tl.math.sigmoid`.
+  ```python
+  def sigmoid(value):
+      # Replace with your implementation
+      pass
+  ```
+
+Here is a reference to the sigmoid function that should be used:
+```python
+def sigmoid(value):
+    approx = 1.0 / (1.0 + torch.exp(-value))
+    return appox
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = sigmoid(x)
+    relu_value = tl.maximum(sigmoid_value, 0.0)
+    relu_abs = tl.abs(relu_value)
+    relu_abs_abs = tl.abs(relu_abs)
+    out = relu_abs_abs
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+def sigmoid(value):
+    return 1.0 / (1.0 + torch.exp(-value))
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Sigmoid
+    exp_neg = torch.exp(-x)
+    sigmoid_value = 1.0 / (1.0 + exp_neg)
+    
+    # ReLU
+    relu_value = tl.maximum(sigmoid_value, 0.0)
+    
+    # Absolute Value
+    relu_abs = tl.abs(relu_value)
+    
+    # Absolute Value of Absolute Value
+    relu_abs_abs = tl.abs(relu_abs)
+    
+    # Store the result
+    out = relu_abs_abs
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.cuda()  # Ensure the input tensor is on the GPU
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: The above solution assumes that the input tensor `x` is on the GPU. If you want to run the kernel on the CPU, you should remove the `.cuda()` line. ``` ```

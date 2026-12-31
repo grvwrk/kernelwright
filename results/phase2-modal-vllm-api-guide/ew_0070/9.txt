@@ -1,0 +1,183 @@
+- Do not use `torch.nn.functional`.
+- No assertion checks in the kernel.
+- Assume that `x` is an input tensor of shape (rows, cols), and you need to use `n_elements` to determine the number of elements to process.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigm = tl.maximum(tl.sigmoid(x), x)
+    out = x + sigm
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate sigmoid(x)
+    sigm = x * 0.5 + 0.5  # Use a simplified sigmoid function
+    sigm = (tl.exp(x) + 1) / (tl.exp(x) + 1)
+    
+    # Calculate the maximum of x and sigmoid(x)
+    max_val = tl.maximum(x, sigm)
+    
+    # Compute the final result: x + max_val
+    out = x + max_val
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate sigmoid(x) using a simplified approximation
+    sigm = x * 0.5 + 0.5
+    
+    # Calculate the maximum of x and sigmoid(x)
+    max_val = tl.maximum(x, sigm)
+    
+    # Compute the final result: x + max_val
+    out = x + max_val
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``````python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate sigmoid(x) using a simplified approximation
+    sigm = x * 0.5 + 0.5  # Use a simplified sigmoid function
+    sigm = (tl.exp(x) + 1) / (tl.exp(x) + 1)
+    
+    # Calculate the maximum of x and sigmoid(x)
+    max_val = tl.maximum(x, sigm)
+    
+    # Compute the final result: x + max_val
+    out = x + max_val
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``````python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate sigmoid(x) using a simplified approximation
+    sigm = x * 0.5 + 0.5  # Use a simplified sigmoid function
+    sigm = (tl.exp(x) + 1) / (tl.exp(x) + 1)
+    
+    # Calculate the maximum of x and sigmoid(x)
+    max_val = tl.maximum(x, sigm)
+    
+    # Compute the final result: x + max_val
+    out = x + max_val
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``````
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate sigmoid(x) using a simplified approximation
+    sigm = x * 0.5 + 0.5  # Use a simplified sigmoid function
+    sigm = (tl.exp(x) + 1) / (tl.exp(x) + 1)
+    
+    # Calculate the maximum of x and sigmoid(x)
+    max_val = tl.maximum(x, sigm)
+    
+    # Compute the final result: x + max_val
+    out = x + max_val
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+   

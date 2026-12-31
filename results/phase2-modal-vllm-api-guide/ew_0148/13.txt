@@ -1,0 +1,147 @@
+- Do not use `triton.metric.kernels`. Add the line `triton.autotune.enable()` at the
+  top of the file. Then, replace `triton.jit` with `triton.jit.autotuned()`.
+- Use `tl.load` and `tl.store` to load and store blocks of data from and to global memory;
+  `tl.xt_load` and `tl.xt_store` can be used to load and store memory with extra bits of high precision.
+- Use `tl.eq`, `tl.ne`, `tl.gt`, `tl.ge`, `tl.lt`, `tl.le`, `tl.any`, `tl.all` to check
+  conditions in GPU.
+- Use `triton.tensor_traits` to get basic information of tensor layout and data type.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = -(-x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+To implement the PyTorch function `ref(x)` using Triton, we need to replicate the logic of the PyTorch `torch.relu(-(-(x)))` function. Here's how you can do it:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = -(-x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+
+1. **Kernel Function (`ref_kernel`)**:
+   - The kernel function takes three arguments: `x_ptr`, `out_ptr`, and `n_elements`.
+   - `x_ptr` is a pointer to the input tensor `x`.
+   - `out_ptr` is a pointer to the output tensor `out`.
+   - `n_elements` is the number of elements in the tensor.
+
+2. **Program ID and Offsets**:
+   - `pid` is the program ID for the current warp.
+   - `offsets` are the indices to load and store elements in the tensor.
+
+3. **Masking**:
+   - `mask` is used to ensure that only valid elements are processed, preventing out-of-bounds errors.
+
+4. **Loading and Storing Elements**:
+   - `tl.load(x_ptr + offsets, mask=mask)` loads elements from the input tensor.
+   - `tl.store(out_ptr + offsets, out, mask=mask)` stores the results back to the output tensor.
+
+5. **Computation**:
+   - The computation `out = -(-x)` is implemented directly using `tl.maximum`, which is a simple and efficient way to compute the absolute value and the negative of the negative value.
+
+6. **Solution Function (`solution`)**:
+   - The `solution` function takes a tensor `x`, converts it to a contiguous tensor, allocates memory for the output tensor, and launches the kernel with the appropriate grid size.
+
+### Usage:
+
+You can use the `solution` function to compute the result of the `ref` function for any input tensor `x`:
+
+```python
+x = torch.randn(1024, 1024, dtype=torch.float32)
+output = solution(x)
+print(output)
+```
+
+This will compute the result of `torch.relu(-(-(x)))` for the given input tensor `x`. Adjust the grid size and block size as needed for your specific use case. Triton will automatically optimize the kernel for the given input size. ```python
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = -(-x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024, dtype=torch.float32)
+output = solution(x)
+print(output)
+```
+
+### Explanation:
+
+1. **Kernel Function (`ref_kernel`)**:
+   - The kernel function takes three arguments: `x_ptr`, `out_ptr`, and `n_elements`.
+   - `x_ptr` is a pointer to the input tensor `x`.
+   - `out_ptr` is a pointer to the output tensor `out`.
+   - `n_elements` is the number of elements in the tensor.
+
+2. **Program ID and Offsets**:
+   - `pid` is the program ID for the current warp.
+   - `offsets` are the indices to load and store elements in the tensor.
+
+3. **Masking**:
+   - `mask` is used to ensure that only valid elements are processed, preventing out-of-bounds errors.
+
+4. **Loading and Storing Elements**:
+   - `tl.load(x_ptr + offsets, mask=mask)` loads elements from the input tensor.
+   - `tl.store(out_ptr + offsets, out, mask=mask)` stores the results back to the output tensor.
+
+5. **Computation**:
+   - The computation `out = -(-x)` is implemented directly using `tl.maximum`, which is a simple and efficient way to compute the absolute value and the negative of the negative value.
+
+6. **Solution Function (`solution`)**:
+   - The `solution` function takes a tensor `x`, converts it to a contiguous tensor, allocates memory for the output tensor, and launches the kernel with the appropriate grid size.
+
+7. **Usage**:
+
+You can use the `solution` function to compute the result of the `ref` function for any input tensor

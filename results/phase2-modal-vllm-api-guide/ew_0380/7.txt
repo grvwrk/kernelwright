@@ -1,0 +1,61 @@
+- For `torch.abs`, use `tl.maximum(value, -value)`; do not use `tl.abs`.
+- Other arithmetic operators are allowed (e.g., `+`, `-`, `*`, `/`, `//`).
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Subtracting x from 0.0 to handle negative values more accurately
+    x_subtracted = x - 0.0
+    # tanh(x) = 2 * sigmoid(2 * x) - 1
+    # We calculate sigmoid first then apply the transformation
+    sig = libdevice.sigmoid(2.0 * x_subtracted)
+    # Applying the transformation to get tanh
+    out = -(sig * 2.0 - 1.0)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Subtracting x from 0.0 to handle negative values more accurately
+    x_subtracted = x - 0.0
+    # tanh(x) = 2 * sigmoid(2 * x) - 1
+    # We calculate sigmoid first then apply the transformation
+    sig = libdevice.sigmoid(2.0 * x_subtracted)
+    # Applying the transformation to get tanh
+    out = -(sig * 2.0 - 1.0)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``````

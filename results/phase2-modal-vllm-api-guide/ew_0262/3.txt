@@ -1,0 +1,36 @@
+- Use `tl"float"` for the math type.
+- For matrix multiplication, use
+  `tl.matrixmul(lhs, rhs)` and `tl.matmul(lhs, rhs, transpose_a=True)`.
+- Use `tl.load(ptr)` to load a value from a pointer, and `tl.store(ptr, value)` to store a value to a pointer.
+- Verify the correctness of the implementation using the given PyTorch function.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    row_id = tl.program_id(0)
+    col_id = tl.program_id(1)
+    pid = row_id * n_cols + col_id
+    if pid >= n_rows * n_cols:
+        return
+    x = tl.load(x_ptr + pid, data_type=tl.float)
+    y = tl.load(y_ptr + pid, data_type=tl.float)
+    max_value = tl.maximum(x, tl.relu(y) * tl.maximum(y, 0.0))
+    result = tl.abs(max_value)
+    tl.store(out_ptr + pid, result)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 16), triton.cdiv(n_cols, 16))
+    ref_kernel[grid](x_ptr=x.raw_ptr, y_ptr=y.raw_ptr, out_ptr=out.raw_ptr, n_rows=n_rows,
+                     n_cols=n_cols, BLOCK_SIZE=16)
+    return out
+```
+
+Note: The solution provided is a simplified version of the given implementation, aiming to match the requirements as closely as possible while ensuring correctness. The actual implementation may require adjustments based on the specific requirements and constraints of the triton environment. ```python
+```

@@ -1,0 +1,68 @@
+- Use `triton.cdiv(n, BLOCK_SIZE)` to calculate the grid size.
+
+Triton kernel implementation guidance for the function:
+- Call the ref() function inside the kernel for each element of x
+- For `torch.nn.functional.gelu`, import `libdevice` from `triton.language.extra.cuda` and call
+  `libdevice.erf(value)` inside the triton kernel
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tm1 = x * x
+    erf_value = libdevice.erf(tm1)
+    out = erf_value * x * 0.5 + x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: When implementing this kernel, you might need to adjust the indexing and grid size to match the behavior of `torch.nn.functional.gelu`. The order of operations and the specific values used in the function might need to be carefully considered to match the expected behavior of the `ref` function. ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_value = tl.maximum(x, 0.0)
+    tl.store(out_ptr + offsets, relu_value, mask=mask)
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tm1 = x * x
+    erf_value = libdevice.erf(tm1)
+    out = erf_value * x * 0.5 + x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    x = out
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```

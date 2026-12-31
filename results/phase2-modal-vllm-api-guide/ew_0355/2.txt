@@ -1,0 +1,28 @@
+- Use `tl.where` for conditional selections.
+- Use `tl.load` and `tl.store` for memory loads and stores.
+- Use `tl.math` for other linear algebra functions.
+- Use `tl.cdiv` to compute the ceiling of a division in integer terms.
+
+After implementing the solution, you should be able to compute `solution(x)` for the given function, and verify its correctness using a variety of test cases.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, -(-(x)), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

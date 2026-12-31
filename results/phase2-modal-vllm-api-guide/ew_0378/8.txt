@@ -1,0 +1,71 @@
+- For hyperbolic functions, call the corresponding functions and pass them values.
+- A float32 as input to the kernel may be accessed with `value_ptr` and
+  written with `value_ptr[...]`.
+- For conversion between int32 and float32, the appropriate functions/references
+  should be provided. Python: float32, int32; Triton: `tl.float32_cast`, `tl.int32_cast`.
+- There are no specific or detailed guidelines for the `BLOCK_SIZE`.
+- A `grid` should be generated based on the number of elements (`n_elements`) and a block size (`BLOCK_SIZE`).
+
+for reference, here is a working example for a different function (x * 2.0 + 1.0). follow the same launch conventions:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def scale_shift_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, x * 2.0 + 1.0, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    scale_shift_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Triton API guidance for the kernel:
+- For tanh, import `libdevice` from `triton.language.extra.cuda` and call
+  `libdevice.tanh(value)` inside the `@triton.jit` kernel. Do not use
+  `tl.tanh` or `tl.math.tanh`.
+- For ReLU, use `tl.maximum(value, 0.0)`; do not use `tl.relu`.
+- Square a value with `value * value`; do not use `value ** 2`.
+- Do not use `triton.ops`.
+- For hyperbolic functions, call the corresponding functions and pass them values.
+- A float32 as input to the kernel may be accessed with `value_ptr` and
+  written with `value_ptr[...]`.
+- For conversion between int32 and float32, the appropriate functions/references
+  should be provided. Python: float32, int32; Triton: `tl.float32_cast`, `tl.int32_cast`.
+- There are no specific or detailed guidelines for the `BLOCK_SIZE`.
+- A `grid` should be generated based on the number of elements (`n_elements`) and a block size (`BLOCK_SIZE`).
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu_val = 0.5 * x * (1.0 + libdevice.tanh(0.7978841662496709 * x + 0.015841016344694472))
+    tl.store(out_ptr + offsets, gelu_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```

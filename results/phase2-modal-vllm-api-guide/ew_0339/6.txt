@@ -1,0 +1,68 @@
+- Use `tl.store` or `out[pid]` to write to `out_ptr` when `mask` is true.
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement ref(x) logic here
+    # x * max(abs(abs(x)), x)
+    
+    # Example of how you might implement the logic
+    abs_x = tl.maximum(tl.abs(x), tl.abs(x))
+    max_abs_x = tl.maximum(abs_x, x)
+    result = x * max_abs_x
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate absolute values
+    abs_x = tl.maximum(tl.abs(x), tl.abs(x))
+    
+    # Calculate the maximum between abs_x and x
+    max_abs_x = tl.maximum(abs_x, x)
+    
+    # Calculate the final result
+    result = x * max_abs_x
+    
+    # Store the result in the output tensor
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the logic for the function `ref(x)`. The kernel calculates the absolute values of `x`, finds the maximum between `abs(x)` and `x` for each element, and then multiplies `x` by this maximum value. The result is stored in the output tensor using `tl.store`. The `solution` function launches the kernel and returns the output tensor. ```python
+```

@@ -1,0 +1,60 @@
+- Do not use `torch.nn.functional`.
+- No assertion checks in the kernel.
+- Assume that `x` is an input tensor with `n` elements and `out` is an output tensor of the same size.
+- Do not use `triton.testing.torch_inputs`, only use `torch.empty_like` to create output tensors.
+- For dynamic block size, use `triton.cdiv(n_elements, BLOCK_SIZE)` to determine the number of blocks.
+- Do not use `triton.ops.sigmoid`, `triton.ops.softmax`, `triton.ops.log_softmax`, `triton.ops.cross_entropy`, or any other operations that require gradients.
+- Do not use `triton.ops.exp`, `triton.ops.log`, or any other operations that require exp or log functions.
+- Do not use `triton.ops.init`, `triton.ops.mul`, `triton.ops.add`, `triton.ops.sub`, `triton.ops.divide`, or any other operations that require math ops.
+- Do not use `triton.ops.floor`, `triton.ops.ceil`, `triton.ops.round`, or any other operations that require rounding ops.
+- Do not use `triton.ops.unique`, `triton.ops.topk`, `triton.ops.scatter`, `triton.ops.scatter_add`, `triton.ops.scatter_sub`, or any other operations that require scatter ops.
+- Do not use `triton.ops.index_select`, `triton.ops.index_fill`, `triton.ops.index_copy`, or any other operations that require index ops.
+- Do not use `triton.ops.unsqueeze`, `triton.ops.unsqueeze_`, `triton.ops.flatten`, `triton.ops.reshape`, or any other operations that require reshape ops.
+- Do not use `triton.ops.repeat`, `triton.ops.repeat_interleave`, or any other operations that require repeat ops.
+- Do not use `triton.ops.pad`, `triton.ops.unpad`, or any other operations that require pad ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.repeat`, `triton.ops.repeat_interleave`, or any other operations that require repeat ops.
+- Do not use `triton.ops.pad`, `triton.ops.unpad`, or any other operations that require pad ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use `triton.ops.cat`, `triton.ops.stack`, or any other operations that require stack ops.
+- Do not use

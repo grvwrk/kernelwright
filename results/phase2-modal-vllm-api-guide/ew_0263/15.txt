@@ -1,0 +1,78 @@
+- Arithmetic operations are +, -, *, /; do not use `triton.ops.mul`, `triton.ops.add`, `triton.ops.div`
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // cols
+    col = pid % cols
+    x = tl.load(x_ptr + row * cols + col)
+    y = tl.load(y_ptr + row * cols + col)
+    
+    # Compute the inner product of x, y
+    inner_product = x * y
+    
+    # Compute the absolute value of y
+    abs_y = tl.maximum(-y, 0.0)
+    
+    # Compute the negative value of y
+    neg_y = tl.maximum(y, 0.0)
+    
+    # Compute the minimum of inner_product and neg_y
+    result = tl.minimum(inner_product, neg_y)
+    
+    tl.store(out_ptr + row * cols + col, result)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows = x.numel() // x.shape[1]
+    n_cols = x.shape[1]
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x, y, out, rows=n_rows, cols=n_cols)
+    return out
+```
+
+Given the requirements, here is the solution for the `ref` function:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // cols
+    col = pid % cols
+    x = tl.load(x_ptr + row * cols + col)
+    y = tl.load(y_ptr + row * cols + col)
+    
+    # Compute the absolute value of y
+    abs_y = tl.maximum(-y, 0.0)
+    
+    # Compute the negative value of y
+    neg_y = tl.maximum(y, 0.0)
+    
+    # Compute the minimum of inner_product and neg_y
+    result = tl.minimum(x, abs_y)
+    
+    tl.store(out_ptr + row * cols + col, result)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows = x.numel() // x.shape[1]
+    n_cols = x.shape[1]
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x, y, out, rows=n_rows, cols=n_cols)
+    return out
+```
+
+This solution uses the Triton JIT to define a kernel that implements the `torch.minimum` function. The kernel processes elements of the input tensors `x` and `y` in parallel and stores the results in the output tensor `out`. The computation inside the kernel involves computing the absolute value of `y`, the negative value of `y`, and then finding the minimum of the inner product of `x` and `y` with the appropriate values. The solution also includes the launch function `solution` that takes two float32 CUDA tensors as input and returns the output tensor. ```python
+```

@@ -1,0 +1,44 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Load the absolute value of z using tl.math.abs
+    z_abs = np.abs(z)
+    tl.store(z_abs_ptr + offsets, z_abs, mask=mask)
+    
+    # Calculate y - z_abs
+    y_minus_z_abs = y - z_abs
+    
+    # Load the result of y - z_abs and multiply by x
+    result = x * y_minus_z_abs
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    
+    # Allocate memory for z_abs in shared memory
+    z_abs_size = n * triton.default_dtype.itemsize
+    z_abs_ptr = torch.empty(z_abs_size, dtype=torch.float32, device=x.device, pinned_memory=True)
+    
+    # Launch the kernel
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z_abs_ptr, out, n, BLOCK_SIZE=1024)
+    
+    return out
+```
+
+Note: The above solution assumes that `np.abs` is available in Triton, which might not be the case. You may need to implement the absolute value function using Triton's tensor operations if it's not available. ``` ```python

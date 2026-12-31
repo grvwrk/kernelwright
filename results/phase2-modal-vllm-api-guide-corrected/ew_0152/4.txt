@@ -1,0 +1,35 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offset = pid * 256
+    x = tl.load(x_ptr + offset, mask=offset < N)
+    y = tl.load(y_ptr + offset, mask=offset < N)
+    z = tl.load(z_ptr + offset, mask=offset < N)
+    result = tl.sigmoid(x) - y - z
+    tl.store(out_ptr + offset, result, mask=offset < N)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 1024),)
+    ref_kernel[grid](x, y, z, out, N=N)
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024, dtype=torch.float32, device="cuda")
+y = torch.randn(1024, 1024, dtype=torch.float32, device="cuda")
+z = torch.randn(1024, 1024, dtype=torch.float32, device="cuda")
+
+result = solution(x, y, z)
+print(result)
+```
+
+This code defines a Triton kernel `ref_kernel` that computes the same expression as the given PyTorch function `ref` and a `solution` function that launches the kernel and returns the output tensor. ```

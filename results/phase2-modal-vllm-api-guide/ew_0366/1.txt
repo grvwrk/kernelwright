@@ -1,0 +1,210 @@
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_offset = pid // n_cols
+    col_offset = pid % n_cols
+    offsets = row_offset * n_cols + col_offset
+    value = tl.load(x_ptr + offsets)
+    relu = tl.maximum(value, 0.0)
+    squared_relu = relu * relu
+    abs_val = tl.abs(value)
+    result = tl.maximum(squared_relu, abs_val)
+    tl.store(out_ptr + offsets, result)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    n_elements = n_rows * n_cols
+    grid = (triton.cdiv(n_elements, 1024),)
+    ref_kernel[grid](x, out, n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_offset = pid // n_cols
+    col_offset = pid % n_cols
+    offsets = row_offset * n_cols + col_offset
+    value = tl.load(x_ptr + offsets)
+    
+    # ReLU
+    relu = tl.maximum(value, 0.0)
+    
+    # Square
+    squared_relu = relu * relu
+    
+    # Absolute value
+    abs_val = tl.abs(value)
+    
+    # Maximum of squared_relu and abs_val
+    result = tl.maximum(squared_relu, abs_val)
+    
+    tl.store(out_ptr + offsets, result)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    n_elements = n_rows * n_cols
+    grid = (triton.cdiv(n_elements, 1024),)
+    ref_kernel[grid](x, out, n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_offset = pid // n_cols
+    col_offset = pid % n_cols
+    offsets = row_offset * n_cols + col_offset
+    value = tl.load(x_ptr + offsets)
+    
+    # ReLU
+    relu = tl.maximum(value, 0.0)
+    
+    # Square
+    squared_relu = relu * relu
+    
+    # Absolute value
+    abs_val = tl.abs(value)
+    
+    # Maximum of squared_relu and abs_val
+    result = tl.maximum(squared_relu, abs_val)
+    
+    tl.store(out_ptr + offsets, result)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    n_elements = n_rows * n_cols
+    grid = (triton.cdiv(n_elements, 1024),)
+    ref_kernel[grid](x, out, n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+``````python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_offset = pid // n_cols
+    col_offset = pid % n_cols
+    offsets = row_offset * n_cols + col_offset
+    value = tl.load(x_ptr + offsets)
+    
+    # ReLU
+    relu = tl.maximum(value, 0.0)
+    
+    # Square
+    squared_relu = relu * relu
+    
+    # Absolute value
+    abs_val = tl.abs(value)
+    
+    # Maximum of squared_relu and abs_val
+    result = tl.maximum(squared_relu, abs_val)
+    
+    tl.store(out_ptr + offsets, result)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    n_elements = n_rows * n_cols
+    grid = (triton.cdiv(n_elements, 1024),)
+    ref_kernel[grid](x, out, n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+``````python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_offset = pid // n_cols
+    col_offset = pid % n_cols
+    offsets = row_offset * n_cols + col_offset
+    value = tl.load(x_ptr + offsets)
+    
+    # ReLU
+    relu = tl.maximum(value, 0.0)
+    
+    # Square
+    squared_relu = relu * relu
+    
+    # Absolute value
+    abs_val = tl.abs(value)
+    
+    # Maximum of squared_relu and abs_val
+    result = tl.maximum(squared_relu, abs_val)
+    
+    tl.store(out_ptr + offsets, result)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    n_elements = n_rows * n_cols
+    grid = (triton.cdiv(n_elements, 1024),)
+    ref_kernel[grid](x, out, n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+``````python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_offset = pid // n_cols
+    col_offset = pid % n_cols
+    offsets = row_offset * n_cols + col_offset
+    value = tl.load(x_ptr + offsets)
+    
+    # ReLU
+    relu = tl.maximum(value, 0.0)
+    
+    # Square
+    squared_relu = relu * relu
+    
+    # Absolute value
+    abs_val = tl.abs(value)
+    
+    # Maximum of squared_relu and abs_val
+    result = tl.maximum(squared_relu, abs_val)
+    
+    tl.store(out_ptr + offsets, result)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols

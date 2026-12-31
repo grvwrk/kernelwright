@@ -1,0 +1,45 @@
+- Do not use `torch.empty`, `torch.full`, `torch.rand`, `torch.randn`,
+  `torch.ones`, `torch.zeros`, `torch.randn_like`, `torch.ones_like`,
+  `torch.empty_like`, conversion ops like `float32` to `float16`,
+  `float16` to `float32`.
+
+Triton API guidance for the python function:
+- Call `triton.jit.launch` to launch the kernel.
+- The first argument is the kernel function.
+- The second argument is a tuple of shapes that represents the grid dimension, e.g., `(n, 1)`.
+- The third argument is the block size, e.g., `(BLOCK_SIZE,)`.
+- The kernel function should take a pointer to the input, a pointer to the output, and the size of the data as arguments.
+- The kernel function should also take any kernel-specific constants as arguments.
+- Call `triton.jit.launch` on the kernel function with the appropriate arguments to get the output tensor. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    max_abs_x = tl.maximum(tl.abs(x), mask=mask)
+    tl.store(out_ptr + offsets, tl.maximum(max_abs_x, y), mask=mask)
+
+def solution(x, y):
+    # Ensure inputs are contiguous
+    x = x.contiguous()
+    y = y.contiguous()
+    
+    # Allocate output tensor
+    out = torch.empty_like(x)
+    
+    # Determine grid dimensions
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    
+    # Launch kernel
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    
+    return out
+```
+``` ``` ```python

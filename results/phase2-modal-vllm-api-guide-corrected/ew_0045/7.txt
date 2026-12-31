@@ -1,0 +1,29 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    tx = pid % BLOCK_SIZE
+    ty = pid // BLOCK_SIZE
+    x = tl.load(x_ptr + ty*3072 + tx, mask=tx < N)
+    y = tl.load(y_ptr + ty*3072 + tx, mask=tx < N)
+    # Compute SiLU
+    silu_value = 1.0 / (1 + tl.exp(-x))
+    # Compute x * SiLU(y)
+    result = x * silu_value
+    # Compute ReLU
+    result = tl.maximum(result, 0.0)
+    tl.store(out_ptr + ty*3072 + tx, result, mask=tx < N)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 3072),)
+    ref_kernel[grid](x, y, out, N, BLOCK_SIZE=3072)
+    return out
+``` ```

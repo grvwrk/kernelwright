@@ -1,0 +1,58 @@
+- Ensure all pointers are `device` pointers.
+- Ensure all tensors are contiguous.
+- Do not use `triton.softmax`.
+- Do not use `torch.nn.functional` or `torch.nn`.
+- Do not use `torch.linalg`.
+- Do not use `triton.math.exp` or `triton.math.log`.
+- Use `libdevice` for `tanh` (not `tl.math.tanh`) and `maximum` (not
+  `tl.maximum` or `tl.relu`).
+- Avoid using `triton.jit` with CUDA intrinsics directly.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    abs_z = libdevice.tanh(z)
+    out = x * (y - abs_z)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+To verify the correctness of the `solution` function, you can compare its output with the result of applying the `ref` function to the same input tensors. You can use the following Python code:
+
+```python
+import torch
+
+def check_solution():
+    torch.manual_seed(0)
+    x = torch.randn(1024, 1024)
+    y = torch.randn(1024, 1024)
+    z = torch.randn(1024, 1024)
+    ref_result = ref(x, y, z)
+    solution_result = solution(x, y, z)
+    assert torch.allclose(ref_result, solution_result), "The solution function does not produce the correct results."
+    print("The solution function produces the correct results.")
+
+check_solution()
+```
+
+This will run a test case to ensure that the `solution` function gives the same results as the `ref` function for the given input tensors. ```python
+```

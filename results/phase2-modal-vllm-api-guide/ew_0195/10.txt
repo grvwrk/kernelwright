@@ -1,0 +1,341 @@
+- Do not use `triton.mask`.
+- Do not use `tl.exp`, `tl.sin`, `tl.cos`, `tl.log`.
+- Do not use `tl.math.exp`, `tl.math.sin`, `tl.math.cos`, `tl.math.log`.
+- Do not use `triton.math.abs`.
+- Do not use `tl.math.abs`.
+- Do not use `triton.math.add`.
+- Do not use `triton.math.sub`.
+- Do not use `triton.math.mul`.
+- Do not use `triton.math.div`.
+- Do not use `triton.math.floor`.
+- Do not use `triton.math.ceil`.
+- Do not use `triton.math.round`.
+- Do not use `triton.math.sign`.
+- Do not use `tl.math.sign`.
+- Do not use `triton.math.round`.
+- Do not use `triton.math.eq`.
+- Do not use `triton.math.ne`.
+- Do not use `triton.math.gt`.
+- Do not use `triton.math.ge`.
+- Do not use `triton.math.lt`.
+- Do not use `triton.math.le`.
+- Do not use `triton.math.logical_and`.
+- Do not use `triton.math.logical_or`.
+- Do not use `triton.math.logical_xor`.
+- Do not use `triton.math.logical_not`.
+
+Here is the triton kernel for the given function `ref(x)`:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = x * x
+    abs_x = abs_x.sqrt()
+    tl.store(out_ptr + offsets, tl.maximum(abs_x, 0.0), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Explanation:
+1. **Load**: `x = tl.load(x_ptr + offsets, mask=mask)` loads elements from `x_ptr` to `offsets`.
+2. **Compute Absolute Value**: `abs_x = x * x` computes the square of each element.
+3. **Compute Square Root**: `abs_x = abs_x.sqrt()` computes the square root of each element.
+4. **ReLU**: `tl.maximum(abs_x, 0.0)` applies the ReLU function by taking the maximum of each element and zero.
+5. **Store**: `tl.store(out_ptr + offsets, tl.maximum(abs_x, 0.0), mask=mask)` stores the result back into the `out_ptr` at the given offsets.
+6. **Grid Launch**: The kernel is launched with a grid that divides the number of elements by the block size (1024 in this case). The `triton.cdiv` function is used to ensure that all elements are processed correctly. ```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python

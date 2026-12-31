@@ -1,0 +1,50 @@
+- Arithmetic, comparison, logical ops on `value` are allowed. Use `tl.where(value > 0.0, ..., ...)`, `tl.sum(...)`, etc.
+- Do not use `triton.math`, `triton.cuda`, or `triton.cudnn` modules.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def my_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    max_value = tl.maximum(x, y)
+    abs_y = extra.cuda.abs(y)  # Using extra.cuda.abs instead of triton ops
+    abs_value = tl.maximum(max_value, abs_y)
+    
+    result = abs_value ** 2
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    my_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Explanation of the `triton` kernel:
+1. **Program ID and Offsets**: `pid` is the program ID, and `offsets` are the unique indices for each block of threads.
+
+2. **Masking for Elements**: `mask` is a boolean mask that selects only the elements within the bounds of `n_elements`.
+
+3. **Loading Data**: `tl.load` is used to load data from the input pointers into local variables `x` and `y`.
+
+4. **Computations**:
+   - `max_value = tl.maximum(x, y)`: Computes the maximum value between `x` and `y`.
+   - `abs_y = extra.cuda.abs(y)`: Computes the absolute value of `y` using `extra.cuda.abs`.
+   - `abs_value = tl.maximum(max_value, abs_y)`: Computes the maximum value between `max_value` and `abs_y`.
+   - `result = abs_value ** 2`: Squares the computed value.
+
+5. **Storing the Result**: `tl.store` is used to store the result back to the output pointer.
+
+6. **Launching the Kernel**: The `my_kernel` is launched with a grid and block size, and the results are returned. ```python
+```

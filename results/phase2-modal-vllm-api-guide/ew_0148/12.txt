@@ -1,0 +1,93 @@
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.maximum(x, 0.0), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+from typing import *
+from torch import *
+from triton import *
+from triton.language import *
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    value = -x
+    value = -value
+    value = ref(value)
+    tl.store(out_ptr + offsets, value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+from typing import *
+from torch import *
+from triton import *
+from triton.language import *
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    value = -x  # First -x
+    value = -value  # Second -x
+    value = value * value  # -x * -x = x
+    value = value * value  # x * x = x^2
+    value = value * value  # x^2 * x^2 = x^4
+    value = value * value  # x^4 * x^4 = x^8
+    value = value * value  # x^8 * x^8 = x^16
+    value = value * value  # x^16 * x^16 = x^32
+    value = value * value  # x^32 * x^32 = x^64
+    value = value * value  # x^64 * x^64 = x^128
+    value = value * value  # x^128 * x^128 = x^256
+    value = value * value  # x^256 * x^256 = x^512
+    value = value * value  # x^512 * x^512 = x^1024
+    value = value * value  # x^1024 * x^1024 = x^2048
+    value = value * value  # x^2048 * x^2048 = x^4096
+    value = value * value  # x^4096 * x^4096 = x^8192
+    value = value * value  # x^8192 * x^8192 = x^16384
+    value = value * value  # x^16384 * x^16384 = x^32768
+    value = value * value  # x^32768 * x^32768 = x^65536
+    value = value * value  # x^65536 * x^65536 = x^131072
+    value = value * value  # x^131072 * x^131072 = x^262144
+    value = value * value  # x^262144 * x^262144 = x^524288
+    value = value * value  # x^524288 * x^524288 = x^1048576
+    value = value * value  # x^1048576 * x^1048576 = x^2097152
+    value = value * value  # x^2097152 * x^2097152 = x^4194304
+    value = value * value  # x^4194304 * x^4194304 = x^8388608
+    value = value * value  # x^8388608 * x^8388608 = x^16777216
+    value = value * value  # x^16777216 * x^16777216 = x^33554432
+    value = value * value  # x^33554432 * x^33554432 = x^67108864
+    value = value * value  # x^67108864 * x^67108864 = x^134217728
+    value = value * value  # x^134217728 * x^134217728 = x^268435456
+    value = value * value  # x^268435456 * x^268435456 = x^536870912
+    value = value * value  # x^536870912 * x^536870912 = x^1073741824
+    value = value * value  # x^1073741824 * x^1073741824 = x^2147483648
+    value = value * value  # x^21474836

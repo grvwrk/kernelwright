@@ -1,0 +1,83 @@
+- Align memory with `tl.align_up`.
+- Use `tl.store` to store results; `out_ptr + offsets` is already aligned.
+
+Triton API guidance for the `solution` function:
+- Use `triton.jit.grid` to compute the number of blocks for the given number of elements
+- The `@triton.jit` kernel inside `solution` takes four arguments: `x_ptr`, `out_ptr`, `n_elements`
+  and the number of elements per block; `out_ptr` is the same size as `x_ptr`
+- Use `triton.cdiv` to compute the number of blocks; it requires `triton` and `triton.langauge`
+- Use `tl.program_id(0)` to compute the program id
+- Use `tl.arange` to compute an offset per block
+- Use `tl.load` to load values from `x_ptr + offsets`
+- Use `tl.store` to store values to `out_ptr + offsets`
+- Use `tl.masked_store` to store values to `out_ptr + offsets` only if `mask` is True
+- Use `tl.comparison_ops` to compute a boolean mask for the mask operation
+- Use `BLOCK_SIZE` as a constexpr to specify the number of elements per block
+- Use `triton.cdiv` to compute the number of blocks; it requires `triton` and `triton.langauge`
+- Use `tl.program_id(0)` to compute the program id
+- Use `tl.arange` to compute an offset per block
+- Use `tl.load` to load values from `x_ptr + offsets`
+- Use `tl.store` to store values to `out_ptr + offsets`
+- Use `tl.masked_store` to store values to `out_ptr + offsets` only if `mask` is True
+- Use `tl.comparison_ops` to compute a boolean mask for the mask operation
+- Use `BLOCK_SIZE` as a constexpr to specify the number of elements per block
+- Use `triton.cdiv` to compute the number of blocks; it requires `triton` and `triton.langauge`
+- Use `tl.program_id(0)` to compute the program id
+- Use `tl.arange` to compute an offset per block
+- Use `tl.load` to load values from `x_ptr + offsets`
+- Use `tl.store` to store values to `out_ptr + offsets`
+- Use `tl.masked_store` to store values to `out_ptr + offsets` only if `mask` is True
+- Use `tl.comparison_ops` to compute a boolean mask for the mask operation
+- Use `BLOCK_SIZE` as a constexpr to specify the number of elements per block
+- Use `triton.cdiv` to compute the number of blocks; it requires `triton` and `triton.langauge`
+- Use `tl.program_id(0)` to compute the program id
+- Use `tl.arange` to compute an offset per block
+- Use `tl.load` to load values from `x_ptr + offsets`
+- Use `tl.store` to store values to `out_ptr + offsets`
+- Use `tl.masked_store` to store values to `out_ptr + offsets` only if `mask` is True
+- Use `tl.comparison_ops` to compute a boolean mask for the mask operation
+- Use `BLOCK_SIZE` as a constexpr to specify the number of elements per block
+- Use `triton.cdiv` to compute the number of blocks; it requires `triton` and `triton.langauge`
+- Use `tl.program_id(0)` to compute the program id
+- Use `tl.arange` to compute an offset per block
+- Use `tl.load` to load values from `x_ptr + offsets`
+- Use `tl.store` to store values to `out_ptr + offsets`
+- Use `tl.masked_store` to store values to `out_ptr + offsets` only if `mask` is True
+- Use `tl.comparison_ops` to compute a boolean mask for the mask operation
+- Use `BLOCK_SIZE` as a constexpr to specify the number of elements per block
+- Use `triton.cdiv` to compute the number of blocks; it requires `triton` and `triton.langauge`
+- Use `tl.program_id(0)` to compute the program id
+- Use `tl.arange` to compute an offset per block
+- Use `tl.load` to load values from `x_ptr + offsets`
+- Use `tl.store` to store values to `out_ptr + offsets`
+- Use `tl.masked_store` to store values to `out_ptr + offsets` only if `mask` is True
+- Use `tl.comparison_ops` to compute a boolean mask for the mask operation
+- Use `BLOCK_SIZE` as a constexpr to specify the number of elements per block
+- Use `triton.cdiv` to compute the number of blocks; it requires `triton` and `triton.langauge`
+- Use `tl.program_id(0)` to compute the program id
+- Use `tl.arange` to compute an offset per block
+- Use `tl.load` to load values from `x_ptr + offsets`
+- Use `tl.store` to store values to `out_ptr + offsets`
+- Use `tl.masked_store` to store values to `out_ptr + offsets` only if `mask` is True
+- Use `tl.comparison_ops` to compute a boolean mask for the mask operation
+- Use `BLOCK_SIZE` as a constexpr to specify the number of elements per block
+- Use `triton.cdiv` to compute the number of blocks; it requires `triton` and `triton.langauge`
+- Use `tl.program_id(0)` to compute the program id
+- Use `tl.arange` to compute an offset per block
+- Use `tl.load` to load values from `x_ptr + offsets`
+- Use `tl.store` to store values to `out_ptr + offsets`
+- Use `tl.masked_store` to store values to `out_ptr + offsets` only if `mask` is True
+- Use `tl.comparison_ops` to compute a boolean mask for the mask operation
+- Use `BLOCK_SIZE` as a constexpr to specify the number of elements per block
+- Use `triton.cdiv` to compute the number of blocks; it requires `triton` and `triton.langauge`
+- Use `tl.program_id(0)` to compute the program id
+- Use `tl.arange` to compute an offset per block
+- Use `tl.load` to load values from `x_ptr + offsets`
+- Use `tl.store` to store values to `out_ptr + offsets`
+- Use `tl.masked_store` to store values to `out_ptr + offsets` only if `mask` is True
+- Use `tl.comparison_ops` to compute a boolean mask for the mask operation
+- Use `BLOCK_SIZE` as a constexpr to specify the number of elements per block
+- Use `triton.cdiv` to compute the number of blocks; it requires `triton` and `triton.langauge`
+- Use `tl.program_id(0)` to compute the program id
+- Use `tl.arange` to compute an offset per block
+- Use `tl.load`

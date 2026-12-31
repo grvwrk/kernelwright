@@ -1,0 +1,36 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_and_max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Calculate the maximum value of -(x)
+    neg_x = -x
+    neg_x_max = tl.maximum(neg_x, tl.zeros_like(x), mask=mask)
+
+    # Apply the SiLU function
+    silu_output = tl.maximum(x,
+                            neg_x_max *
+                            tl.math.exp(neg_x_max /
+                                       (neg_x_max + tl.math.log1p(neg_x_max))),
+                            mask=mask)
+
+    # Store the result
+    tl.store(out_ptr + offsets, silu_output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_and_max_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel implements the `torch.nn.functional.silu` function followed by a `torch.maximum` operation with the negated input, and stores the result in `out`. ```

@@ -1,0 +1,83 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, sig_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(sig_ptr + offsets, 1.0 / (1.0 + tl.exp(-x)), mask=mask)
+
+@triton.jit
+def relu_kernel(sig_ptr, relu_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    sig = tl.load(sig_ptr + offsets, mask=mask)
+    tl.store(relu_ptr + offsets, tl.maximum(sig, 0.0), mask=mask)
+
+@triton.jit
+def relu_and_x_kernel(x_ptr, relu_and_x_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.maximum(x, 0.0)
+    tl.store(relu_and_x_ptr + offsets, rlue, mask=mask)
+
+@triton.jit
+def relu_and_x_times_x_kernel(relu_and_x_ptr, relu_and_x_times_x_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    relu_and_x = tl.load(relu_and_x_ptr + offsets, mask=mask)
+    relu_and_x_times_x = relu_and_x * relu_and_x
+    tl.store(relu_and_x_times_x_ptr + offsets, relu_and_x_times_x, mask=mask)
+
+@triton.jit
+def maximum_kernel(relu_and_x_times_x_ptr, final_result_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    relu_and_x_times_x = tl.load(relu_and_x_times_x_ptr + offsets, mask=mask)
+    final_result = tl.maximum(relu_and_x_times_x, tl.load(final_result_ptr + offsets, mask=mask))
+    tl.store(final_result_ptr + offsets, final_result, mask=mask)
+
+@triton.jit
+def solution_kernel(x_ptr, solution_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Sigmoid
+    sig_ptr = x_ptr + n_elements
+    sigmoid_kernel[grid](x_ptr, sig_ptr, n_elements, BLOCK_SIZE=1024)
+
+    # ReLU
+    relu_ptr = sig_ptr + n_elements
+    relu_kernel(sig_ptr, relu_ptr, n_elements, BLOCK_SIZE=1024)
+
+    # ReLU and x
+    relu_and_x_ptr = relu_ptr + n_elements
+    relu_and_x_kernel(x_ptr, relu_and_x_ptr, n_elements, BLOCK_SIZE=1024)
+
+    # ReLU and x squared
+    relu_and_x_times_x_ptr = relu_and_x_ptr + n_elements
+    relu_and_x_times_x_kernel(relu_and_x_ptr, relu_and_x_times_x_ptr, n_elements, BLOCK_SIZE=1024)
+
+    # Maximum
+    final_result_ptr = relu_and_x_times_x_ptr + n_elements
+    maximum_kernel(relu_and_x_times_x_ptr, final_result_ptr, n_elements, BLOCK_SIZE=1024)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    solution_kernel[grid](x, x, n)
+    return x
+```
+```

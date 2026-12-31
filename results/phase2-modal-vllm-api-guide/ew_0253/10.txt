@@ -1,0 +1,160 @@
+- Use `libdevice.exp(value)` for `exp`; do not use `tl.exp`.
+- Use `libdevice.sqrt(value)` for `sqrt`; do not use `tl.sqrt`.
+- If you need to define your own ops, you must implement them using `libdevice` (which is not allowed).
+
+optional requirement: if you have a great deal of freedom in how you write the kernel, then you can use `libdevice.sigmoid(value)` for `sigmoid`; do not use `tl.sigmoid`.
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def sigmoid_ker(x_ptr, y_ptr, out_ptr, rows : tl.constexpr, cols : tl.constexpr):
+    row_id = tl.program_id(0)
+    col_id = tl.program_id(1)
+    row_offsets = row_id * cols
+    col_offsets = col_id * rows
+    tab = row_offsets + col_offsets
+    x = tl.load(x_ptr + tab, mask=tab < rows * cols)
+
+    # Compute sigmoid value
+    value = x * x
+    value = libdevice.exp(value)
+    value = value + 1.0
+    value = 1.0 / value
+
+    # Store sigmoid value
+    tl.store(out_ptr + tab, value, mask=tab < rows * cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows = x.shape[0]
+    n_cols = x.shape[1]
+    grid = (triton.cdiv(n_rows, 8), triton.cdiv(n_cols, 8))
+    sigmoid_ker[grid](x, y, out, rows = n_rows, cols = n_cols)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def sigmoid_ker(x_ptr, y_ptr, out_ptr, rows : tl.constexpr, cols : tl.constexpr):
+    row_id = tl.program_id(0)
+    col_id = tl.program_id(1)
+    row_offsets = row_id * cols
+    col_offsets = col_id * rows
+    tab = row_offsets + col_offsets
+    x = tl.load(x_ptr + tab, mask=tab < rows * cols)
+
+    # Define sigmoid function using libdevice operations
+    value = x * x
+    value = libdevice.exp(value)  # exp(x)
+    value = value + 1.0  # add 1
+    value = 1.0 / value  # reciprocal
+
+    # Store sigmoid value
+    tl.store(out_ptr + tab, value, mask=tab < rows * cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows = x.shape[0]
+    n_cols = x.shape[1]
+    grid = (triton.cdiv(n_rows, 8), triton.cdiv(n_cols, 8))
+    sigmoid_ker[grid](x, y, out, rows = n_rows, cols = n_cols)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def sigmin_ker(x_ptr, y_ptr, out_ptr, rows : tl.constexpr, cols : tl.constexpr):
+    row_id = tl.program_id(0)
+    col_id = tl.program_id(1)
+    row_offsets = row_id * cols
+    col_offsets = col_id * rows
+    tab = row_offsets + col_offsets
+    x = tl.load(x_ptr + tab, mask=tab < rows * cols)
+    y = tl.load(y_ptr + tab, mask=tab < rows * cols)
+
+    # Compute the minimum of the absolute values of x and y
+    abs_x = libdevice.abs(x)  # absolute value of x
+    abs_y = libdevice.abs(y)  # absolute value of y
+
+    min_abs = libdevice.minimum(abs_x, abs_y)  # minimum of abs_x and abs_y
+
+    # Compute the sigmoid of the minimum absolute value
+    value = min_abs * min_abs  # square the minimum absolute value
+    value = libdevice.exp(value)  # exp(value)
+    value = value + 1.0  # add 1
+    value = 1.0 / value  # reciprocal
+
+    # Store the sigmoid value
+    tl.store(out_ptr + tab, value, mask=tab < rows * cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows = x.shape[0]
+    n_cols = x.shape[1]
+    grid = (triton.cdiv(n_rows, 8), triton.cdiv(n_cols, 8))
+    sigmin_ker[grid](x, y, out, rows = n_rows, cols = n_cols)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def sigmin_ker(x_ptr, y_ptr, out_ptr, rows : tl.constexpr, cols : tl.constexpr):
+    row_id = tl.program_id(0)
+    col_id = tl.program_id(1)
+    row_offsets = row_id * cols
+    col_offsets = col_id * rows
+    tab = row_offsets + col_offsets
+    x = tl.load(x_ptr + tab, mask=tab < rows * cols)
+    y = tl.load(y_ptr + tab, mask=tab < rows * cols)
+
+    # Define the sigmoid function using libdevice operations
+    abs_x = libdevice.abs(x)  # absolute value of x
+    abs_y = libdevice.abs(y)  # absolute value of y
+
+    min_abs = libdevice.minimum(abs_x, abs_y)  # minimum of abs_x and abs_y
+
+    value = min_abs * min_abs  # square the minimum absolute value
+    value = libdevice.exp(value)  # exp(value)
+    value = value + 1.0  # add 1
+    value = 1.0 / value  # reciprocal
+
+    tl.store(out_ptr + tab, value, mask=tab < rows * cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows = x.shape[0]
+    n_cols = x.shape[1]
+    grid = (triton.cdiv(n_rows, 8), triton.cdiv(n_cols, 8))
+    sigmin_ker[grid](x, y, out, rows = n_rows, cols = n_cols)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def sigmin_ker(x_ptr, y_ptr, out_ptr, rows : tl.constexpr, cols : tl.constexpr

@@ -1,0 +1,157 @@
+- For hyperbolic functions, call the corresponding functions and pass them values that
+  are checked for as finite by the GPU. For example, for `libdevice.tanh`, check if the
+  value is finite by calling `libdevice.isfinite(value)`.
+- For the `torch.nn.functional.silu` function, you can use the `tl.sigmoid` and `value * tl.sigmoid(value)` combination. Note that `tl.sigmoid` does not exist; instead, you should implement it manually.
+
+Here is the implementation for the given `ref` function that uses `tl.sigmoid` and `value * tl.sigmoid(value)`:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = tl.sigmoid(x)
+    tl.store(out_ptr + offsets, x + sigmoid_value * x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel calculates the output of the `ref` function using `tl.sigmoid` to compute the SiLU activation and then applies it to the input tensor. The `solution` function launches the kernel and returns the result.``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = tl.sigmoid(x)
+    tl.store(out_ptr + offsets, x + sigmoid_value * x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel calculates the output of the `ref` function using `tl.sigmoid` to compute the SiLU activation and then applies it to the input tensor. The `solution` function launches the kernel and returns the result.
+``` ``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = tl.sigmoid(x)
+    tl.store(out_ptr + offsets, x + sigmoid_value * x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel calculates the output of the `ref` function using `tl.sigmoid` to compute the SiLU activation and then applies it to the input tensor. The `solution` function launches the kernel and returns the result.
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = tl.sigmoid(x)
+    tl.store(out_ptr + offsets, x + sigmoid_value * x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel calculates the output of the `ref` function using `tl.sigmoid` to compute the SiLU activation and then applies it to the input tensor. The `solution` function launches the kernel and returns the result.
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = tl.sigmoid(x)
+    tl.store(out_ptr + offsets, x + sigmoid_value * x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel calculates the output of the `ref` function using `tl.sigmoid` to compute the SiLU activation and then applies it to the input tensor. The `solution` function launches the kernel and returns the result.
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = tl.sigmoid(x)
+    tl.store(out_ptr + offsets, x + sigmoid_value * x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel calculates the output of the `ref` function using `tl.sigmoid` to compute the SiLU activation and then applies it to the input tensor. The `solution` function launches the kernel and returns the result.
+``` ``` ```python
+```

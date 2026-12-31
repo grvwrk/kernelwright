@@ -1,0 +1,113 @@
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = x * x
+    sigmoid_y = libdevice.tanh(y)
+    out = tl.minimum(abs_x, sigmoid_y, mask=mask)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+The `ref_kernel` function is defined to operate on two sets of data: `x` and `y`, both of which are pointers to elements in the input tensor arrays. `n_elements` represents the number of elements in the input tensor arrays. The kernel is designed to work with `BLOCK_SIZE` elements in each iteration, dividing the input into blocks to ensure efficient parallel execution.
+
+At each iteration, the kernel loads specific elements from the input arrays into registers (`x` and `y`). It then calculates the absolute value of `x` (`abs_x`) by squaring each element, and computes the sigmoid of `y` using the `libdevice.tanh` function. Finally, it finds the minimum value between `abs_x` and `sigmoid_y` for each pair of elements and stores the result in the output array. The computation is applied to elements that are within the bounds of `n_elements`.
+
+The `solution` function first ensures that the input tensors `x` and `y` are contiguous, and then allocates an output tensor of the same shape. It computes the number of elements in the input tensor and creates a grid with the appropriate block size for parallel execution. The `ref_kernel` function is then invoked with pointers to the input and output tensors, as well as the number of elements and the block size. The result is returned as a contiguous tensor, which is then loaded into the `out` variable and returned. ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = x * x
+    sigmoid_y = libdevice.tanh(y)
+    out = tl.minimum(abs_x, sigmoid_y, mask=mask)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This Triton kernel implements the `ref` function from the PyTorch code, which computes the minimum of the absolute value of elements from the first tensor `x` and the sigmoid of elements from the second tensor `y`. The kernel is designed to work efficiently on GPU using Triton's parallel execution capabilities. The `solution` function sets up the input and output tensors, computes the necessary grid size, and launches the kernel to perform the computation. The result is a contiguous tensor containing the computed values. ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = x * x
+    sigmoid_y = libdevice.tanh(y)
+    out = tl.minimum(abs_x, sigmoid_y, mask=mask)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = x * x
+    sigmoid_y = libdevice.tanh(y)
+    out = tl.minimum(abs_x, sigmoid_y, mask=mask)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

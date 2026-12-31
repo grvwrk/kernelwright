@@ -1,0 +1,43 @@
+- For sigmoid, use `1.0 / (1.0 + tl.exp(-value))`; do not use `tl.sigmoid`.
+
+To implement the `ref` function, we'll need to apply the sigmoid function to `x`, then subtract `y` and `z`. Here's how you can do it:
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Apply sigmoid function to x
+    sigmoid_x = 1.0 / (1.0 + cuda_libdevice.tanh(x))
+    
+    # Compute the result
+    result = (sigmoid_x - y) - z
+    
+    # Store the result
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    
+    # Launch the kernel
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that computes the `ref` function as specified. It uses the sigmoid function from `libdevice` and applies it to `x`, then subtracts `y` and `z` to produce the final result. The `solution` function launches this kernel with the appropriate arguments and returns the output tensor.

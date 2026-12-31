@@ -1,0 +1,65 @@
+- `triton.cdiv(dividend, divisor)` computes `ceil(dividend / divisor)`.
+- The `BLOCK_SIZE: tl.constexpr` argument defines the local memory size per block in the grid.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    # Implement ref(x, y, z) inside the kernel
+    result = x + (y - -(z))
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Python function and launch conventions:
+- Define a `@triton.jit` kernel and a python function `solution(x, y, z)` that launches it and returns the output tensor.
+- `solution` takes the same arguments as `ref`: float32 cuda tensors of shape (rows, cols), arbitrary sizes (not only powers of two).
+- Import torch, triton, and triton.language as tl.
+- Do the computation inside the triton kernel, do not use torch ops for the math.
+- Use `triton.cdiv` to compute the number of blocks.
+- The `BLOCK_SIZE: tl.constexpr` argument defines the local memory size per block in the grid. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    # Implement ref(x, y, z) inside the kernel
+    result = x + (y - -(z))
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

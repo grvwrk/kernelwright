@@ -1,0 +1,29 @@
+{
+  "format_version": 1,
+  "candidate_pool_size": 1,
+  "tasks": [
+    {
+      "id": "api_tanh_relu_square_smoke",
+      "family": "elementwise_composed",
+      "split": "train",
+      "expression": "torch.tanh(torch.relu(x) ** 2)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    }
+  ]
+}

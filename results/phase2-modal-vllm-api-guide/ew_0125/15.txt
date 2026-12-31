@@ -1,0 +1,37 @@
+- Do not use `triton.math`.
+- For element-wise operations, you can use `tl.load` to load a tensor element-wise,
+  and `tl.store` to store the result back into the tensor.
+- For broadcasting, use `tl.load` to load partial inputs and `tl.store` to store the
+  output with broadcasting. Use `tl.broadcast_add`, `tl.broadcast_mul`, etc., for
+  broadcasting.
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x_squared = tl.load(x_ptr + offsets, mask=mask) ** 2
+    abs_x_squared = libdevice.tanh(abs_x_squared)
+    out = abs_x_squared * y
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```

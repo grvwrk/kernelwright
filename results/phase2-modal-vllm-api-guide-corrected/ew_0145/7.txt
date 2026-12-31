@@ -1,0 +1,68 @@
+ Certainly! Below is the Triton kernel implementation for the `ref` function, along with a Python function `solution` that launches it.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+
+    # Calculate |y| using tanh
+    abs_y = tl.abs(y)
+    abs_y_tanh = libdevice.tanh(abs_y)
+
+    # Calculate sigmoid(abs_y_tanh)
+    sigmoid_abs_y_tanh = tl.sigmoid(abs_y_tanh)
+
+    # Calculate sigmoid(x)
+    sigmoid_x = tl.sigmoid(x)
+
+    # Calculate max(x, sigmoid(sigmoid(abs_y_tanh)))
+    out = tl.maximum(x, sigmoid_x)
+
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(1000, 1000)
+y = torch.randn(1000, 1000)
+result = solution(x, y)
+print(result)
+```
+
+### Explanation:
+1. **Kernel Function (`ref_kernel`)**:
+   - The kernel takes three pointers (`x_ptr`, `y_ptr`, `out_ptr`) and the number of elements (`n_elements`).
+   - It processes the data in blocks of a specified size (`BLOCK_SIZE`).
+   - For each element, it calculates:
+     - `abs_y = |y|`
+     - `abs_y_tanh = tanh(abs_y)`
+     - `sigmoid_abs_y_tanh = sigmoid(abs_y_tanh)`
+     - `sigmoid_x = sigmoid(x)`
+     - `out = max(x, sigmoid(sigmoid_abs_y_tanh))`
+   - The results are stored back to the output tensor using `tl.store`.
+
+2. **Solution Function (`solution`)**:
+   - Continuously allocates memory for `x` and `y` tensors.
+   - Continuously allocates memory for the output tensor `out`.
+   - Launches the kernel with the specified grid dimensions.
+   - Returns the result tensor `out`.
+
+### Note:
+- Ensure that `libdevice` is imported and available in your environment. This is typically part of the CUDA toolkit.
+- The `BLOCK_SIZE` is set to 1024, but you can adjust it based on your specific hardware and problem size.

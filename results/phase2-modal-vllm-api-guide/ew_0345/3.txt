@@ -1,0 +1,64 @@
+- For matrix multiplication, use `tl.dot`.
+- Use `x + y` for addition; do not use `x + y` or `x.__add__(y)`
+- Use `x * y` for multiplication; do not use `x * y` or `x.__mul__(y)`
+- Use `x - y` for subtraction; do not use `x - y` or `x.__sub__(y)`
+- Use `x > y` for comparison; do not use `x > y` or `x.__gt__(y)`
+- Use `x < y` for comparison; do not use `x < y` or `x.__lt__(y)`
+- Use `x == y` for comparison; do not use `x == y` or `x.__eq__(y)`
+- Use `x != y` for comparison; do not use `x != y` or `x.__ne__(y)`
+- Use `x & y` for bitwise AND; do not use `x & y` or `x.__and__(y)`
+- Use `x | y` for bitwise OR; do not use `x | y` or `x.__or__(y)`
+- Use `x ^ y` for bitwise XOR; do not use `x ^ y` or `x.__xor__(y)`
+- Use `~x` for bitwise NOT; do not use `~x` or `x.__invert__()`
+- Use `x >> y` for right shift; do not use `x >> y` or `x.__rshift__(y)`
+- Use `x << y` for left shift; do not use `x << y` or `x.__lshift__(y)`
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.minimum(tl.minimum(x, -y), z), mask=mask)
+
+def solution(x, y, z):
+    x, y, z = x.contiguous(), y.contiguous(), z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    # Compute the minimum of x, -y, and z
+    min_x = tl.minimum(x, -y)
+    min_z = tl.minimum(min_x, z)
+    # Save the result to the output pointer
+    tl.store(out_ptr + offsets, min_z, mask=mask)
+
+def solution(x, y, z):
+    x, y, z = x.contiguous(), y.contiguous(), z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

@@ -1,0 +1,153 @@
+- `tl.load` and `tl.store` can only be used to load/store from/to memory addresses that are multiples of the block size (1024 in this example). Use `tl.arange` to generate memory addresses, e.g. `offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)`. Also, avoid calling `tl.load` or `tl.store` in the inner loop, which can significantly slow down your kernel due to cache misses.
+- `BLOCK_SIZE` is the number of elements processed by each invocation of the kernel. It should be a power of two and between 1 and 16384 (inclusive). ```
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = x * x  # square x
+    sigmoid_abs_x = tl.maximum(abs_x, -1.0)  # keep it within the sigmoid's domain
+    sigmoid_val = tl.sigmoid(sigmoid_abs_x)  # compute sigmoid
+    tl.store(out_ptr + offsets, sigmoid_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = x * x  # square x
+    sigmoid_abs_x = tl.maximum(abs_x, -1.0)  # keep it within the sigmoid's domain
+    sigmoid_val = tl.sigmoid(sigmoid_abs_x)  # compute sigmoid
+    tl.store(out_ptr + offsets, sigmoid_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = x * x  # square x
+    sigmoid_abs_x = tl.maximum(abs_x, -1.0)  # keep it within the sigmoid's domain
+    sigmoid_val = tl.sigmoid(sigmoid_abs_x)  # compute sigmoid
+    tl.store(out_ptr + offsets, sigmoid_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = x * x  # square x
+    sigmoid_abs_x = tl.maximum(abs_x, -1.0)  # keep it within the sigmoid's domain
+    sigmoid_val = tl.sigmoid(sigmoid_abs_x)  # compute sigmoid
+    tl.store(out_ptr + offsets, sigmoid_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = x * x  # square x
+    sigmoid_abs_x = tl.maximum(abs_x, -1.0)  # keep it within the sigmoid's domain
+    sigmoid_val = tl.sigmoid(sigmoid_abs_x)  # compute sigmoid
+    tl.store(out_ptr + offsets, sigmoid_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = x * x  # square x
+    sigmoid_abs_x = tl.maximum(abs_x, -1.0)  # keep it within the sigmoid's domain
+    sigmoid_val = tl.sigmoid(sigmoid_abs_x)  # compute sigmoid
+    tl.store(out_ptr + offsets, sigmoid_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out

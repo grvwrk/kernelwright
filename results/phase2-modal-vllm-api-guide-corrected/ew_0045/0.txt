@@ -1,0 +1,27 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr: tl.Ptr[float], y_ptr: tl.Ptr[float], out_ptr: tl.Ptr[float], n_elements: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.typed.int32(X_BLOCK_SIZE) + tl.arange(0, tl.typed.int32(X_BLOCK_SIZE))
+    x = tl.load(x_ptr + offsets, mask=offsets < n_elements)
+    y = tl.load(y_ptr + offsets, mask=offsets < n_elements)
+    intermediate = x * tl.nn.functional.silu(y)
+    relu_output = tl.maximum(intermediate, 0.0)
+    tl.store(out_ptr + offsets, relu_output, mask=offsets < n_elements)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, X_BLOCK_SIZE),)
+    ref_kernel[grid](x, y, out, n_elements=n)
+    return out
+
+# Define constants for block size
+X_BLOCK_SIZE = 1024
+``` ```

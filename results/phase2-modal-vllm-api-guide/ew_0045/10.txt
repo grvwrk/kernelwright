@@ -1,0 +1,157 @@
+- Define your own functions with functions (`def func(x)`), lambda (`lambda: x`), or
+  `tl.tensor` inside the `@triton.jit` kernel, but inside the `tl.program_id(0)`
+  block. Do not use `tl.tensor` anywhere else.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def silu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Silence (sigmoid(x) * tanh(x))
+    silu = cuda.silu(x)
+    tl.store(out_ptr + offsets, silu, mask=mask)
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # ReLU
+    relu = tl.maximum(x, 0.0)
+    tl.store(out_ptr + offsets, relu, mask=mask)
+
+@triton.jit
+def matmul_kernel(a_ptr, b_ptr, out_ptr, n_rows_a, n_cols_a, n_cols_b, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // n_cols_b
+    col = pid % n_cols_b
+
+    result = 0.0
+    for col_a in range(n_cols_a):
+        a = tl.load(a_ptr + row * n_cols_a + col_a)
+        b = tl.load(b_ptr + col * n_cols_a + col_a)
+        result += a * b
+
+    tl.store(out_ptr + row * n_cols_b + col, result)
+
+def solution(x, y):
+    n_rows_x, n_cols_x = x.shape
+    n_rows_y, n_cols_y = y.shape
+
+    # Ensure x has the correct shape for matmul
+    x = x.t().contiguous()
+
+    # Calculate the number of elements for each kernel
+    n_elements_silu = y.numel()
+    n_elements_relu = x.numel()
+
+    # Launch kernels
+    scale_shift_kernel[grid](x, y, n_elements_silu, BLOCK_SIZE=1024)
+    relu_kernel[grid](y, y, n_elements_relu, BLOCK_SIZE=1024)
+
+    # Perform matrix multiplication
+    out = torch.empty(y.shape)
+    matmul_kernel[grid](y, y, out, n_rows_x, n_cols_x, n_cols_y, BLOCK_SIZE=1024)
+
+    return out
+```
+
+In this solution, the silu_kernel and relu_kernel are used to implement the silu and relu functions respectively. The matmul_kernel is used to perform the matrix multiplication that is part of the ref function. The solution function launches these kernels and returns the final output. The silu_kernel uses libdevice.silu for the silu operation, and relu_kernel uses tl.maximum for the relu operation. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def silu_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Silence (sigmoid(x) * tanh(x))
+    silu = cuda.silu(x) * tl.tanh(y)
+    tl.store(out_ptr + offsets, silu, mask=mask)
+
+@triton.jit
+def matmul_kernel(a_ptr, b_ptr, out_ptr, n_rows_a, n_cols_a, n_cols_b, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // n_cols_b
+    col = pid % n_cols_b
+
+    result = 0.0
+    for col_a in range(n_cols_a):
+        a = tl.load(a_ptr + row * n_cols_a + col_a)
+        b = tl.load(b_ptr + col * n_cols_a + col_a)
+        result += a * b
+
+    tl.store(out_ptr + row * n_cols_b + col, result)
+
+def solution(x, y):
+    n_rows_x, n_cols_x = x.shape
+    n_rows_y, n_cols_y = y.shape
+
+    # Ensure x has the correct shape for matmul
+    x = x.t().contiguous()
+
+    # Calculate the number of elements for silu_kernel
+    n_elements_silu = y.numel()
+
+    # Launch silu_kernel
+    silu_kernel[grid](x, y, y, n_elements_silu, BLOCK_SIZE=1024)
+
+    # Perform matrix multiplication
+    out = torch.empty(y.shape)
+    matmul_kernel[grid](x, y, out, n_rows_x, n_cols_x, n_cols_y, BLOCK_SIZE=1024)
+
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def silu_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Silence (sigmoid(x) * tanh(x))
+    silu = cuda.silu(x) * tl.tanh(y)
+    tl.store(out_ptr + offsets, silu, mask=mask)
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # ReLU
+    relu = tl.maximum(x, 0.0)
+    tl.store(out_ptr + offsets, relu, mask=mask)
+
+@triton.jit
+def matmul_kernel(a_ptr, b_ptr, out_ptr, n_rows_a, n_cols_a, n_cols_b, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // n_cols_b
+    col = pid % n_cols_b
+
+    result = 0.0
+    for col_a in range(n_cols_a):
+        a = tl.load(a_ptr + row * n_cols_a + col

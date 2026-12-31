@@ -1,0 +1,149 @@
+- For sigmoid, use `tl.math.exp(value) / (1 + tl.math.exp(value))` or
+  `tl.math.sigmoid(value)`; do not use `tl.math.sigmoid`.
+- Prefer `tl.store` and `tl.load` for writing and reading data from global memory
+  instead of `out[x]` and `x[n]`, which are generally slower.
+- Do not use `triton._auto_pad`.
+- In your `BLOCK_SIZE`, you can use the `triton.cdiv` function to calculate the number of blocks needed. This function takes two arguments: the total number of elements and the block size, and returns the number of blocks required to evenly distribute the elements across the blocks.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    exp_x = tl.load(x_ptr + offsets, mask=mask) * x
+    exp_minus_x = tl.load(x_ptr + offsets, mask=mask) * -x
+    exp_sum = tl.add(exp_x, exp_minus_x)
+    out = exp_x / (1 + tl.exp(exp_sum))
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    exp_x = tl.load(x_ptr + offsets, mask=mask) * x
+    exp_minus_x = tl.load(x_ptr + offsets, mask=mask) * -x
+    exp_sum = tl.add(exp_x, exp_minus_x)
+    out = exp_x / (1 + tl.exp(exp_sum))
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    exp_x = tl.load(x_ptr + offsets, mask=mask) * x
+    exp_minus_x = tl.load(x_ptr + offsets, mask=mask) * -x
+    exp_sum = tl.add(exp_x, exp_minus_x)
+    out = exp_x / (1 + tl.exp(exp_sum))
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    exp_x = tl.load(x_ptr + offsets, mask=mask) * x
+    exp_minus_x = tl.load(x_ptr + offsets, mask=mask) * -x
+    exp_sum = tl.add(exp_x, exp_minus_x)
+    out = exp_x / (1 + tl.exp(exp_sum))
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    exp_x = tl.load(x_ptr + offsets, mask=mask) * x
+    exp_minus_x = tl.load(x_ptr + offsets, mask=mask) * -x
+    exp_sum = tl.add(exp_x, exp_minus_x)
+    out = exp_x / (1 + tl.exp(exp_sum))
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    exp_x = tl.load(x_ptr + offsets, mask=mask) * x
+    exp_minus_x = tl.load(x_ptr + offsets, mask=mask) * -x
+    exp_sum = tl.add(exp_x, exp_minus_x)
+    out = exp_x / (1 + tl.exp(exp_sum))
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024

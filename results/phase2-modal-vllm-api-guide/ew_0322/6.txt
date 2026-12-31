@@ -1,0 +1,38 @@
+- Use `tl.load` to read a value and `tl.store` to write one; do not use
+  `x[i]` or `x[i :]`.
+- Compute a mask with a boolean expression and `tl.where` if necessary; do not
+  use `x > 0`.
+- Align the first dimension to `block_size`; do not use `triton.relocate_to_device`.
+
+Here is the triton kernel for implementing the `ref` function:
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu_output = libdevice.silu(x)
+
+    abs_silu_output = tl.abs(silu_output)
+    minimum_output = tl.minimum(abs_silu_output, x)
+
+    tl.store(out_ptr + offsets, minimum_output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel uses `libdevice.silu` to compute the SiLU function, `tl.abs` to take the absolute value, and `tl.minimum` to find the minimum between the absolute SiLU output and the original input. The kernel is launched with a block size of 1024. ```python

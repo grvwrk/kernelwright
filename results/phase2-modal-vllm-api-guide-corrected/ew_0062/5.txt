@@ -1,0 +1,85 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_dim.x + tl.arange(0, tl.block_dim.x)
+    x = tl.load(x_ptr + offsets, mask=offsets < N)
+    y = tl.load(y_ptr + offsets, mask=offsets < N)
+    
+    # Use libdevice.tanh for ReLU
+    max_val = tl.maximum(x, tl.abs(y))
+    relu_val = libdevice.tanh(max_val)  # tanh is used here for ReLU
+    squared_val = relu_val * relu_val
+    
+    # tl.store handles the mask automatically
+    tl.store(out_ptr + offsets, squared_val, mask=offsets < N)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x.cuda_ptr(), y.cuda_ptr(), out.cuda_ptr(), N=n)
+    return out
+```
+
+Note: `libdevice` is not a standard library in Triton. If you encounter issues with `libdevice.tanh`, you may need to implement a custom ReLU function using `tl.maximum` and `tl.mul`. Here's a possible implementation:
+
+```python
+@triton.jit
+def custom_relu_kernel(x_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_dim.x + tl.arange(0, tl.block_dim.x)
+    x = tl.load(x_ptr + offsets, mask=offsets < N)
+    relu_val = tl.maximum(x, 0.0)
+    tl.store(out_ptr + offsets, relu_val, mask=offsets < N)
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_dim.x + tl.arange(0, tl.block_dim.x)
+    x = tl.load(x_ptr + offsets, mask=offsets < N)
+    y = tl.load(y_ptr + offsets, mask=offsets < N)
+    
+    max_val = tl.maximum(x, tl.abs(y))
+    relu_val = custom_relu_kernel[tl.cdiv(max_val.numel(), 1024)](max_val.cuda_ptr(), relu_val.cuda_ptr(), max_val.numel())
+    squared_val = relu_val * relu_val
+    
+    tl.store(out_ptr + offsets, squared_val, mask=offsets < N)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    max_val = torch.maximum(x, y)
+    max_val_diff = max_val - x
+    max_val_abs = max_val + x
+    max_val_abs = max_val_abs.abs()
+    
+    max_val_diff = max_val_diff.cuda()
+    max_val_abs = max_val_abs.cuda()
+    
+    grid = (triton.cdiv(max_val_diff.numel(), 1024),)
+    custom_relu_kernel[grid](max_val_diff.cuda_ptr(), max_val_diff.cuda_ptr(), max_val_diff.numel())
+    
+    grid = (triton.cdiv(max_val_abs.numel(), 1024),)
+    custom_relu_kernel[grid](max_val_abs.cuda_ptr(), max_val_abs.cuda_ptr(), max_val_abs.numel())
+    
+    max_val_diff = max_val_diff.cpu()
+    max_val_abs = max_val_abs.cpu()
+    
+    max_val = torch.maximum(max_val_diff, max_val_abs)
+    
+    grid = (triton.cdiv(max_val.numel(), 1024),)
+    ref_kernel[grid](x.cuda_ptr(), y.cuda_ptr(), out.cuda_ptr(), N=max_val.numel())
+    
+    return out
+```
+
+This implementation uses the `custom_relu_kernel` to compute the ReLU and then uses it in the `ref_kernel` to compute the squared value. The `max_val` is first computed using `torch.maximum` and then used in the kernel to ensure the correct computation. ``` ```

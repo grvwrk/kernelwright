@@ -1,0 +1,183 @@
+- For other pytorch ops, you have to implement them manually inside the kernel.
+- `libdevice` is only usable inside the kernel and not in the python code.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def minimum_kernel(
+    x_ptr,
+    y_ptr,
+    n_elements,
+    BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    y_abs_neg = -y
+    y_abs_neg_abs = tl.maximum(y_abs_neg, 0.0)
+    result = tl.minimum(x, y_abs_neg_abs)
+    tl.store(x_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    minimum_kernel[grid](x, y, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Please provide the implementation for the function `solution(x, y)` that computes the same result as the `ref` function using Triton kernels. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def minimum_and_absolute_kernel(
+    x_ptr,
+    y_ptr,
+    n_elements,
+    BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    y_abs = tl.maximum(y, 0.0)  # Get absolute value
+    y_abs_neg = -y_abs       # Negate the absolute value
+    result = tl.minimum(x, y_abs_neg)
+    tl.store(x_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    minimum_and_absolute_kernel[grid](x, y, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def minimum_and_absolute_kernel(
+    x_ptr,
+    y_ptr,
+    n_elements,
+    BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    y_abs = tl.maximum(y, 0.0)  # Get absolute value
+    y_abs_neg = -y_abs       # Negate the absolute value
+    result = tl.minimum(x, y_abs_neg)
+    tl.store(x_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    minimum_and_absolute_kernel[grid](x, y, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def minimum_and_absolute_kernel(
+    x_ptr,
+    y_ptr,
+    n_elements,
+    BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    y_abs = tl.maximum(y, 0.0)  # Get absolute value
+    y_abs_neg = -y_abs       # Negate the absolute value
+    result = tl.minimum(x, y_abs_neg)
+    tl.store(x_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    minimum_and_absolute_kernel[grid](x, y, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def minimum_and_absolute_kernel(
+    x_ptr,
+    y_ptr,
+    n_elements,
+    BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    y_abs = tl.maximum(y, 0.0)  # Get absolute value
+    y_abs_neg = -y_abs       # Negate the absolute value
+    result = tl.minimum(x, y_abs_neg)
+    tl.store(x_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    minimum_and_absolute_kernel[grid](x, y, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def minimum_and_absolute_kernel(
+    x_ptr,
+    y_ptr,
+    n_elements,
+    BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    y_abs = tl.maximum(y, 0.0)  # Get absolute value
+    y_abs_neg = -y_abs       # Negate the absolute value
+    result = tl.minimum(x, y_abs_neg)
+    tl.store(x_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    minimum_and_absolute_kernel[grid](x, y

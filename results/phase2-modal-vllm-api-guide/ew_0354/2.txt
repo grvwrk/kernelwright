@@ -1,0 +1,64 @@
+- Do not use `triton.ops.sigmoid`.
+- Use `tl.store` to write to memory; do not use `amx.store`.
+- Use `tl.load` to read from memory; do not use `amx.load`.
+- Use `tl.program_id` to get the program id; do not use `triton.program_id`.
+- Use `tl.arange` to generate offsets within the block; do not use `triton.arange`.
+- Use `tl.masked_fill` to handle masked writes; do not use `triton.masked_fill`.
+- Use `tl.scatter` to handle scatter operations; do not use `triton.scatter`.
+- Use `tl.select` to handle selection operations; do not use `triton.select`.
+- Use `tl.comm.all_gather` to handle communication; do not use `triton.comm.all_gather`.
+- Use `tl.comm.all_reduce` to handle communication; do not use `triton.comm.all_reduce`.
+- Use `tl.comm.all_to_all` to handle communication; do not use `triton.comm.all_to_all`.
+- Use `tl.comm.scatter_gather` to handle communication; do not use `triton.comm.scatter_gather`.
+- Use `tl.comm.reduce_scatter` to handle communication; do not use `triton.comm.reduce_scatter`.
+- Use `tl.comm.broadcast` to handle communication; do not use `triton.comm.broadcast`.
+- Use `tl.comm.all_isend` to handle communication; do not use `triton.comm.all_isend`.
+- Use `tl.comm.all_irecv` to handle communication; do not use `triton.comm.all_irecv`.
+- Use `tl.comm.all_send` to handle communication; do not use `triton.comm.all_send`.
+- Use `tl.comm.all_recv` to handle communication; do not use `triton.comm.all_recv`.
+- Use `tl.comm.recv_from` to handle communication; do not use `triton.comm.recv_from`.
+- Use `tl.comm.send_to` to handle communication; do not use `triton.comm.send_to`.
+- Use `tl.comm.recv` to handle communication; do not use `triton.comm.recv`.
+- Use `tl.comm.send` to handle communication; do not use `triton.comm.send`.
+- Use `tl.comm.all_gatherv` to handle communication; do not use `triton.comm.all_gatherv`.
+- Use `tl.comm.all_scatterv` to handle communication; do not use `triton.comm.all_scatterv`.
+- Use `tl.comm.reduce_scatterv` to handle communication; do not use `triton.comm.reduce_scatterv`.
+- Use `tl.comm.broadcastv` to handle communication; do not use `triton.comm.broadcastv`.
+- Use `tl.comm.all_isendv` to handle communication; do not use `triton.comm.all_isendv`.
+- Use `tl.comm.all_irecvv` to handle communication; do not use `triton.comm.all_irecvv`.
+- Use `tl.comm.all_sendv` to handle communication; do not use `triton.comm.all_sendv`.
+- Use `tl.comm.all_recvv` to handle communication; do not use `triton.comm.all_recvv`.
+- Use `tl.comm.recv_fromv` to handle communication; do not use `triton.comm.recv_fromv`.
+- Use `tl.comm.send_tov` to handle communication; do not use `triton.comm.send_tov`.
+- Use `tl.comm.recvv` to handle communication; do not use `triton.comm.recvv`.
+- Use `tl.comm.sendv` to handle communication; do not use `triton.comm.sendv`.
+- Use `tl.comm.all_gathervv` to handle communication; do not use `triton.comm.all_gathervv`.
+- Use `tl.comm.all_scattervv` to handle communication; do not use `triton.comm.all_scattervv`.
+- Use `tl.comm.reduce_scattervv` to handle communication; do not use `triton.comm.reduce_scattervv`.
+- Use `tl.comm.broadcastvv` to handle communication; do not use `triton.comm.broadcastvv`.
+- Use `tl.comm.all_isendvv` to handle communication; do not use `triton.comm.all_isendvv`.
+- Use `tl.comm.all_irecvvv` to handle communication; do not use `triton.comm.all_irecvvv`.
+- Use `tl.comm.all_sendvv` to handle communication; do not use `triton.comm.all_sendvv`.
+- Use `tl.comm.all_recvvv` to handle communication; do not use `triton.comm.all_recvvv`.
+- Use `tl.comm.recv_fromvv` to handle communication; do not use `triton.comm.recv_fromvv`.
+- Use `tl.comm.send_tovv` to handle communication; do not use `triton.comm.send_tovv`.
+- Use `tl.comm.recvvv` to handle communication; do not use `triton.comm.recvvv`.
+- Use `tl.comm.sendvv` to handle communication; do not use `triton.comm.sendvv`.
+- Use `tl.comm.all_gathervvvv` to handle communication; do not use `triton.comm.all_gathervvvv`.
+- Use `tl.comm.all_scattervvvv` to handle communication; do not use `triton.comm.all_scattervvvv`.
+- Use `tl.comm.reduce_scattervvvv` to handle communication; do not use `triton.comm.reduce_scattervvvv`.
+- Use `tl.comm.broadcastvvvv` to handle communication; do not use `triton.comm.broadcastvvvv`.
+- Use `tl.comm.all_isendvvvv` to handle communication; do not use `triton.comm.all_isendvvvv`.
+- Use `tl.comm.all_irecvvvvv` to handle communication; do not use `triton.comm.all_irecvvvvv`.
+- Use `tl.comm.all_sendvvvv` to handle communication; do not use `triton.comm.all_sendvvvv`.
+- Use `tl.comm.all_recvvvvv` to handle communication; do not use `triton.comm.all_recvvvvv`.
+- Use `tl.comm.recv_fromvvvv` to handle communication; do not use `triton.comm.recv_fromvvvv`.
+- Use `tl.comm.send_tovvvv` to handle communication; do not use `triton.comm.send_tovvvv`.
+- Use `tl.comm.recvvvvv` to handle communication; do not use `triton.comm.recvvvvv`.
+- Use `tl.comm.sendvvvv` to handle communication; do not use `triton.comm.sendvvvv`.
+- Use `tl.comm.all_gathervvvvvv` to handle communication; do not use `triton.comm.all_gathervvvvvv`.
+- Use `tl.comm.all_scattervvvvvv` to handle communication; do not use `triton.comm.all_scattervvvvvv`.
+- Use `tl.comm.reduce_scattervvvvvv` to handle communication; do not use `triton.comm.reduce_scattervvvvvv`.
+- Use `tl.comm.broadcastvvvvvv` to handle communication; do not use `triton.comm.broadcastvvvvvv`.
+- Use `tl.comm.all_isendvvvvvv` to handle communication; do not use `triton.comm.all_isendvvvvvv`.
+- Use `tl.comm.all_irecvvv

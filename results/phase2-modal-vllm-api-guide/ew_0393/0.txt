@@ -1,0 +1,73 @@
+- Use `triton.cdiv` to divide two integers and round up.
+- Use `triton.align_up` to round up to the nearest multiple of some
+  value.
+- Use `tl.masked_fill` to fill elements of a tensor that are masked with
+  boolean values. It has the signature
+  `tl.masked_fill(value, mask, new_value)`.
+- Do not use `triton.fused_reduce` or `triton.reduce`.
+- Use `triton.autotune` or `triton.memoize` to cache results of
+  expensive computations and use them in subsequent computations.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Define inner function to square a value inside the kernel
+    def square(value):
+        return value * value
+
+    # Define inner function to compute x + x**2
+    def x_plus_x_squared(x):
+        squared = square(x)
+        return x + squared
+
+    # Apply the logic from the ref function
+    result = tl.minimum(x, x_plus_x_squared(x))
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    def square(value):
+        return value * value
+
+    x_plus_x_squared = lambda x: x + square(x)
+
+    result = tl.minimum(x, x_plus_x_squared(x))
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``````python

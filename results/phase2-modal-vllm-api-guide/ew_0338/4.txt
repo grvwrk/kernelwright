@@ -1,0 +1,75 @@
+- Do not use `torch ops` (except for the ReLU and tanh).
+- Do not call any functions from `torch` or `torch_language`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_abs_square_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = tl.abs(x)  # Use tl.abs to compute the absolute value
+    relu_abs = tl.maximum(abs_x, 0.0)  # Use tl.maximum for ReLU
+    result = relu_abs * relu_abs  # Square the result
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_abs_square_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_abs_square_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = tl.abs(x)  # Use tl.abs to compute the absolute value
+    relu_abs = tl.maximum(abs_x, 0.0)  # Use tl.maximum for ReLU
+    result = relu_abs * relu_abs  # Square the result
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_abs_square_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``````python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_abs_square_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = tl.abs(x)  # Use tl.abs to compute the absolute value
+    relu_abs = tl.maximum(abs_x, 0.0)  # Use tl.maximum for ReLU
+    result = relu_abs * relu_abs  # Square the result
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_abs_square_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``````````

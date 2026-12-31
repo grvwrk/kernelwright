@@ -1,0 +1,153 @@
+- Use the `tl` namespace for all other functionalities.
+- Use `tl.arange` to generate sequential indices. Do not generate indices using
+  other methods, for example `torch.arange`.
+- Use `tl.load` and `tl.store` to load and store values. Do not use `torch.ops`.
+- Use `tl.max` and `tl.min` to perform maximum and minimum operations. Do not use `torch.max` or `torch.min`.
+- Do not use `tl.where`.
+- Do not use `tl.eq`, `tl.ne`, `tl.gt`, `tl.ge`, `tl.lt`, or `tl.le` in comparison operations.
+- Use `tl.masked_fill` to handle masked operations. Do not use `torch.ops`.
+- Use `tl.div` and `tl.ceil` to perform integer division and ceiling operations, respectively. Do not use `torch.div`.
+- Use `tl.exp` for exponentiation. Do not use `torch.exp`.
+- Use `tl.neg` for negation. Do not use `-`.
+- Use `tl.log` for logarithm. Do not use `torch.log`.
+- Use `tl.cos` and `tl.sin` for trigonometric functions. Do not use trigonometric functions from `torch` or `libdevice`.
+- Others in the triton language documentation. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr: tl.Buffer, y_ptr: tl.Buffer, z_ptr: tl.Buffer, n_elements: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_dim.x + tl.arange(0, tl.block_dim.x)
+    mask = offsets < n_elements
+
+    # Load elements from x, y, z using offsets and mask
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    # Compute minimum of x and absolute(y)
+    min_val = tl.min(x, tl.abs(y))
+
+    # Store the result in z_ptr
+    tl.store(z_ptr + offsets, min_val, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024), 1, 1)  # Assuming y and z are 1D, set block_dim.y, block_dim.z to 1
+    ref_kernel[grid](x, y, z, n)
+
+    return z
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr: tl.Buffer, y_ptr: tl.Buffer, z_ptr: tl.Buffer, n_elements: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_dim.x + tl.arange(0, tl.block_dim.x)
+    mask = offsets < n_elements
+
+    # Load elements from x, y, z using offsets and mask
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    # Compute minimum of x and absolute(y)
+    min_val = tl.min(x, tl.abs(y))
+
+    # Store the result in z_ptr
+    tl.store(z_ptr + offsets, min_val, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024), 1, 1)  # Assuming y and z are 1D, set block_dim.y, block_dim.z to 1
+    ref_kernel[grid](x, y, z, n)
+
+    return z
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr: tl.Buffer, y_ptr: tl.Buffer, z_ptr: tl.Buffer, n_elements: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_dim.x + tl.arange(0, tl.block_dim.x)
+    mask = offsets < n_elements
+
+    # Load elements from x, y, z using offsets and mask
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    # Compute minimum of x and absolute(y)
+    min_val = tl.min(x, tl.abs(y))
+
+    # Store the result in z_ptr
+    tl.store(z_ptr + offsets, min_val, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024), 1, 1)  # Assuming y and z are 1D, set block_dim.y, block_dim.z to 1
+    ref_kernel[grid](x, y, z, n)
+
+    return z
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr: tl.Buffer, y_ptr: tl.Buffer, z_ptr: tl.Buffer, n_elements: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_dim.x + tl.arange(0, tl.block_dim.x)
+    mask = offsets < n_elements
+
+    # Load elements from x, y, z using offsets and mask
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    # Compute minimum of x and absolute(y)
+    min_val = tl.min(x, tl.abs(y))
+
+    # Store the result in z_ptr
+    tl.store(z_ptr + offsets, min_val, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024), 1, 1)  # Assuming y and z are 1D, set block_dim.y, block_dim.z to 1
+    ref_kernel[grid](x, y, z, n)
+
+    return z
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr: tl.Buffer, y_ptr: tl.Buffer, z_ptr: tl.Buffer, n_elements: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_dim.x + tl.arange(0, tl.block_dim.x)
+    mask = offsets < n_elements
+
+    # Load elements from x, y, z using

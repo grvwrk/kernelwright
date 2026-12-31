@@ -1,0 +1,72 @@
+- For sigmoid, use `1.0 / (1.0 + libdevice.exp(-value))`; do not use
+  `tl.sigmoid` or `tl.math.sigmoid`.
+
+To implement the given PyTorch function `ref` using Triton, we need to break down the operations into individual Triton kernels and then combine them appropriately. Here's how you can achieve this:
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = 1.0 / (1.0 + libdevice.exp(-x))
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = tl.maximum(x, 0.0)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+@triton.jit
+def abs_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = tl.maximum(x, -x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    sig = tl.empty_like(x)
+    sig_kernel(x_ptr, sig, n_elements, BLOCK_SIZE)
+
+    relu = tl.empty_like(sig)
+    relu_kernel(sig, relu, n_elements, BLOCK_SIZE)
+
+    absed = tl.empty_like(relu)
+    abs_kernel(relu, absed, n_elements, BLOCK_SIZE)
+
+    tl.store(out_ptr + offsets, absed, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+1. **Sigmoid Kernel**: Computes the sigmoid of the input tensor.
+2. **ReLU Kernel**: Computes the ReLU of the input tensor.
+3. **Abs Kernel**: Computes the absolute value of the input tensor.
+4. **Ref Kernel**: Combines the above three kernels to implement the `ref` function.
+
+Each kernel is designed to operate on a block of elements, and the `ref_kernel` orchestrates the workflow by calling each helper kernel in sequence. Finally, the `solution` function launches the `ref_kernel` and returns the result. This approach adheres to Triton's architecture and avoids using PyTorch-specific operations.

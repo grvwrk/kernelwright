@@ -1,0 +1,146 @@
+- Do not use other `tl` or `libdevice` ops that are not mentioned here.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Use libdevice.tanh for tanh
+    tanh_value = libdevice.tanh(x)
+    tl.store(out_ptr + offsets, tanh_value, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    # Implement the rest of the function using the output of.sigmoid_kernel
+    result = ((out - y) - z)
+    return result
+```
+
+Note that the `libdevice` library is not part of the standard Triton library and needs to be explicitly imported. This example assumes that the `libdevice` library is available and properly configured for your environment. ```python
+import torch
+import triton
+import triton.language as tl
+
+# Import libdevice for tanh and ReLU operations
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Use libdevice.tanh for tanh
+    tanh_value = libdevice.tanh(x)
+    tl.store(out_ptr + offsets, tanh_value, mask=mask)
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    # Use libdevice.tanh for tanh
+    tanh_value = libdevice.tanh(x)
+    # Implement the rest of the function using the output of sigmoid_kernel
+    result = ((tanh_value - y) - z)
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    ref_kernel[grid](out, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines the `sigmoid_kernel` for computing the sigmoid of the input tensor `x`. The `ref_kernel` then uses this output to apply the reference operation `((tanh_value - y) - z)`. The `solution` function initializes the output tensor, launches both kernels, and returns the result. ```python
+```python
+python
+import torch
+import triton
+import triton.language as tl
+
+# Import libdevice for tanh and ReLU operations
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Use libdevice.tanh for tanh
+    tanh_value = libdevice.tanh(x)
+    tl.store(out_ptr + offsets, tanh_value, mask=mask)
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    # Use libdevice.tanh for tanh
+    tanh_value = libdevice.tanh(x)
+    # Implement the rest of the function using the output of sigmoid_kernel
+    result = ((tanh_value - y) - z)
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    ref_kernel[grid](out, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines the `sigmoid_kernel` for computing the sigmoid of the input tensor `x`. The `ref_kernel` then uses this output to apply the reference operation `((tanh_value - y) - z)`. The `solution` function initializes the output tensor, launches both kernels, and returns the result. ```python
+```python
+python
+import torch
+import triton
+import triton.language as tl
+
+# Import libdevice for tanh and ReLU operations
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Use libdevice.tanh for tanh
+    tanh_value = libdevice.tanh(x)
+    tl.store(out_ptr + offsets, tanh_value, mask=mask)
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr +

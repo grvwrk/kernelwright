@@ -1,0 +1,66 @@
+- Do not use `triton.cat`.
+- Do not use `triton.slice`.
+- Do not use `triton.scan`.
+- Do not use `triton.reduction`.
+- Use `tl.cdiv` for integer division and `tl.log2` for log2. Do not use
+  `math.ceil`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_y = tl.abs(y)
+    sig_y = libdevice.tanh(abs_y)
+    sig_x = libdevice.tanh(x)
+    sigsigy = sig_y * sig_y
+    sigsigx = sig_x * sig_x
+    ref_out = tl.maximum(sigsigy, sigsigx)
+    tl.store(out_ptr + offsets, ref_out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 256),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=256)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_y = tl.abs(y)
+    sig_y = cuda.libdevice.tanh(abs_y)
+    sig_x = cuda.libdevice.tanh(x)
+    sigsigy = sig_y * sig_y
+    sigsigx = sig_x * sig_x
+    ref_out = tl.maximum(sigsigy, sigsigx)
+    tl.store(out_ptr + offsets, ref_out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 256),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=256)
+    return out
+``` ```

@@ -1,0 +1,31 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # ReLU part
+    relu_value = tl.maximum(x, 0.0)
+    # SiLU part
+    silu_value = relu_value / (1.0 + tl.exp(-relu_value))
+    tl.store(out_ptr + offsets, silu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Test the solution
+x = torch.randn(16, 16, device='cuda')
+print(solution(x))
+```
+
+This code defines a Triton kernel that implements the PyTorch function `ref` using the ReLU and SiLU activation functions. The `solution` function launches this kernel and returns the output tensor. ```

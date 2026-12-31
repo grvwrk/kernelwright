@@ -1,0 +1,56 @@
+- For any custom functions, create your own cuda kernel functions and call it
+  inside the @triton.jit kernel.
+``````pythonpython
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.maximum(x, 0.0), mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out + y
+`````
+
+I apologize, it seems I misunderstood the question. The code I provided will only compute the `torch.relu` part and add `y`. You need to do the entire computation inside the kernel, not just the `torch.relu`. Since the function `ref` involves a square, I can't use `tl.square` since it's a per-element operation and the square operation is a reducive operation that triton doesn't support directly. Therefore, I will need to implement the square operation in the kernel itself.
+
+Here is the updated code:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    x_squared = x * x  # Implementing x^2 in the kernel
+    out = tl.maximum(x_squared + y, 0.0)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code will compute the entire `ref` function inside the triton kernel. The key point is that the square operation is implemented using ordinary multiplication for each element in the tensor. The rest of the function is similar to your original implementation. ```

@@ -1,0 +1,66 @@
+- `out_ptr` and `x_ptr` are cuda pointer types
+  (can use `triton.cudagraphs.to_device` to convert tensors to cuda memory).
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as tg
+
+@triton.jit
+def maximum_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    out = tg.maximum_abs(x, y)  # Use triton language extra CUDA function
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    maximum_abs_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Certainly! Below is the Triton kernel and the corresponding Python function `solution` that launches it to compute the `torch.maximum` and `torch.abs` functions.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as tg
+
+@triton.jit
+def maximum_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    out = tg.maximum_abs(x, y)  # Use triton language extra CUDA function
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    maximum_abs_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+- **@triton.jit**: This decorator defines the kernel function that can be executed by Triton.
+- **maximum_abs_kernel**: This kernel takes three arguments: the pointers to the input tensors `x`, `y`, and `out`, and the number of elements `n_elements`. It uses the `tl.program_id(0)` to get the program ID and `tl.arange(0, BLOCK_SIZE)` to define the local offset within the block.
+- **mask**: This is used to mask out elements that are outside the valid range of the tensor.
+- **tl.load**: This loads elements from the global memory to the shared memory.
+- **tl.maximum_abs**: This uses the `triton.language.extra.cuda` function to compute the maximum of the absolute values of `x` and `y`.
+- **tl.store**: This stores the computed result back to the global memory.
+- **solution**: This function takes two float32 tensor arguments `x` and `y`, and returns a new tensor that is the result of `torch.maximum(x, torch.abs(y))`. It ensures that the tensors are contiguous and then launches the kernel to compute the result.
+
+This should work efficiently for tensors of arbitrary sizes, leveraging Triton's optimizations for GPU execution.

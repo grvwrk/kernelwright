@@ -1,0 +1,43 @@
+- Do not use `triton.nn`.
+- Use `tl.load` for reading from global memory and use `tl.store` for writing to global memory. You may also use `tl.sigmoid`.
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Compute sigmoid(y) and |sigmoid(y)|
+    sig_y = libdevice.sigmoid(y)
+    abs_sig_y = tl.max(abs(sig_y), 1.0e-7)
+    
+    # Apply sigmoid function to |sigmoid(y)|
+    sig_abs_y = libdevice.sigmoid(abs_sig_y)
+    
+    # Compute |x| / |x| = 1 for the case where x is not zero
+    norm_x = tl.where(x == 0.0, 1.0, 1.0 / abs(x))
+    
+    # Compute ref(x, y) = max(x, sig_abs_y / norm_x)
+    out = tl.maximum(x, sig_abs_y / norm_x)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python

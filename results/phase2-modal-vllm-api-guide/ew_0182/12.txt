@@ -1,0 +1,176 @@
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def maximum_ref_kernel(x_ptr, out_ptr, n_elements):
+    """
+    For each element in x, compute max(-x, abs(x)) and store in out.
+    """
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_num_rows() + tl.program_id(1)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_negative = tl.maximum(-x, 0.0)
+    x_positive = tl.maximum(x, 0.0)
+    x_max = tl.maximum(x_negative, x_positive)
+    mask = offsets < n_elements
+    tl.store(out_ptr + offsets, x_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    max_grid = (triton.cdiv(n, 32), triton.cdiv(n, 32))
+    maximum_ref_kernel[max_grid](x, out, n)
+    return out
+```
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def maximum_ref_kernel(x_ptr, out_ptr, n_elements):
+    """
+    For each element in x, compute max(-x, abs(x)) and store in out.
+    """
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_num_rows() + tl.program_id(1)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_negative = tl.maximum(-x, 0.0)
+    x_positive = tl.maximum(x, 0.0)
+    x_max = tl.maximum(x_negative, x_positive)
+    mask = offsets < n_elements
+    tl.store(out_ptr + offsets, x_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    max_grid = (triton.cdiv(n, 32), triton.cdiv(n, 32))
+    maximum_ref_kernel[max_grid](x, out, n)
+    return out
+``` ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def maximum_ref_kernel(x_ptr, out_ptr, n_elements):
+    """
+    For each element in x, compute max(-x, abs(x)) and store in out.
+    """
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_num_rows() + tl.program_id(1)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_negative = tl.maximum(-x, 0.0)
+    x_positive = tl.maximum(x, 0.0)
+    x_max = tl.maximum(x_negative, x_positive)
+    mask = offsets < n_elements
+    tl.store(out_ptr + offsets, x_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    max_grid = (triton.cdiv(n, 32), triton.cdiv(n, 32))
+    maximum_ref_kernel[max_grid](x, out, n)
+    return out
+``` ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def maximum_ref_kernel(x_ptr, out_ptr, n_elements):
+    """
+    For each element in x, compute max(-x, abs(x)) and store in out.
+    """
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_num_rows() + tl.program_id(1)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_negative = tl.maximum(-x, 0.0)
+    x_positive = tl.maximum(x, 0.0)
+    x_max = tl.maximum(x_negative, x_positive)
+    mask = offsets < n_elements
+    tl.store(out_ptr + offsets, x_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    max_grid = (triton.cdiv(n, 32), triton.cdiv(n, 32))
+    maximum_ref_kernel[max_grid](x, out, n)
+    return out
+``` ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def maximum_ref_kernel(x_ptr, out_ptr, n_elements):
+    """
+    For each element in x, compute max(-x, abs(x)) and store in out.
+    """
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_num_rows() + tl.program_id(1)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_negative = tl.maximum(-x, 0.0)
+    x_positive = tl.maximum(x, 0.0)
+    x_max = tl.maximum(x_negative, x_positive)
+    mask = offsets < n_elements
+    tl.store(out_ptr + offsets, x_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    max_grid = (triton.cdiv(n, 32), triton.cdiv(n, 32))
+    maximum_ref_kernel[max_grid](x, out, n)
+    return out
+``` ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def maximum_ref_kernel(x_ptr, out_ptr, n_elements):
+    """
+    For each element in x, compute max(-x, abs(x)) and store in out.
+    """
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_num_rows() + tl.program_id(1)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_negative = tl.maximum(-x, 0.0)
+    x_positive = tl.maximum(x, 0.0)
+    x_max = tl.maximum(x_negative, x_positive)
+    mask = offsets < n_elements
+    tl.store(out_ptr + offsets, x_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    max_grid = (triton.cdiv(n, 32), triton.cdiv(n, 32))
+    maximum_ref_kernel[max_grid](x, out, n)
+    return out
+``` ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def maximum_ref_kernel(x_ptr, out_ptr, n_elements):
+    """
+    For each element in x, compute max(-x, abs(x)) and store in out.
+    """
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_num_rows() + tl.program_id(1)
+    mask = offsets

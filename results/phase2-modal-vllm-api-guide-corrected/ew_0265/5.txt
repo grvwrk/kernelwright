@@ -1,0 +1,50 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the triton kernel
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x = tl.maximum(x, 0.0)
+    relu_x_squared = relu_x * relu_x
+    min_relu_x_squared_y = tl.minimum(relu_x_squared, y_ptr[offsets])
+    z = tl.load(z_ptr + offsets, mask=mask)
+    out = min_relu_x_squared_y * z
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+# Define the python function to launch the kernel
+def solution(x, y, z):
+    assert x.dtype == torch.float32
+    assert x.device == torch.cuda.current_device()
+    assert y.dtype == torch.float32
+    assert y.device == torch.cuda.current_device()
+    assert z.dtype == torch.float32
+    assert z.device == torch.cuda.current_device()
+    
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    
+    out = torch.empty_like(x)
+    n = x.numel()
+    
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), z_ptr=z.data_ptr(), n_elements=n, BLOCK_SIZE=1024)
+    
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024, dtype=torch.float32, device=torch.cuda.current_device())
+y = torch.randn(1024, 1024, dtype=torch.float32, device=torch.cuda.current_device())
+z = torch.randn(1024, 1024, dtype=torch.float32, device=torch.cuda.current_device())
+
+result = solution(x, y, z)
+print(result)
+``` ```

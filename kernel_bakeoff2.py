@@ -149,7 +149,19 @@ def solution(x):
 ```"""
 
 
-def build_prompt(op, oneshot=False, rowwise=False):
+TRITON_API_GUIDANCE = """
+
+Triton API guidance for the kernel:
+- For tanh, import `libdevice` from `triton.language.extra.cuda` and call
+  `libdevice.tanh(value)` inside the `@triton.jit` kernel. Do not use
+  `tl.tanh` or `tl.math.tanh`.
+- For ReLU, use `tl.maximum(value, 0.0)`; do not use `tl.relu`.
+- Square a value with `value * value`; do not use `value ** 2`.
+- Do not use `triton.ops`.
+"""
+
+
+def build_prompt(op, oneshot=False, rowwise=False, triton_api_guidance=False):
     if isinstance(op, str):
         task = legacy_task(op)
     else:
@@ -158,6 +170,8 @@ def build_prompt(op, oneshot=False, rowwise=False):
         ref_src=ref_src(task),
         args=", ".join("xyz"[:task["num_inputs"]]),
     )
+    if triton_api_guidance:
+        p += TRITON_API_GUIDANCE
     if oneshot:
         p += ONESHOT
     if rowwise:
@@ -195,8 +209,19 @@ def poison_empty_allocations(torch):
 
 
 def err_msg(e):
-    first = str(e).strip().splitlines()[0] if str(e).strip() else ""
-    return f"{type(e).__name__}: {first}"[:160]
+    detail = str(e).strip()
+    lines = detail.splitlines()
+    if len(lines) > 12:
+        detail = "\n".join(lines[:8] + ["..."] + lines[-3:])
+
+    prefix = f"{type(e).__name__}: "
+    limit = 1600 - len(prefix)
+    if len(detail) > limit:
+        marker = "\n... diagnostic truncated ...\n"
+        head = (limit - len(marker)) // 2
+        tail = limit - len(marker) - head
+        detail = detail[:head] + marker + detail[-tail:]
+    return prefix + detail
 
 
 def child(code_path, task_json, timing_margin=1.0):
@@ -580,8 +605,20 @@ def main():
     ap.add_argument("--out", default="bakeoff_out")
     ap.add_argument("--oneshot", action="store_true", help="include a worked example in the prompt")
     ap.add_argument("--oneshot-row", action="store_true", help="include the elementwise example plus a row-wise example")
+    ap.add_argument(
+        "--triton-api-guidance",
+        action="store_true",
+        help="include verified tanh, ReLU, and square idioms in the prompt",
+    )
+    ap.add_argument(
+        "--generate-only",
+        action="store_true",
+        help="with vLLM, generate and save responses without local scoring",
+    )
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if a.generate_only and a.backend != "vllm":
+        ap.error("--generate-only requires --backend vllm")
     if not math.isfinite(a.timing_margin) or a.timing_margin < 1.0:
         sys.exit("--timing-margin must be a finite value of at least 1.0")
 
@@ -644,7 +681,12 @@ def main():
             rowwise = a.oneshot_row or task["family"] in ("row_reduction", "multi_pass_row")
             spec["tasks"].append({
                 "id": task["id"],
-                "prompt": build_prompt(task, a.oneshot or a.oneshot_row, rowwise),
+                "prompt": build_prompt(
+                    task,
+                    a.oneshot or a.oneshot_row,
+                    rowwise,
+                    a.triton_api_guidance,
+                ),
             })
         with open(spec_path, "w", encoding="utf-8") as f:
             json.dump(spec, f)
@@ -654,13 +696,21 @@ def main():
         )
         if worker.returncode:
             sys.exit(f"vLLM generation worker failed with exit code {worker.returncode}")
+        if a.generate_only:
+            print("vLLM generation complete; local scoring skipped", flush=True)
+            return
 
     results = []
     for task in tasks:
         op = task["id"]
         os.makedirs(os.path.join(a.out, op), exist_ok=True)
         rowwise = a.oneshot_row or task["family"] in ("row_reduction", "multi_pass_row")
-        prompt = build_prompt(task, a.oneshot or a.oneshot_row, rowwise)
+        prompt = build_prompt(
+            task,
+            a.oneshot or a.oneshot_row,
+            rowwise,
+            a.triton_api_guidance,
+        )
         stages = []
         for i in range(a.n):
             base = os.path.join(a.out, op, str(i))

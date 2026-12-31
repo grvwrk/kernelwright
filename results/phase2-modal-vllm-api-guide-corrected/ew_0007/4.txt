@@ -1,0 +1,272 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, row_blocks: tl.constexpr, col_blocks: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    r, c = pid // col_blocks, pid % col_blocks
+    offsets_r = r * col_blocks + tl.arange(0, col_blocks)
+    offsets_c = c * row_blocks + tl.arange(0, row_blocks)
+    
+    x = tl.load(x_ptr + offsets_c, mask=offsets_c < x.numel())
+    y = tl.load(y_ptr + offsets_r, mask=offsets_r < y.numel())
+    
+    abs_x = x * x
+    abs_y = y * y
+    
+    max_val = abs_x
+    if abs_y > max_val:
+        max_val = abs_y
+    
+    tl.store(out_ptr + offsets_r * x.numel() + offsets_c, max_val)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    num_blocks_r = triton.ceil_div(n_rows, row_blocks=4)
+    num_blocks_c = triton.ceil_div(n_cols, col_blocks=4)
+    total_blocks = num_blocks_r * num_blocks_c
+    grid = (num_blocks_c, num_blocks_r, total_blocks // num_blocks_r)
+    
+    ref_kernel[grid](x_ptr=x, y_ptr=y, out_ptr=out_ptr=out, row_blocks=4, col_blocks=4, BLOCK_SIZE=256)
+    return out
+``` ```python
+```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```python
+``` ``` ```

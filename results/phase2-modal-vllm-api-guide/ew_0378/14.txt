@@ -1,0 +1,99 @@
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    alpha = 0.5 * cuda_libdevice.sqrt(5.0 / (triton.cdiv(torch.tensor(2), 1024) * torch.tensor(2 * torch.tensor(2)) + 1.0))
+    mid = (triton.cdiv(torch.tensor(2), 1024) * torch.tensor(2 * torch.tensor(2)) + 1.0) ** 0.5 * x
+    pre_exp = mid * mid + 0.5
+    x_tanh = cuda_libdevice.tanh(x)
+    x_gelu = pre_exp * (2.0 / (cuda_libdevice.sqrt(2.0) * torch.tensor(2 * torch.tensor(2)) + 1.0)) * (x_tanh + 1.0) - alpha * (mid - x_tanh * mid) * (2.0 / (cuda_libdevice.sqrt(2.0) * torch.tensor(2 * torch.tensor(2)) + 1.0)) * (2.0 / (cuda_libdevice.sqrt(2.0) * torch.tensor(2 * torch.tensor(2)) + 1.0))
+    tl.store(out_ptr + offsets, x_gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    alpha = 0.5 * cuda_libdevice.sqrt(5.0 / (triton.cdiv(torch.tensor(2), 1024) * torch.tensor(2 * torch.tensor(2)) + 1.0))
+    mid = (triton.cdiv(torch.tensor(2), 1024) * torch.tensor(2 * torch.tensor(2)) + 1.0) ** 0.5 * x
+    pre_exp = mid * mid + 0.5
+    x_tanh = cuda_libdevice.tanh(x)
+    x_gelu = pre_exp * (2.0 / (cuda_libdevice.sqrt(2.0) * torch.tensor(2 * torch.tensor(2)) + 1.0)) * (x_tanh + 1.0) - alpha * (mid - x_tanh * mid) * (2.0 / (cuda_libdevice.sqrt(2.0) * torch.tensor(2 * torch.tensor(2)) + 1.0)) * (2.0 / (cuda_libdevice.sqrt(2.0) * torch.tensor(2 * torch.tensor(2)) + 1.0))
+    tl.store(out_ptr + offsets, x_gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    alpha = 0.5 * cuda_libdevice.sqrt(5.0 / (triton.cdiv(torch.tensor(2), 1024) * torch.tensor(2 * torch.tensor(2)) + 1.0))
+    mid = (triton.cdiv(torch.tensor(2), 1024) * torch.tensor(2 * torch.tensor(2)) + 1.0) ** 0.5 * x
+    pre_exp = mid * mid + 0.5
+    x_tanh = cuda_libdevice.tanh(x)
+    x_gelu = pre_exp * (2.0 / (cuda_libdevice.sqrt(2.0) * torch.tensor(2 * torch.tensor(2)) + 1.0)) * (x_tanh + 1.0) - alpha * (mid - x_tanh * mid) * (2.0 / (cuda_libdevice.sqrt(2.0) * torch.tensor(2 * torch.tensor(2)) + 1.0)) * (2.0 / (cuda_libdevice.sqrt(2.0) * torch.tensor(2 * torch.tensor(2)) + 1.0))
+    tl.store(out_ptr + offsets, x_gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    alpha = 0.5 * cuda_libdevice.sqrt(5.0 / (triton.cdiv(torch.tensor(2), 1024) * torch.tensor(2 * torch.tensor(2)) + 1.0))
+    mid = (triton.cdiv(torch.tensor(2), 1024) * torch.tensor(2 * torch.tensor(2)) + 1.0) ** 0.5 * x
+    pre_exp = mid * mid + 0.5
+    x_tanh = cuda_libdevice.tanh(x)
+    x_gelu = pre_exp * (2.0

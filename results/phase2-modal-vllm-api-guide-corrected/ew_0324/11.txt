@@ -1,0 +1,165 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)  # Load x into registers
+    
+    # Compute the term (x - relu(x) ** 2)
+    relu_val = tl.maximum(x, 0.0)  # ReLU(x)
+    term = x - relu_val ** 2
+    
+    # Compute the sigmoid using tanh
+    # Compute 2 * (tanh(term / 2) - 0.5) to scale the result
+    half_term = term / 2.0
+    tanh_half_term = tl.libdevice.tanh(half_term)
+    result = 2.0 * (tanh_half_term - 0.5)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)  # Load x into registers
+    
+    # Compute the term (x - relu(x) ** 2)
+    relu_val = tl.maximum(x, 0.0)  # ReLU(x)
+    term = x - relu_val ** 2
+    
+    # Compute the sigmoid using tanh
+    # tanh(term / 2) - 0.5) to scale the result
+    tanh_half_term = tl.libdevice.tanh(term / 2.0)
+    result = tanh_half_term - 0.5
+    
+    # Store the result
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)  # Load x into registers
+    
+    # Compute the term (x - relu(x) ** 2)
+    relu_val = tl.maximum(x, 0.0)  # ReLU(x)
+    term = x - relu_val ** 2
+    
+    # Compute the sigmoid using tanh
+    # tanh(term / 2) - 0.5) to scale the result
+    tanh_half_term = tl.libdevice.tanh(term / 2.0)
+    result = tanh_half_term - 0.5
+    
+    # Store the result
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)  # Load x into registers
+    
+    # Compute the term (x - relu(x) ** 2)
+    relu_val = tl.maximum(x, 0.0)  # ReLU(x)
+    term = x - relu_val ** 2
+    
+    # Compute the sigmoid using tanh
+    # tanh(term / 2) - 0.5) to scale the result
+    tanh_half_term = tl.libdevice.tanh(term / 2.0)
+    result = tanh_half_term - 0.5
+    
+    # Store the result
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)  # Load x into registers
+    
+    # Compute the term (x - relu(x) ** 2)
+    relu_val = tl.maximum(x, 0.0)  # ReLU(x)
+    term = x - relu_val ** 2
+    
+    # Compute the sigmoid using tanh
+    # tanh(term / 2) - 0.5) to scale the result
+    tanh_half_term = tl.libdevice.tanh(term / 2.0)
+    result = tanh_half_term - 0.5
+    
+    # Store the result
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE

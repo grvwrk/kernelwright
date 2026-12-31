@@ -1,0 +1,159 @@
+- Use `tl.load` to load in multiple elements; use `tl.store` to write multiple elements.
+- Use `tl.program_id` to get the program ID; use `pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)` to get the offsets.
+- Use `grid` to define the grid for parallel execution; use `triton.cdiv` to compute the number of blocks needed for each dimension (default to 1 dimension if your tensor is 2D).
+
+- Launch with `solution(x, y)` and verify that the output matches `ref(x, y)`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_silu_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu_x = x * (1.0 / (1.0 + tl.exp(-x)) + 0.5)
+    silu_y = tl.load(y_ptr + offsets, mask=mask)
+    res = tl.maximum(silu_x, silu_y)
+    tl.store(out_ptr + offsets, res, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_silu_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Test the solution
+x = torch.randn(3, 4, device='cuda')
+y = torch.randn(3, 4, device='cuda')
+ref_result = ref(x, y)
+solution_result = solution(x, y)
+print("Solution Result:", solution_result)
+print("Ref Result:", ref_result)
+print("Are they equal?", torch.allclose(solution_result, ref_result))
+```
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_silu_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu_x = x * (1.0 / (1.0 + tl.exp(-x)) + 0.5)
+    silu_y = tl.load(y_ptr + offsets, mask=mask)
+    res = tl.maximum(silu_x, silu_y)
+    tl.store(out_ptr + offsets, res, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_silu_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Test the solution
+x = torch.randn(3, 4, device='cuda')
+y = torch.randn(3, 4, device='cuda')
+ref_result = ref(x, y)
+solution_result = solution(x, y)
+print("Solution Result:", solution_result)
+print("Ref Result:", ref_result)
+print("Are they equal?", torch.allclose(solution_result, ref_result))
+```
+
+```python
+```
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_silu_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu_x = x * (1.0 / (1.0 + tl.exp(-x)) + 0.5)
+    silu_y = tl.load(y_ptr + offsets, mask=mask)
+    res = tl.maximum(silu_x, silu_y)
+    tl.store(out_ptr + offsets, res, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_silu_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Test the solution
+x = torch.randn(3, 4, device='cuda')
+y = torch.randn(3, 4, device='cuda')
+ref_result = ref(x, y)
+solution_result = solution(x, y)
+print("Solution Result:", solution_result)
+print("Ref Result:", ref_result)
+print("Are they equal?", torch.allclose(solution_result, ref_result))
+```
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_silu_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu_x = x * (1.0 / (1.0 + tl.exp(-x)) + 0.5)
+    silu_y = tl.load(y_ptr + offsets, mask=mask)
+    res = tl.maximum(silu_x, silu_y)
+    tl.store(out_ptr + offsets, res, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_silu_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Test the solution
+x = torch.randn(3, 4, device='cuda')
+y = torch.randn(3, 4, device='cuda')
+ref_result = ref(x, y)
+solution_result = solution(x, y)
+print("Solution Result:", solution_result)
+print("Ref Result:", ref_result)
+print("Are they equal?", torch.allclose(solution_result, ref_result))
+```
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_silu_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE

@@ -1,0 +1,173 @@
+- Use `tl.store` for the result (not `triton.ops.copy_`).
+- Other arithmetic operators are allowed (e.g. `+`, `-`, `*`, `/`, `min`, `max`.
+- do not use `triton.testing.assert_close` or `assert_equal` inside the kernel.
+- No loops are allowed.
+- No recursion is allowed.
+- No function calls are allowed in the kernel.
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Import libdevice for additional CUDA functionalities
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    # Use tl.maximum for ReLU and tl.select for minimum
+    minimum_value = tl.minimum(x, tl.maximum(y, 0.0))
+    tl.store(out_ptr + offsets, minimum_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Import libdevice for additional CUDA functionalities
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    # Use tl.maximum for ReLU and tl.select for minimum
+    minimum_value = tl.minimum(x, tl.maximum(y, 0.0))
+    tl.store(out_ptr + offsets, minimum_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Import libdevice for additional CUDA functionalities
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    # Use tl.maximum for ReLU and tl.select for minimum
+    minimum_value = tl.minimum(x, tl.maximum(y, 0.0))
+    tl.store(out_ptr + offsets, minimum_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Import libdevice for additional CUDA functionalities
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    # Use tl.maximum for ReLU and tl.select for minimum
+    minimum_value = tl.minimum(x, tl.maximum(y, 0.0))
+    tl.store(out_ptr + offsets, minimum_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Import libdevice for additional CUDA functionalities
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    # Use tl.maximum for ReLU and tl.select for minimum
+    minimum_value = tl.minimum(x, tl.maximum(y, 0.0))
+    tl.store(out_ptr + offsets, minimum_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Import libdevice for additional CUDA functionalities
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    # Use tl.maximum for ReLU and tl.select for minimum
+    minimum_value = tl.minimum(x, tl.maximum(y, 0.0))
+    tl.store(out_ptr + offsets, minimum_value,

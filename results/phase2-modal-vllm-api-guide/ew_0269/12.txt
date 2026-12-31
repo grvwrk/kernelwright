@@ -1,0 +1,52 @@
+To implement the `ref` function using Triton, we need to define a kernel that computes `(x - torch.abs(y))`. Here's how you can do it:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    out = x - (y if y >= 0 else -y)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(1024)
+y = torch.randn(1024)
+result = solution(x, y)
+print(result)
+```
+
+### Explanation:
+1. **Kernel Definition**:
+   - `ref_kernel` takes four pointers (`x_ptr`, `y_ptr`, `out_ptr`) and the number of elements (`n_elements`).
+   - It uses `tl.program_id(0)` to get the program ID and `tl.arange(0, BLOCK_SIZE)` to compute offsets within the block.
+   - The mask `mask` ensures that only valid elements are processed.
+
+2. **Loading Data**:
+   - `tl.load` is used to load data from the pointers into registers.
+
+3. **Conditionally Subtract**:
+   - The expression `(y if y >= 0 else -y)` computes the absolute value of `y` without using `torch.abs`, which would be inefficient in Triton.
+
+4. **Storing Results**:
+   - `tl.store` is used to store the result back into the output pointer.
+
+5. **Solution Function**:
+   - `solution` ensures that the inputs are contiguous and allocates an output tensor with the same shape.
+
+This kernel should efficiently compute the desired function on CUDA tensors. Make sure to test it with different sizes and configurations to ensure it handles large inputs correctly. Triton is designed to optimize performance, so the most efficient block size and grid configuration should be determined through trial and error.

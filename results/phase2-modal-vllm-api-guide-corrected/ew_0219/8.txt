@@ -1,0 +1,28 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_value = tl.maximum(x, 0.0)
+    sqrt_two_over_pi = 0.7978841664941523
+    tanh_value = cuda.tanh(sqrt_two_over_pi * relu_value)
+    out = relu_value * (2.0 * tanh_value + sqrt_two_over_pi * (1.0 - tanh_value ** 2.0))
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation uses the `tl.maximum` function to compute the ReLU, `cuda.tanh` to compute the tanh, and manually computes the rest of the Gelu function. The `out` tensor is stored using `tl.store` to ensure proper memory access. ```

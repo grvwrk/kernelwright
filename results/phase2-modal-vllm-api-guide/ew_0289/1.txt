@@ -1,0 +1,53 @@
+- Do not use any `triton.ops` or other libraries. ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+# Import libdevice for tanh and ReLU
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_val = libdevice.maximum(x, 0.0)
+    squared_relu_val = relu_val * relu_val
+    result = x - squared_relu_val
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    out = torch.empty_like(x)
+    grid = (triton.cdiv(n, 256),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=256)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+# Import libdevice for tanh and ReLU
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_val = libdevice.maximum(x, 0.0)
+    squared_relu_val = relu_val * relu_val
+    result = x - squared_relu_val
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    out = torch.empty_like(x)
+    grid = (triton.cdiv(n, 256),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=256)
+    return out
+``` ```

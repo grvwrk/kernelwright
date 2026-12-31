@@ -1,0 +1,40 @@
+- Do not use `torch.ops`.
+- Do not access the global memory (`__global__`) outside of the kernels.
+- Do not compute the minimum or maximum of two values; use `tl.minimum(value0, value1)` and `tl.maximum(value0, value1)` instead.
+- Use the built-in arithmetic operators (+, -, *, /, //, %) instead of `tl.math.add`, `tl.math.subtract`, etc.
+- Use the `tl.arange` function to generate indices inside each warp for vectorized operations. You can combine it with other tensor operations like `+`, `-`, `*`, etc.
+- tl.tensor slice syntax: `tl.tensor[tl.id() + offset]`
+- tl.tensor assignment syntax: `tl.tensor[tl.id() + offset] = value`
+- tl.tensor index syntax: `tl.tensor[tl.id() + offset]`
+- tm.tensor index syntax: `tm.tensor[tl.id() + offset]`
+- tm.tensor slice syntax: `tm.tensor[tl.id() + offset]`
+- tm.tensor assignment syntax: `tm.tensor[tl.id() + offset] = value`
+- `tm.id` is available in kernels with `tm` memory type.
+- tm.tensor index syntax: `tm.tensor[tl.id() + offset]`
+- tm.tensor slice syntax: `tm.tensor[tl.id() + offset]`
+- tm.tensor assignment syntax: `tm.tensor[tl.id() + offset] = value`
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_minimum = tl.minimum(-(x), x)
+    out = x * x_minimum
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```

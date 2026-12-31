@@ -1,0 +1,26 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row, col = pid // cols, pid % cols
+    mask = row < rows and col < cols
+    x = tl.load(x_ptr + row * cols + col, mask=mask)
+    y = tl.load(y_ptr + row * cols + col, mask=mask)
+    rel_x = libdevice.tanh(x)
+    abs_rel_x = tl.pow(rel_x, 2)
+    tl.store(out_ptr + row * cols + col, abs_rel_x * y, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 128), triton.cdiv(n_cols, 128))
+    ref_kernel[grid](x, y, out, rows=n_rows, cols=n_cols, BLOCK_SIZE=128)
+    return out
+``` ```

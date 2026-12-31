@@ -1,0 +1,167 @@
+- Do not use `triton.masked_ops`.
+- For minimums, use `tl.minimum(value1, value2)`, do not use `torch.minimum`.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def custom_ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Use libdevice to get torch.minimum implementation
+    min_value_torch = libdevice.minimum(x, y)
+    
+    # Use libdevice to get torch.relu implementation
+    relu_value = libdevice.maximum(min_value_torch, 0.0)
+    
+    # Square the value using libdevice for torch.relu
+    squared_relu_value = relu_value * relu_value
+    
+    # Load z pointer to avoid multiple loads if n_elements is small
+    z_value = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Use libdevice to do the minimum between squared_relu_value and z_value
+    final_result = libdevice.minimum(squared_relu_value, z_value)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, final_result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    custom_ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load x, y, and z using multi-load to avoid multiple loads
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Apply torch.relu to x and square it
+    relu_value = libdevice.maximum(x, 0.0)
+    squared_relu_value = relu_value * relu_value
+    
+    # Use libdevice to do the minimum between squared_relu_value and z
+    final_result = libdevice.minimum(squared_relu_value, z)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, final_result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load x, y, and z using multi-load to avoid multiple loads
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Apply torch.relu to x and square it
+    relu_value = libdevice.maximum(x, 0.0)
+    squared_relu_value = relu_value * relu_value
+    
+    # Use libdevice to do the minimum between squared_relu_value and z
+    final_result = libdevice.minimum(squared_relu_value, z)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, final_result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load x, y, and z using multi-load to avoid multiple loads
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Apply torch.relu to x and square it
+    relu_value = libdevice.maximum(x, 0.0)
+    squared_relu_value = relu_value * relu_value
+    
+    # Use libdevice to do the minimum between squared_relu_value and z
+    final_result = libdevice.minimum(squared_relu_value, z)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, final_result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load x, y, and z using multi-load to avoid multiple loads
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y

@@ -1,0 +1,39 @@
+- Use `tl.store` or `out[pid]` to write to `out_ptr` when `mask` is true.
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # np.sign returns 1 for positive numbers, 0 for 0, and -1 for negative numbers
+    sign_x = libdevice.sign(x)
+    
+    # np.sigmoid returns 1 / (1 + np.exp(-x))
+    sigmoid_x = libdevice.exp(-x) / (1 + libdevice.exp(-x))
+    
+    # (np.sign(x) + y) should be a float32, so cast it to float32
+    sign_plus_y = tl.cast(sign_x + y, tl.float32)
+    
+    # -((np.sigmoid(x) + y)) should be a float32, so cast it to float32
+    out_value = -tl.cast(sigmoid_x + sign_plus_y, tl.float32)
+    
+    tl.store(out_ptr + offsets, out_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```

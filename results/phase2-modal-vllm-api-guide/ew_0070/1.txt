@@ -1,0 +1,162 @@
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Sigmoid kernel requires a separate function
+    def sigmoid_kernel(x):
+        return libdevice.sigmoid(x)
+
+    # Use sigmoid_kernel inside the reference function
+    sigmoid_x = sigmoid_kernel(x)
+    out = tl.maximum(sigmoid_x, x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+```
+
+```python
+from torch import tensor, where
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = libdevice.sigmoid(x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, sigmoid_x_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    sigmoid_x = tl.load(sigmoid_x_ptr + offsets, mask=mask)
+    out = tl.maximum(sigmoid_x, x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    sigmoid_x = torch.empty(n, dtype=x.dtype, device=x.device)
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, sigmoid_x, n, BLOCK_SIZE=1024)
+
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, sigmoid_x_ptr=sigmoid_x.data_ptr(), BLOCK_SIZE=1024)
+
+    return out
+```
+
+This solution splits the ref function into two separate kernels: one for computing the sigmoid, and another for applying the maximum operation. The first kernel computes the sigmoid and stores the results in a separate tensor. The second kernel then uses this pre-computed sigmoid values to apply the maximum operation in the reference function. The solution also uses CUDA's libdevice library for the sigmoid operation. ```python
+from torch import tensor, where
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = libdevice.sigmoid(x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, sigmoid_x_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    sigmoid_x = tl.load(sigmoid_x_ptr + offsets, mask=mask)
+    out = tl.maximum(sigmoid_x, x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    sigmoid_x = torch.empty(n, dtype=x.dtype, device=x.device)
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, sigmoid_x, n, BLOCK_SIZE=1024)
+
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, sigmoid_x_ptr=sigmoid_x.data_ptr(), BLOCK_SIZE=1024)
+
+    return out
+``` ``` ```python
+from torch import tensor, where
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = libdevice.sigmoid(x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, sigmoid_x_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    sigmoid_x = tl.load(sigmoid_x_ptr + offsets, mask=mask)
+    out = tl.maximum(sigmoid_x, x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    sigmoid_x = torch.empty(n, dtype=x.dtype, device=x.device)
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, sigmoid_x, n, BLOCK_SIZE=1024)
+
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, sigmoid_x_ptr=sigmoid_x.data_ptr(), BLOCK_SIZE=1024)
+
+    return out
+``` ``` ```python
+from torch import tensor, where
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = libdevice.sigmoid(x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, sigmoid

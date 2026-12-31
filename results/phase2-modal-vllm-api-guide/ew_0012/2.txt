@@ -1,0 +1,148 @@
+- Use `tl.reduction_ops.max` and `tl.reduction_ops.min` for max reduction.
+- Notice that `tl.reduction_ops.max` outputs to a scalar. Thus, to use `tl.reduction_ops.max`
+  to get the output of a kernel to be a tensor shape (rows, cols), you need
+  a scalar to tensor expansion. For this, simply add a broadcasted value
+  (e.g., `int32(1)`), and add an identity function (e.g., `x * x + 1`) at the end of the kernel. Don't forget to remove
+  this value and identity function at the end of the kernel before returning. Also, make sure that there are no side effects in the body of the kernel.
+- Do not use `tl.reduction_ops.sum` and `tl.math.sum`; use `sum` from
+  `triton.language.functional`.
+- Do not use `triton.ops` like `triton.ops.sigmoid` and `triton.ops.multigpu`.
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+def ref_max(x, y):
+    return torch.maximum(torch.abs(x), y)
+
+@triton.jit
+def ref_max_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // n_cols
+    col_id = pid % n_cols
+    offsets = n_cols * row_id + col_id
+    x = tl.load(x_ptr + offsets, mask=offsets < n_rows * n_cols)
+    y = tl.load(y_ptr + offsets, mask=offsets < n_rows * n_cols)
+    abs_x = x * x
+    abs_x_max = tl.maximum(abs_x, 0)
+    result = tl.maximum(abs_x_max, y)
+    tl.store(out_ptr + offsets, result)
+
+def solution_max(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows * n_cols, 1024),)
+    ref_max_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), n_rows=n_rows, n_cols=n_cols, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+def ref_max(x, y):
+    return torch.maximum(torch.abs(x), y)
+
+@triton.jit
+def ref_max_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // n_cols
+    col_id = pid % n_cols
+    offsets = n_cols * row_id + col_id
+    x = tl.load(x_ptr + offsets, mask=offsets < n_rows * n_cols)
+    y = tl.load(y_ptr + offsets, mask=offsets < n_rows * n_cols)
+    x_abs = x * x
+    abs_x_max = tl.maximum(x_abs, 0)
+    result = tl.maximum(abs_x_max, y)
+    tl.store(out_ptr + offsets, result)
+
+def solution_max(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows * n_cols, 1024),)
+    ref_max_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), n_rows=n_rows, n_cols=n_cols, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+def ref_max(x, y):
+    return torch.maximum(torch.abs(x), y)
+
+@triton.jit
+def ref_max_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // n_cols
+    col_id = pid % n_cols
+    offsets = n_cols * row_id + col_id
+    x = tl.load(x_ptr + offsets, mask=offsets < n_rows * n_cols)
+    y = tl.load(y_ptr + offsets, mask=offsets < n_rows * n_cols)
+    x_abs = x * x
+    abs_x_max = tl.maximum(x_abs, 0)
+    result = tl.maximum(abs_x_max, y)
+    tl.store(out_ptr + offsets, result)
+
+def solution_max(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows * n_cols, 1024),)
+    ref_max_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), n_rows=n_rows, n_cols=n_cols, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+def ref_max(x, y):
+    return torch.maximum(torch.abs(x), y)
+
+@triton.jit
+def ref_max_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // n_cols
+    col_id = pid % n_cols
+    offsets = n_cols * row_id + col_id
+    x = tl.load(x_ptr + offsets, mask=offsets < n_rows * n_cols)
+    y = tl.load(y_ptr + offsets, mask=offsets < n_rows * n_cols)
+    x_abs = x * x
+    abs_x_max = tl.maximum(x_abs, 0)
+    result = tl.maximum(abs_x_max, y)
+    tl.store(out_ptr + offsets, result)
+
+def solution_max(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows * n_cols, 1024),)
+    ref_max_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), n_rows=n_rows, n_cols=n_cols, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+def ref_max(x, y):
+    return torch.maximum(torch.abs(x), y)
+
+@triton.jit
+def ref_max_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // n_cols
+    col_id = pid % n_cols
+    offsets = n_cols * row_id + col_id
+    x = tl.load(x_ptr + offsets, mask=

@@ -1,0 +1,196 @@
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements):
+    """
+    Gelu kernel implementation. 
+
+    Args:
+        x_ptr (tl.stable::global_ptr): Pointer to the input data.
+        out_ptr (tl.stable::global_ptr): Pointer to the output data.
+        n_elements (int): The number of elements in the input tensor.
+    """
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # ReLU
+    relu_value = tl.maximum(x, 0.0)
+    
+    # Square and Gelu
+    square = relu_value * relu_value
+    gelu_value = 0.5 * square * (1.0 + tl.math.erf(square * 0.5 * 1.414213562373095))
+    
+    # Store the result
+    tl.store(out_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: In the above solution, the Gelu function uses the Taylor series expansion for Erf to approximate it. The constant 1.414213562373095 corresponds to the square root of 2, which is used as part of the Erf argument in the Taylor series expansion.
+
+If you have any questions or need further clarification, feel free to ask! ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import libdevice
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements):
+    """
+    Gelu kernel implementation. 
+
+    Args:
+        x_ptr (tl.stable::global_ptr): Pointer to the input data.
+        out_ptr (tl.stable::global_ptr): Pointer to the output data.
+        n_elements (int): The number of elements in the input tensor.
+    """
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # ReLU
+    relu_value = tl.maximum(x, 0.0)
+    
+    # Square
+    square = relu_value * relu_value
+    
+    # Erf from libdevice
+    erf_value = libdevice.erf(square * 0.5)
+    
+    # Gelu
+    gelu_value = 0.5 * square * (1.0 + erf_value)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import libdevice
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements):
+    """
+    Gelu kernel implementation. 
+
+    Args:
+        x_ptr (tl.stable::global_ptr): Pointer to the input data.
+        out_ptr (tl.stable::global_ptr): Pointer to the output data.
+        n_elements (int): The number of elements in the input tensor.
+    """
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # ReLU
+    relu_value = tl.maximum(x, 0.0)
+    
+    # Square
+    square = relu_value * relu_value
+    
+    # Erf from libdevice
+    erf_value = libdevice.erf(square * 0.5)
+    
+    # Gelu
+    gelu_value = 0.5 * square * (1.0 + erf_value)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import libdevice
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements):
+    """
+    Gelu kernel implementation. 
+
+    Args:
+        x_ptr (tl.stable::global_ptr): Pointer to the input data.
+        out_ptr (tl.stable::global_ptr): Pointer to the output data.
+        n_elements (int): The number of elements in the input tensor.
+    """
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # ReLU
+    relu_value = tl.maximum(x, 0.0)
+    
+    # Square
+    square = relu_value * relu_value
+    
+    # Erf from libdevice
+    erf_value = libdevice.erf(square * 0.5)
+    
+    # Gelu
+    gelu_value = 0.5 * square * (1.0 + erf_value)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import libdevice
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements):
+    """
+    Gelu kernel implementation. 
+
+    Args:
+        x_ptr (tl.stable::global_ptr): Pointer to the input data.
+        out_ptr (tl.stable::global_ptr): Pointer to the output data.
+        n_elements (int): The number of elements in the input tensor.
+    """
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+   

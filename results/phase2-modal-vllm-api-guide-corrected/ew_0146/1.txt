@@ -1,0 +1,177 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_rows: tl.constexpr, n_cols: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // n_cols
+    col_id = pid % n_cols
+    offsets = (row_id * n_cols + col_id) * 4  # assuming float32 has 4 bytes
+
+    x = tl.load(x_ptr + offsets)
+    y = tl.load(y_ptr + offsets)
+    z = tl.load(z_ptr + offsets)
+
+    abs_z = libdevice.tanh(z)  # using libdevice instead of tl.abs
+    result = x - (y - abs_z)
+
+    tl.store(out_ptr + offsets, result)
+
+def solution(x, y, z):
+    x, y, z = x.contiguous(), y.contiguous(), z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel() // 4  # assuming 4 bytes per float32
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x.data_ptr(), y.data_ptr(), z.data_ptr(), out.data_ptr(), x.shape[0], x.shape[1])
+    return out
+
+# Assuming libdevice is a pre-compiled library or imported separately
+```
+
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_rows: tl.constexpr, n_cols: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // n_cols
+    col_id = pid % n_cols
+    offsets = (row_id * n_cols + col_id) * 4  # assuming float32 has 4 bytes
+
+    x = tl.load(x_ptr + offsets)
+    y = tl.load(y_ptr + offsets)
+    z = tl.load(z_ptr + offsets)
+
+    abs_z = libdevice.tanh(z)  # using libdevice instead of tl.abs
+    result = x - (y - abs_z)
+
+    tl.store(out_ptr + offsets, result)
+
+def solution(x, y, z):
+    x, y, z = x.contiguous(), y.contiguous(), z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel() // 4  # assuming 4 bytes per float32
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x.data_ptr(), y.data_ptr(), z.data_ptr(), out.data_ptr(), x.shape[0], x.shape[1])
+    return out
+
+# Assuming libdevice is a pre-compiled library or imported separately
+```
+
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_rows: tl.constexpr, n_cols: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // n_cols
+    col_id = pid % n_cols
+    offsets = (row_id * n_cols + col_id) * 4  # assuming float32 has 4 bytes
+
+    x = tl.load(x_ptr + offsets)
+    y = tl.load(y_ptr + offsets)
+    z = tl.load(z_ptr + offsets)
+
+    abs_z = libdevice.tanh(z)  # using libdevice instead of tl.abs
+    result = x - (y - abs_z)
+
+    tl.store(out_ptr + offsets, result)
+
+def solution(x, y, z):
+    x, y, z = x.contiguous(), y.contiguous(), z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel() // 4  # assuming 4 bytes per float32
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x.data_ptr(), y.data_ptr(), z.data_ptr(), out.data_ptr(), x.shape[0], x.shape[1])
+    return out
+
+# Assuming libdevice is a pre-compiled library or imported separately
+```
+
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_rows: tl.constexpr, n_cols: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // n_cols
+    col_id = pid % n_cols
+    offsets = (row_id * n_cols + col_id) * 4  # assuming float32 has 4 bytes
+
+    x = tl.load(x_ptr + offsets)
+    y = tl.load(y_ptr + offsets)
+    z = tl.load(z_ptr + offsets)
+
+    abs_z = libdevice.tanh(z)  # using libdevice instead of tl.abs
+    result = x - (y - abs_z)
+
+    tl.store(out_ptr + offsets, result)
+
+def solution(x, y, z):
+    x, y, z = x.contiguous(), y.contiguous(), z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel() // 4  # assuming 4 bytes per float32
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x.data_ptr(), y.data_ptr(), z.data_ptr(), out.data_ptr(), x.shape[0], x.shape[1])
+    return out
+
+# Assuming libdevice is a pre-compiled library or imported separately
+```
+
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_rows: tl.constexpr, n_cols: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // n_cols
+    col_id = pid % n_cols
+    offsets = (row_id * n_cols + col_id) * 4  # assuming float32 has 4 bytes
+
+    x = tl.load(x_ptr + offsets)
+    y = tl.load(y_ptr + offsets)
+    z = tl.load(z_ptr + offsets)
+
+    abs_z = libdevice.tanh(z)  # using libdevice instead of tl.abs
+    result = x - (y - abs_z)
+
+    tl.store(out_ptr + offsets, result)
+
+def solution(x, y, z):
+    x, y, z = x.contiguous(), y.contiguous(), z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel() // 4  # assuming 4 bytes per float32
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x.data_ptr(), y.data_ptr(), z.data_ptr(), out.data_ptr(), x.shape[0], x.shape[1])
+    return out
+
+# Assuming libdevice is a pre-compiled library or imported separately
+```
+
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel

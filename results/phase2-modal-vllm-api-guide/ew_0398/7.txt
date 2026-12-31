@@ -1,0 +1,137 @@
+- You can assume that the inputs `x` and `out` are 2D tensors of shape (N, M).
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    row_id = tl.program_id(0)
+    col_id = tl.program_id(1)
+    row_offset = row_id * n_cols + col_id
+    x = tl.load(x_ptr + row_offset, mask=True)
+    
+    relu_result = libdevice.maximum(x, 0.0)
+    squared_result = relu_result * relu_result
+    final_result = -(squared_result) + x
+    
+    tl.store(out_ptr + row_offset, final_result, mask=True)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 64), triton.cdiv(n_cols, 64))
+    ref_kernel[grid](x, out, n_rows, n_cols, BLOCK_SIZE=64)
+    return out
+```
+
+### Explanation:
+
+1. **Kernel Definition (`ref_kernel`)**:
+   - The kernel is defined to accept three parameters: `x_ptr`, `out_ptr`, `n_rows`, and `n_cols`.
+   - `x_ptr` and `out_ptr` are pointers to the input and output tensors, respectively.
+   - `n_rows` and `n_cols` specify the dimensions of the tensors.
+
+2. **Program ID and Offset Calculation**:
+   - `row_id` and `col_id` are program IDs for the row and column dimensions, respectively.
+   - `row_offset` is calculated as `row_id * n_cols + col_id`, which gives the linear offset for each element in the 2D tensor.
+
+3. **Loading and Masking**:
+   - `x` is loaded using `tl.load` with a mask to ensure only valid elements are processed.
+
+4. **ReLU and Squaring**:
+   - `relu_result` is calculated using `libdevice.maximum(x, 0.0)`, which computes the ReLU of the input elements.
+   - `squared_result` is the square of `relu_result`.
+
+5. **Final Computation**:
+   - The final result is computed as `-(squared_result) + x`, which corresponds to the desired function.
+
+6. **Storing the Result**:
+   - The computed result is stored back into the output tensor using `tl.store` with a mask.
+
+7. **Solution Function**:
+   - The `solution` function converts the input tensor to a contiguous view and initializes an output tensor of the same shape.
+   - It then launches the kernel with the appropriate grid dimensions and returns the output tensor.
+
+This implementation should efficiently compute the desired function on 2D tensors using Triton kernels. Adjust the `BLOCK_SIZE` in the grid dimensions as needed to optimize performance for your specific use case. ```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    row_id = tl.program_id(0)
+    col_id = tl.program_id(1)
+    row_offset = row_id * n_cols + col_id
+    x = tl.load(x_ptr + row_offset, mask=True)
+    
+    relu_result = libdevice.maximum(x, 0.0)
+    squared_result = relu_result * relu_result
+    final_result = -(squared_result) + x
+    
+    tl.store(out_ptr + row_offset, final_result, mask=True)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 64), triton.cdiv(n_cols, 64))
+    ref_kernel[grid](x, out, n_rows, n_cols, BLOCK_SIZE=64)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the function `ref(x) = -(ReLU(x) ** 2) + x`. The `solution` function launches this kernel on the input tensor `x` and returns the result. Adjust the `BLOCK_SIZE` in the grid dimensions to optimize performance for your specific use case. ```python
+```python
+```python
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    row_id = tl.program_id(0)
+    col_id = tl.program_id(1)
+    row_offset = row_id * n_cols + col_id
+    x = tl.load(x_ptr + row_offset, mask=True)
+    
+    relu_result = libdevice.maximum(x, 0.0)
+    squared_result = relu_result * relu_result
+    final_result = -(squared_result) + x
+    
+    tl.store(out_ptr + row_offset, final_result, mask=True)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 64), triton.cdiv(n_cols, 64))
+    ref_kernel[grid](x, out, n_rows, n_cols, BLOCK_SIZE=64)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the function `ref(x) = -(ReLU(x) ** 2) + x`. The `solution` function launches this kernel on the input tensor `x` and returns the result. Adjust the `BLOCK_SIZE` in the grid dimensions to optimize performance for your specific use case. ```python
+```python
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    row_id = tl.program_id(0)
+    col_id = tl.program_id(1)
+    row_offset = row_id * n_cols + col_id
+    x = tl.load(x_ptr + row_offset, mask=True)
+    
+    relu_result = libdevice.maximum(x, 0.0)
+    squared_result = relu_result * relu_result
+    final_result = -(squared_result) + x
+    
+    tl.store(out_ptr + row_offset, final_result, mask=True)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 64), triton.cdiv(n_cols, 64))
+    ref_kernel[grid](x, out, n_rows, n_cols, BLOCK_SIZE=64)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the function `ref(x) = -(ReLU(x) ** 2) + x`. The `solution` function launches this kernel on the input tensor `x` and returns the result. Adjust the `BLOCK_SIZE` in the grid dimensions to optimize performance for your specific use

@@ -1,0 +1,58 @@
+- Use `triton.cdiv(n, BLOCK_SIZE)` to divide scalar `n` by a compile-time constant `BLOCK_SIZE`.
+- Use `x = tl.load(x_ptr + offsets)` rather than `x = x_ptr[offsets]` inside the kernel, to ensure that `offsets` can go out of bounds without causing a segmentation fault. TL functions like `tl.load` and `tl.store` are not supported by PyTorch's JIT compiler.
+- Use `tl.program_id(0)` to get the program ID, which is used as the starting index for the current block.
+- Use `tl.arange(0, BLOCK_SIZE)` to generate a vector of integers from 0 to BLOCK_SIZE.
+- Use `mask = offsets < n_elements` to create a boolean mask for each element in `offsets`, where true represents that the element is within bounds and false represents that the element is out of bounds.
+- Use `tl.store(out_ptr + offsets, value)` to store a value in the output tensor at the corresponding index, using the boolean `mask` to ensure that the value is only stored if the index is within bounds.
+- Use `triton.cdiv(n, BLOCK_SIZE)` to divide scalar `n` by a compile-time constant `BLOCK_SIZE`, which is used to determine the number of blocks required to execute the kernel.
+- Use `x = tl.load(x_ptr + offsets)` rather than `x = x_ptr[offsets]` inside the kernel, to ensure that `offsets` can go out of bounds without causing a segmentation fault.
+- Use `tl.program_id(0)` to get the program ID, which is used as the starting index for the current block.
+- Use `tl.arange(0, BLOCK_SIZE)` to generate a vector of integers from 0 to BLOCK_SIZE.
+- Use `mask = offsets < n_elements` to create a boolean mask for each element in `offsets`, where true represents that the element is within bounds and false represents that the element is out of bounds.
+- Use `tl.store(out_ptr + offsets, value)` to store a value in the output tensor at the corresponding index, using the boolean `mask` to ensure that the value is only stored if the index is within bounds.
+- Use `triton.cdiv(n, BLOCK_SIZE)` to divide scalar `n` by a compile-time constant `BLOCK_SIZE`, which is used to determine the number of blocks required to execute the kernel.
+
+Let's implement the `ref` function using Triton. We'll follow the same structure as the previous example, with a kernel that loads the input tensors, performs the necessary operations, and stores the result.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    out = -(x) + tl.abs(y)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+- **Kernel (`ref_kernel`)**:
+  - `pid` is the program ID, which is used as the starting index for the current block.
+  - `offsets` generates a range of indices within the current block.
+  - `mask` is used to ensure that only valid indices are loaded from the input tensors.
+  - `x` and `y` are loaded from the input pointers using `tl.load`.
+  - The computation is performed: `-(x) + tl.abs(y)`.
+  - The result is stored back to the output pointer.
+
+- **Solution Function (`solution`)**:
+  - The input tensors `x` and `y` are contiguous.
+  - An empty tensor `out` of the same shape as `x` is created.
+  - The number of elements `n` is determined.
+  - The grid size is calculated using `triton.cdiv(n, BLOCK_SIZE)`.
+  - The `ref_kernel` is launched with the appropriate arguments.
+
+This implementation should correctly compute the function `(-(x) + torch.abs(y))` on the GPU using Triton. Note that this implementation assumes that `x` and `y` are contiguous, which is a requirement for using `torch.load` with Triton. If `x` and `y` are not contiguous, you may need to use a different approach, such as copying them to pinned memory.

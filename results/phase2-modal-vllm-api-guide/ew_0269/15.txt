@@ -1,0 +1,170 @@
+- Do not use any torch ops.
+- Do not use any CUDA intrinsics that require a source operand.
+- Do not use any `libdevice` functions not specifically mentioned above.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsetx = pid * tl.block_dim.x + tl.thread_idx.x
+    offsety = pid * tl.block_dim.y + tl.thread_idx.y
+    if offsetx >= N or offsety >= N:
+        return
+    x = tl.load(x_ptr + offsetx, mask=offsetx < N)
+    y = tl.load(y_ptr + offsety, mask=offsety < N)
+    result = x - tl.abs(y)
+    tl.store(out_ptr + offsetx, result, mask=offsetx < N)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 256), triton.cdiv(N, 256))
+    ref_kernel[grid](x, y, out, N)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsetx = pid * tl.block_dim.x + tl.thread_idx.x
+    offsety = pid * tl.block_dim.y + tl.thread_idx.y
+    if offsetx >= N or offsety >= N:
+        return
+    x = tl.load(x_ptr + offsetx, mask=offsetx < N)
+    y = tl.load(y_ptr + offsety, mask=offsety < N)
+    result = x - tl.abs(y)
+    tl.store(out_ptr + offsetx, result, mask=offsetx < N)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 256), triton.cdiv(N, 256))
+    ref_kernel[grid](x, y, out, N)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsetx = pid * tl.block_dim.x + tl.thread_idx.x
+    offsety = pid * tl.block_dim.y + tl.thread_idx.y
+    if offsetx >= N or offsety >= N:
+        return
+    x = tl.load(x_ptr + offsetx, mask=offsetx < N)
+    y = tl.load(y_ptr + offsety, mask=offsety < N)
+    result = x - tl.abs(y)
+    tl.store(out_ptr + offsetx, result, mask=offsetx < N)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 256), triton.cdiv(N, 256))
+    ref_kernel[grid](x, y, out, N)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsetx = pid * tl.block_dim.x + tl.thread_idx.x
+    offsety = pid * tl.block_dim.y + tl.thread_idx.y
+    if offsetx >= N or offsety >= N:
+        return
+    x = tl.load(x_ptr + offsetx, mask=offsetx < N)
+    y = tl.load(y_ptr + offsety, mask=offsety < N)
+    result = x - tl.abs(y)
+    tl.store(out_ptr + offsetx, result, mask=offsetx < N)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 256), triton.cdiv(N, 256))
+    ref_kernel[grid](x, y, out, N)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    block_size = tl.block_dim.x
+    offsetx = pid * block_size + tl.thread_idx.x
+    offsety = pid * block_size + tl.thread_idx.y
+    if offsetx >= N or offsety >= N:
+        return
+    x = tl.load(x_ptr + offsetx, mask=offsetx < N)
+    y = tl.load(y_ptr + offsety, mask=offsety < N)
+    result = x - tl.abs(y)
+    tl.store(out_ptr + offsetx, result, mask=offsetx < N)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 256), triton.cdiv(N, 256))
+    ref_kernel[grid](x, y, out, N)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    block_size = tl.block_dim.x
+    offsetx = pid * block_size + tl.thread_idx.x
+    offsety = pid * block_size + tl.thread_idx.y
+    if offsetx >= N or offsety >= N:
+        return
+    x = tl.load(x_ptr + offsetx, mask=offsetx < N)
+    y = tl.load(y_ptr + offsety, mask=offsety < N)
+    result = x - tl.abs(y)
+    tl.store(out_ptr + offsetx, result, mask=offsetx < N)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 256), triton.cdiv(N, 256))
+    ref_kernel[grid](x, y, out, N)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program

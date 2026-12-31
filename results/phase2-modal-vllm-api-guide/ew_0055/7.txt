@@ -1,0 +1,39 @@
+- Use `tl.store` for writing only; do not use `out_ptr[:] = ...`.
+
+python function specification:
+- The function `solution(x)` should be implemented as directly as possible for the
+  given example, similar to how the reference function `ref(x)` is implemented.
+- Use torch, torch.nn.functional, triton, and triton.language as needed.
+- Follow the launch conventions: the function `solution(x)` launches the kernel,
+  takes the tensor `x` as input, and returns the tensor representing the function's output.
+  The shape of the tensor `x` is arbitrary but not necessarily a power of two.
+- The kernel should be launched on the GPU, which means you need to set the device of the tensor `x` to `torch.cuda.current_device()` before launching the kernel.
+- Assume the correct `BLOCK_SIZE` has been chosen for the kernel.
+- No additional steps are necessary after launching the kernel, such as converting the output tensor `out` to a numpy array or any other operation.
+- The `solution` function should take a float32 cuda tensor of any shape as input and return a float32 cuda tensor of the same shape.
+```python
+
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    min_val = tl.load(x_ptr + offsets, mask=mask)
+    max_val = tl.maximum(x, min_val)
+    silu_result = max_val * tl.nn.functional.silu(max_val)
+    tl.store(out_ptr + offsets, silu_result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```

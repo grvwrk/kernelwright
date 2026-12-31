@@ -1,0 +1,81 @@
+- Do not use `triton.reduction_ops`.
+- For `GELU`, use the closed-form implementation of the GELU function:
+  - `value * 0.5 * (1.0 + tanh(0.7978841608176644 * value + 0.1349463491167644 * value ** 3))`
+- Avoid global variables; use `triton.program_id`, `triton.block_id`, `triton.grid_id`,
+  `triton.cdiv`, `triton.ifft`, `triton.ifftn`, `triton.ifftc`, `triton.ifftcn`,
+  `triton.fft`, `triton.fftn`, `triton.fftc`, `triton.fftcn`, `triton.kaiser`, `triton.mmt`, `triton.mmtn`, `triton.mmtc`, `triton.mmtcn`.
+- Avoid `triton.is_power_of_two`
+- Avoid `triton.is_trivial`, omit checks where the tensor shape is trivial (no-op and avoid
+  branching)
+- Avoid calling `triton.pad`
+- You may use fixed size tensors of the form `tl.tensor()`
+- Avoid using `triton.empty`, use `tl.empty` instead
+- Avoid `triton.empty_like`, use `tl.empty_like` instead
+- Avoid `triton.zeros`, use `tl.zeros` instead
+- Avoid `triton.zeros_like`, use `tl.zeros_like` instead
+- Avoid `triton.ones`, use `tl.ones` instead
+- Avoid `triton.ones_like`, use `tl.ones_like` instead
+- Avoid `triton.diag`, use `tl.diag` instead
+- Avoid `triton.diagflat`, use `tl.diagflat` instead
+- Avoid `triton.matmul`, use `tl.matmul` instead
+- Avoid `triton.repeat`, use `tl.repeat` instead
+- Avoid `triton.stack`, use `tl.stack` instead
+- Avoid `triton.hstack`, use `tl.hstack` instead
+- Avoid `triton.vstack`, use `tl.vstack` instead
+- Avoid `triton.block_dim`, use `triton.block_dim.x`, `triton.block_dim.y`, `triton.block_dim.z`
+- Avoid `triton.grid`, use `triton.grid.x`, `triton.grid.y`, `triton.grid.z`
+- Avoid `triton.program_id`, use `triton.program_id()`
+- Avoid `triton.block_id`, use `triton.block_id.x`, `triton.block_id.y`, `triton.block_id.z`
+- Avoid `triton.grid_id`, use `triton.grid_id.x`, `triton.grid_id.y`, `triton.grid_id.z`
+- Avoid `triton.cdiv`, use `triton.cdiv(x, y)`
+- Avoid `triton.ifft`, use `triton.ifft(x)`
+- Avoid `triton.ifftn`, use `triton.ifftn(x)`
+- Avoid `triton.ifftc`, use `triton.ifftc(x)`
+- Avoid `triton.ifftcn`, use `triton.ifftcn(x)`
+- Avoid `triton.fft`, use `triton.fft(x)`
+- Avoid `triton.fftn`, use `triton.fftn(x)`
+- Avoid `triton.fftc`, use `triton.fftc(x)`
+- Avoid `triton.fftcn`, use `triton.fftcn(x)`
+- Avoid `triton.mmt`, use `triton.mmt(x)`
+- Avoid `triton.mmtn`, use `triton.mmtn(x)`
+- Avoid `triton.mmtc`, use `triton.mmtc(x)`
+- Avoid `triton.mmtcn`, use `triton.mmtcn(x)`
+- Avoid `triton.kaiser`, use `triton.kaiser(x)`
+- Avoid `triton.diag`, use `triton.diag(x)`
+- Avoid `triton.diagflat`, use `triton.diagflat(x)`
+- Avoid `triton.stack`, use `triton.stack(x)`
+- Avoid `triton.hstack`, use `triton.hstack(x)`
+- Avoid `triton.vstack`, use `triton.vstack(x)`
+- Avoid `triton.block_dim`, use `triton.block_dim.x`, `triton.block_dim.y`, `triton.block_dim.z`
+- Avoid `triton.grid`, use `triton.grid.x`, `triton.grid.y`, `triton.grid.z`
+- Avoid `triton.program_id`, use `triton.program_id()`
+- Avoid `triton.block_id`, use `triton.block_id.x`, `triton.block_id.y`, `triton.block_id.z`
+- Avoid `triton.grid_id`, use `triton.grid_id.x`, `triton.grid_id.y`, `triton.grid_id.z`
+- Avoid `triton.cdiv`, use `triton.cdiv(x, y)`
+- Avoid `triton.ifft`, use `triton.ifft(x)`
+- Avoid `triton.ifftn`, use `triton.ifftn(x)`
+- Avoid `triton.ifftc`, use `triton.ifftc(x)`
+- Avoid `triton.ifftcn`, use `triton.ifftcn(x)`
+- Avoid `triton.fft`, use `triton.fft(x)`
+- Avoid `triton.fftn`, use `triton.fftn(x)`
+- Avoid `triton.fftc`, use `triton.fftc(x)`
+- Avoid `triton.fftcn`, use `triton.fftcn(x)`
+- Avoid `triton.mmt`, use `triton.mmt(x)`
+- Avoid `triton.mmtn`, use `triton.mmtn(x)`
+- Avoid `triton.mmtc`, use `triton.mmtc(x)`
+- Avoid `triton.mmtcn`, use `triton.mmtcn(x)`
+- Avoid `triton.kaiser`, use `triton.kaiser(x)`
+- Avoid `triton.diag`, use `triton.diag(x)`
+- Avoid `triton.diagflat`, use `triton.diagflat(x)`
+- Avoid `triton.stack`, use `triton.stack(x)`
+- Avoid `triton.hstack`, use `triton.hstack(x)`
+- Avoid `triton.vstack`, use `triton.vstack(x)`
+- Avoid `triton.block_dim`, use `triton.block_dim.x`, `triton.block_dim.y`, `triton.block_dim.z`
+- Avoid `triton.grid`, use `triton.grid.x`, `triton.grid.y`, `triton.grid.z`
+- Avoid `triton.program_id`, use `triton.program_id()`
+- Avoid `triton.block_id`, use `triton.block_id.x`, `triton.block_id.y`, `triton.block_id.z`
+- Avoid `triton.grid_id`, use `triton.grid_id.x`, `triton.grid_id.y`, `triton.grid_id.z`
+- Avoid `triton.cdiv`, use `triton.cdiv(x, y)`
+- Avoid `triton.ifft`, use `triton.ifft(x)`
+- Avoid `triton.ifftn`, use `triton.ifftn(x)`
+- Avoid `triton.ifftc`, use `

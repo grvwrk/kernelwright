@@ -1,0 +1,140 @@
+- Use `tl.arange(0, BLOCK_SIZE)` or `tl.arange(start=0, end=BLOCK_SIZE, step=1)`
+  to index within the current block.
+- Use `mask=tl.program_id(0) % BLOCK_SIZE < n_elements` to loop over the
+  inputs and only load what you need.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    ref_value = libdevice.maximum(libdevice.abs(x), libdevice.abs(y))
+    tl.store(out_ptr + offsets, ref_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = min(x.numel(), y.numel())
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation uses the Triton API to define a custom kernel that computes the element-wise maximum of the absolute values of two input tensors `x` and `y`. The kernel uses `libdevice.maximum` and `libdevice.abs` to perform the necessary operations and stores the result in the output tensor `out`. The `solution` function launches the kernel and returns the resulting tensor. ```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    ref_value = libdevice.maximum(libdevice.abs(x), libdevice.abs(y))
+    tl.store(out_ptr + offsets, ref_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = min(x.numel(), y.numel())
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation uses the Triton API to define a custom kernel that computes the element-wise maximum of the absolute values of two input tensors `x` and `y`. The kernel uses `libdevice.maximum` and `libdevice.abs` to perform the necessary operations and stores the result in the output tensor `out`. The `solution` function launches the kernel and returns the resulting tensor. ```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    ref_value = libdevice.maximum(libdevice.abs(x), libdevice.abs(y))
+    tl.store(out_ptr + offsets, ref_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = min(x.numel(), y.numel())
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation uses the Triton API to define a custom kernel that computes the element-wise maximum of the absolute values of two input tensors `x` and `y`. The kernel uses `libdevice.maximum` and `libdevice.abs` to perform the necessary operations and stores the result in the output tensor `out`. The `solution` function launches the kernel and returns the resulting tensor. ```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    ref_value = libdevice.maximum(libdevice.abs(x), libdevice.abs(y))
+    tl.store(out_ptr + offsets, ref_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = min(x.numel(), y.numel())
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation uses the Triton API to define a custom kernel that computes the element-wise maximum of the absolute values of two input tensors `x` and `y`. The kernel uses `libdevice.maximum` and `libdevice.abs` to perform the necessary operations and stores the result in the output tensor `out`. The `solution` function launches the kernel and returns the resulting tensor. ```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    ref_value = libdevice.maximum(libdevice.abs(x), libdevice.abs(y))
+    tl.store(out_ptr + offsets, ref_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = min(x.numel(), y.numel())
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+   

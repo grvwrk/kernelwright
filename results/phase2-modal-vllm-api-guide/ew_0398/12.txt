@@ -1,0 +1,194 @@
+- When calling the kernel, wrap the arguments in `torch.cuda.synchronize()` and
+  `torch.cuda.current_stream().synchronize()` to ensure the kernel executes
+  immediately. Don't use `torch.cuda.stream()`.
+
+Triton API guidance for launching the kernel:
+- For `grid`, pass a tuple of integers where each integer represents the number of
+  blocks in one dimension. For example, `(grid,)` for 2D grids.
+- Use `BLOCK_SIZE: tl.constexpr` to define block size, which can be a constant
+  expression inside the kernel.
+- Pass the arguments to the kernel as positional arguments. The first
+  argument is the kernel pointer, followed by the arguments to the kernel function.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import torch.cuda.synchronize 
+import torch.cuda.current_stream
+
+# Define the triton kernel to implement torch.relu(x) ** 2 - x
+@triton.jit
+def my_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.maximum(x, 0.0)
+    relu_squared = relu * relu
+    out = relu_squared - x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    my_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```
+
+```python
+```
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def my_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.maximum(x, 0.0)
+    relu_squared = relu * relu
+    out = relu_squared - x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    my_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def my_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.maximum(x, 0.0)
+    relu_squared = relu * relu
+    out = relu_squared - x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    my_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def my_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.maximum(x, 0.0)
+    relu_squared = relu * relu
+    out = relu_squared - x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    my_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def my_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.maximum(x, 0.0)
+    relu_squared = relu * relu
+    out = relu_squared - x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    my_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def my_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.maximum(x, 0.0)
+    relu_squared = relu * relu
+    out = relu_squared - x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    my_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def my_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.maximum(x, 0.0)
+    relu_squared = relu * relu
+    out = relu_squared - x
+    tl

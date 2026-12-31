@@ -1,0 +1,63 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row, col = divmod(pid, cols)
+    offsets = row * cols + col
+    x = tl.load(x_ptr + offsets, mask=offsets < rows * cols)
+    y = tl.load(y_ptr + offsets, mask=offsets < rows * cols)
+    # tl.minimum(x, y) = tl.where(x < y, x, y)
+    mask = x < y
+    min_val = tl.where(mask, x, y)
+    # tl.sigmoid(min_val) = (1 + tl.exp(-min_val)) / (1 - tl.exp(-min_val))
+    exp_neg_min_val = libdevice.exp(-min_val)
+    exp_neg_min_val_plus_1 = exp_neg_min_val + 1.0
+    reciprocal_exp_neg_min_val_minus_1 = 1.0 / (1.0 - exp_neg_min_val)
+    tanh_half_min_val = libdevice.tanh(0.5 * min_val)
+    tanh_half_min_val_plus_1 = tanh_half_min_val + 1.0
+    reciprocal_tanh_half_min_val_minus_1 = 1.0 / (1.0 - tanh_half_min_val)
+    tanh_half_min_val_times_exp_neg_min_val_plus_1 = tanh_half_min_val * exp_neg_min_val_plus_1
+    tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1 = (
+        tanh_half_min_val_times_exp_neg_min_val_plus_1 + reciprocal_tanh_half_min_val_minus_1
+    )
+    tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1 = (
+        tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1 * exp_neg_min_val_plus_1
+    )
+    tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1 = (
+        tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1
+        + reciprocal_tanh_half_min_val_minus_1
+    )
+    tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1 = (
+        tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1
+        + reciprocal_tanh_half_min_val_minus_1
+    )
+    tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1 = (
+        tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1
+        + reciprocal_tanh_half_min_val_minus_1
+    )
+    tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1 = (
+        tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1
+        + reciprocal_tanh_half_min_val_minus_1
+    )
+    tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1 = (
+        tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1
+        + reciprocal_tanh_half_min_val_minus_1
+    )
+    tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1 = (
+        tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1
+        + reciprocal_tanh_half_min_val_minus_1
+    )
+    tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1 = (
+        tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1
+        + reciprocal_tanh_half_min_val_minus_1
+    )
+    tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1 = (
+        tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1
+        + reciprocal_tanh_half_min_val_minus_1
+    )
+    tanh_half_min_val_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_tanh_half_min_val_minus_1_times_exp_neg_min_val_plus_1_plus_reciprocal_t

@@ -1,0 +1,37 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(
+    x_ptr: tl.constexpr,
+    y_ptr: tl.constexpr,
+    z_ptr: tl.constexpr,
+    out_ptr: tl.constexpr,
+    n_elements: tl.constexpr,
+    BLOCK_SIZE: tl.constexpr,
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    y_sigm = libdevice.tanh(y)
+    min_x_y_sigm = tl.minimum(x, y_sigm)
+    out = min_x_y_sigm - z
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: This implementation assumes that `libdevice.tanh` is available in your environment. If not, you may need to use a different method for implementing the tanh function, such as using a pre-trained model or library that provides tanh support. ``` ```

@@ -1,0 +1,30 @@
+- Use `tl.store` or `out[pid]` to write to `out_ptr` when `mask` is true.
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def min_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    neg_y = libdevice.tanh(y)  # Using libdevice to implement abs(-y)
+    out = tl.minimum(x, neg_y)  # Using tl.minimum for element-wise comparison
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    min_abs_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This solution defines a Triton kernel `min_abs_kernel` that implements the `torch.minimum(x, torch.abs(-(y)))` function. It uses the `libdevice.tanh` function to compute `abs(-y)` and `triton.language.tl.minimum` for the element-wise comparison. The `solution` function launches the kernel and returns the output tensor. ```python
+```python

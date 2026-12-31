@@ -7,7 +7,9 @@ import torch
 from kernel_bakeoff2 import (
     ONESHOT,
     ONESHOT_ROW,
+    build_prompt,
     classify_speedup,
+    err_msg,
     extract_code,
     poison_empty_allocations,
     score,
@@ -54,6 +56,21 @@ class EvaluatorStaticTests(unittest.TestCase):
     def test_static_check_accepts_both_prompt_examples(self):
         for prompt in (ONESHOT, ONESHOT_ROW):
             self.assertIsNone(static_check(extract_code(prompt)))
+
+    def test_triton_api_guidance_is_opt_in(self):
+        baseline = build_prompt(TASK, oneshot=True)
+        guided = build_prompt(TASK, oneshot=True, triton_api_guidance=True)
+
+        self.assertNotIn("Triton API guidance", baseline)
+        self.assertIn("libdevice.tanh(value)", guided)
+        self.assertIn("tl.maximum(value, 0.0)", guided)
+        self.assertIn("value * value", guided)
+        self.assertIn("Do not use `triton.ops`", guided)
+        self.assertLess(
+            guided.index("Triton API guidance"),
+            guided.index("for reference, here is a working example"),
+        )
+        self.assertTrue(guided.endswith(ONESHOT))
 
     def test_static_check_rejects_missing_kernel_launch_in_solution(self):
         code = KERNEL.replace(
@@ -112,6 +129,26 @@ class EvaluatorStaticTests(unittest.TestCase):
     def test_timing_margin_sets_fast_threshold(self):
         self.assertEqual(classify_speedup(1.05, 1.05), "correct")
         self.assertEqual(classify_speedup(1.051, 1.05), "fast")
+
+    def test_error_message_keeps_diagnostic_head_and_tail(self):
+        detail = "\n".join(
+            [f"compiler context {line}" for line in range(20)]
+            + ["root cause: unsupported operation"]
+        )
+
+        message = err_msg(RuntimeError(detail))
+
+        self.assertIn("RuntimeError: compiler context 0", message)
+        self.assertIn("root cause: unsupported operation", message)
+        self.assertNotIn("compiler context 10", message)
+
+    def test_error_message_bounds_long_diagnostics_without_losing_ends(self):
+        message = err_msg(RuntimeError("diagnostic start " + "x" * 2000 + " root cause"))
+
+        self.assertLessEqual(len(message), 1600)
+        self.assertIn("diagnostic start", message)
+        self.assertIn("diagnostic truncated", message)
+        self.assertIn("root cause", message)
 
 
 @unittest.skipUnless(torch.cuda.is_available(), "CUDA is required")

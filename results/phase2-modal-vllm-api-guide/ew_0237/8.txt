@@ -1,0 +1,40 @@
+- Use `tl.load(ptr, mask)` to load values from the pointer into local memory,
+  and `tl.store(ptr, value, mask)` to write values from local memory back to
+  the pointer. Note that `offsets` must be passed as a `mask` to `tl.load` and
+  `tl.store`.
+- For the sigmoid function, use `libdevice.sigmoid(value)` (for more accuracy).
+- You may use `triton.div_up(n_elements, BLOCK_SIZE)` to calculate the grid size.
+```
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    min_sig_x = libdevice.sigmoid(x)
+    min_sig_y = libdevice.sigmoid(y)
+    
+    min_sig = tl.minimum(min_sig_x, min_sig_y)
+    
+    output = min_sig - z
+    tl.store(out_ptr + offsets, output, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+`````

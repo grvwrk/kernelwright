@@ -1,0 +1,28 @@
+- Load multiple values using `tl.load(x_ptr + offsets, mask)` with mask.
+- Store multiple values using `tl.store(out_ptr + offsets, value, mask)` with mask.
+- Define `tl.program_id(0)` as `pid` for your kernel.
+- Define the block size and grid size as `BLOCK_SIZE: tl.constexpr` and `(triton.cdiv(n, BLOCK_SIZE),)` respectively. ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_value = tl.maximum(x, 0.0)
+    squared_value = relu_value * relu_value
+    output_value = squared_value * x
+    tl.store(out_ptr + offsets, output_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```

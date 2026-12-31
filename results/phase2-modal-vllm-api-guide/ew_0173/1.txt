@@ -1,0 +1,26 @@
+- For `torch.ops`, use the actual operations included in `triton.language`, such as `tl.maximum`, `tl.minimum`, and `tl.select`.
+- Do not use custom operations from `triton.backend`, and instead use the `tl` library to leverage the GPU's capabilities.
+- Avoid implementing the logic in the CPU. All computations should be done on the GPU.
+- When using a CUDA kernel for any purpose, `triton.cdiv` should be used to calculate grid dimensions.
+- When using a CUDA kernel for any purpose, `triton.div_ceil` should be used to calculate grid dimensions.
+- When using a CUDA kernel for any purpose, `triton.sum` should be used to sum up data scattered across multiple GPUs.
+- When using a CUDA kernel for any purpose, `triton.max` should be used to find the maximum value among data scattered across multiple GPUs.
+- When using a CUDA kernel for any purpose, `triton.min` should be used to find the minimum value among data scattered across multiple GPUs.
+- When using a CUDA kernel for any purpose, `triton.prod` should be used to compute the product of data scattered across multiple GPUs.
+- When using a CUDA kernel for any purpose, `triton.broadcast` should be used to broadcast data across multiple GPUs.
+- When using a CUDA kernel for any purpose, `triton.select` should be used to select elements from data scattered across multiple GPUs.
+- When using a CUDA kernel for any purpose, `triton.select_index` should be used to select elements from data scattered across multiple GPUs using indices.
+- When using a CUDA kernel for any purpose, `triton.select_index_3d` should be used to select elements from data scattered across multiple GPUs using indices in 3D.
+- When using a CUDA kernel for any purpose, `triton.select_index_3d_2d` should be used to select elements from data scattered across multiple GPUs using indices in 3D and 2D.
+- When using a CUDA kernel for any purpose, `triton.select_index_3d_2d_3d` should be used to select elements from data scattered across multiple GPUs using indices in 3D, 2D, and 3D.
+- When using a CUDA kernel for any purpose, `triton.select_index_3d_2d_3d_4d` should be used to select elements from data scattered across multiple GPUs using indices in 3D, 2D, 3D, and 4D.
+- When using a CUDA kernel for any purpose, `triton.select_index_3d_2d_3d_4d_5d` should be used to select elements from data scattered across multiple GPUs using indices in 3D, 2D, 3D, 4D, and 5D.
+- When using a CUDA kernel for any purpose, `triton.select_index_3d_2d_3d_4d_5d_6d` should be used to select elements from data scattered across multiple GPUs using indices in 3D, 2D, 3D, 4D, 5D, and 6D.
+- When using a CUDA kernel for any purpose, `triton.select_index_3d_2d_3d_4d_5d_6d_7d` should be used to select elements from data scattered across multiple GPUs using indices in 3D, 2D, 3D, 4D, 5D, 6D, and 7D.
+- When using a CUDA kernel for any purpose, `triton.select_index_3d_2d_3d_4d_5d_6d_7d_8d` should be used to select elements from data scattered across multiple GPUs using indices in 3D, 2D, 3D, 4D, 5D, 6D, 7D, and 8D.
+- When using a CUDA kernel for any purpose, `triton.select_index_3d_2d_3d_4d_5d_6d_7d_8d_9d` should be used to select elements from data scattered across multiple GPUs using indices in 3D, 2D, 3D, 4D, 5D, 6D, 7D, 8D, and 9D.
+- When using a CUDA kernel for any purpose, `triton.select_index_3d_2d_3d_4d_5d_6d_7d_8d_9d_10d` should be used to select elements from data scattered across multiple GPUs using indices in 3D, 2D, 3D, 4D, 5D, 6D, 7D, 8D, 9D, and 10D.
+- When using a CUDA kernel for any purpose, `triton.select_index_3d_2d_3d_4d_5d_6d_7d_8d_9d_10d_11d` should be used to select elements from data scattered across multiple GPUs using indices in 3D, 2D, 3D, 4D, 5D, 6D, 7D, 8D, 9D, 10D, and 11D.
+- When using a CUDA kernel for any purpose, `triton.select_index_3d_2d_3d_4d_5d_6d_7d_8d_9d_10d_11d_12d` should be used to select elements from data scattered across multiple GPUs using indices in 3D, 2D, 3D, 4D, 5D, 6D, 7D, 8D, 9D, 10D, 11D, and 12D.
+- When using a CUDA kernel for any purpose, `triton.select_index_3d_2d_3d_4d_5d_6d_7d_8d_9d_10d_11d_12d_13d` should be used to select elements from data scattered across multiple GPUs using indices in 3D, 2D, 3D, 4D, 5D, 6D, 7D, 8D, 9D, 10D, 11D, 12D, and 13D.
+- When using a CUDA kernel for any purpose, `triton.select_index_3d_2d_3d_4d_5d_6d_7d_8d_9d_10d_11d_12d_13d_14d` should be used to select elements from data scattered across multiple GPUs using indices in 3D, 2D, 3D, 4D, 5D, 6D, 7D, 8D, 9D, 10D, 11D, 12D, 13D, and 14D

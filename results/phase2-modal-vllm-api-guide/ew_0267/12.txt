@@ -1,0 +1,57 @@
+To implement the `ref` function using Triton, we need to define a kernel that computes `(x - torch.relu(y))`. Here's how you can do it:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    relux = tl.maximum(y, 0.0)
+    out = x - relux
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(4, 4)
+y = torch.randn(4, 4)
+result = solution(x, y)
+print(result)
+```
+
+### Explanation:
+- **Kernel Function (`ref_kernel`)**:
+  - `x_ptr` and `y_ptr` are pointers to the input tensors `x` and `y`.
+  - `out_ptr` is a pointer to the output tensor `out`.
+  - `n_elements` is the number of elements to process in the batch.
+  - `BLOCK_SIZE` is the size of the block for parallel processing.
+
+- **Masking**:
+  - `mask` is used to ensure that only valid elements are accessed when loading from `x`, `y`, and storing to `out`.
+
+- **ReLU Calculation**:
+  - `tl.maximum(y, 0.0)` computes the ReLU of `y`.
+
+- **Output Calculation**:
+  - `(x - relux)` computes the final result and stores it back to `out`.
+
+- **Solution Function (`solution`)**:
+  - Converts the input tensors to contiguous memory.
+  - Allocates an output tensor of the same shape as `x`.
+  - Launches the `ref_kernel` with the appropriate grid size based on the number of elements.
+  - Returns the resulting output tensor.
+
+This implementation should work for tensors of arbitrary sizes, not just powers of two.

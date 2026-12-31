@@ -1,0 +1,49 @@
+To implement the PyTorch function `ref(x)` using Triton, we need to define a kernel that performs the operations similarly to the reference implementation. Here's how you can achieve this:
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute tanh(x)
+    tanh_x = libdevice.tanh(x)
+    
+    # Compute sigmoid(x)
+    sigmoid_x = libdevice.sigmoid(x)
+    
+    # Compute maximum(x, sigmoid(x))
+    max_x_sigmoid = tl.maximum(x, sigmoid_x)
+    
+    # Compute final result: x + max(x, sigmoid(x))
+    out = x + max_x_sigmoid
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024, dtype=torch.float32)
+print(solution(x))
+```
+
+### Explanation:
+- **tanh and sigmoid**: We use `libdevice.tanh` and `libdevice.sigmoid` to perform the hyperbolic tangent and sigmoid functions, respectively.
+- **Programming model**: The kernel uses `tl.program_id(0)` to get the program ID and `tl.arange` to create an offset array for each block.
+- **Masking**: We use `mask` to handle out-of-bounds elements, ensuring that only valid elements are processed.
+- **Output**: We store the computed result back into the output tensor using `tl.store`.
+
+This approach leverages Triton's CUDA operations and handles the computation in a parallel manner, similar to the PyTorch implementation. Adjust the block size as needed to optimize performance for your specific use case.

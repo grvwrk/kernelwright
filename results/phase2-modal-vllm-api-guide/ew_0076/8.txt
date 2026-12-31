@@ -1,0 +1,300 @@
+- Use `tl.where(condition, value_if_true, value_if_false)`.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # tanh part
+    tanh_val = ext.tanh(x)
+    
+    # gelu part
+    gelu_part = 0.5 * x * (1 + tanh_val)
+    
+    # final output
+    final_output = x + gelu_part
+    
+    tl.store(out_ptr + offsets, final_output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # tanh part
+    tanh_val = ext.tanh(x)
+    
+    # gelu part
+    gelu_part = 0.5 * x * (1 + tanh_val)
+    
+    # final output
+    final_output = x + gelu_part
+    
+    tl.store(out_ptr + offsets, final_output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel implements the reference function `ref(x)` by using Triton to compute the Gelu part and the Tanh part separately, then combining them. The `ext.tanh` function from `triton.language.extra.cuda` is used for the Tanh operation, and the Gelu operation is implemented as `0.5 * x * (1 + tanh_val)`. The final output is stored in the output array. The `solution` function launches the kernel and returns the result. ``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+``` ```python
+```

@@ -1,0 +1,155 @@
+- For non-trivial element-wise operations (like a + b * c), use:
+  ```python
+  a = tl.load(A_ptr + offsets)
+  b = tl.load(B_ptr + offsets)
+  c = tl.load(C_ptr + offsets)
+  result = a + b * c
+  tl.store(result_ptr + offsets, result)
+  ```
+
+Triton kernel launch guidance:
+- Use `triton.cdiv(num_elements, block_size)` to calculate the number of
+  blocks.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid_row = tl.program_id(0)
+    pid_col = tl.program_id(1)
+    offsets = pid_row * n_cols + pid_col
+    mask = offsets < n_rows * n_cols
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    relu_x = libdevice.tanh(x)  # Use tanh for ReLU
+    relu_x_squared = relu_x * relu_x
+    out = relu_x_squared * y
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x, y, out, n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid_row = tl.program_id(0)
+    pid_col = tl.program_id(1)
+    offsets = pid_row * n_cols + pid_col
+    mask = offsets < n_rows * n_cols
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    relu_x = libdevice.tanh(x)  # Use tanh for ReLU
+    relu_x_squared = relu_x * relu_x
+    out = relu_x_squared * y
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x, y, out, n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid_row = tl.program_id(0)
+    pid_col = tl.program_id(1)
+    offsets = pid_row * n_cols + pid_col
+    mask = offsets < n_rows * n_cols
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    relu_x = libdevice.tanh(x)  # Use tanh for ReLU
+    relu_x_squared = relu_x * relu_x
+    out = relu_x_squared * y
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x, y, out, n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid_row = tl.program_id(0)
+    pid_col = tl.program_id(1)
+    offsets = pid_row * n_cols + pid_col
+    mask = offsets < n_rows * n_cols
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    relu_x = libdevice.tanh(x)  # Use tanh for ReLU
+    relu_x_squared = relu_x * relu_x
+    out = relu_x_squared * y
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x, y, out, n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid_row = tl.program_id(0)
+    pid_col = tl.program_id(1)
+    offsets = pid_row * n_cols + pid_col
+    mask = offsets < n_rows * n_cols
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    relu_x = libdevice.tanh(x)  # Use tanh for ReLU
+    relu_x_squared = relu_x * relu_x
+    out = relu_x_squared * y
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x, y, out, n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@

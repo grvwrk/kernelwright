@@ -1,0 +1,161 @@
+- The kernel should manage its own memory allocation. If you need more than
+  one buffer, use the `triton.allocation` extension to manage the memory.
+- Follow the PyTorch example for putting kernels into the launch function and using
+  `triton.cdiv` to calculate the grid size. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement ReLU-like function
+    zu = 0.5 * (1.0 + tl.math.tanh(tl.math.sqrt(2.0 / 3.0) * x))
+    
+    # Implement GELU function
+    xu = tl.math.erf(tl.math.sqrt(2.0) * x / 3.0)
+    zl = 0.5 * (1.0 + zu * (1.0 + xu))
+    
+    # Implement sigmoid function
+    s = tl.math.sigmoid(x)
+    
+    # Combine GELU and sigmoid results
+    out = zl * s
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement ReLU-like function using tanh
+    zu = 0.5 * (1.0 + tl.math.tanh(tl.math.sqrt(2.0 / 3.0) * x))
+    
+    # Implement GELU function using erf
+    xu = tl.math.erf(tl.math.sqrt(2.0) * x / 3.0)
+    zl = 0.5 * (1.0 + zu * (1.0 + xu))
+    
+    # Implement sigmoid function using tl.math.sigmoid
+    s = tl.math.sigmoid(x)
+    
+    # Combine GELU and sigmoid results
+    out = zl * s
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement ReLU-like function using tanh
+    zu = 0.5 * (1.0 + tl.math.tanh(tl.math.sqrt(2.0 / 3.0) * x))
+    
+    # Implement GELU function using erf
+    xu = tl.math.erf(tl.math.sqrt(2.0) * x / 3.0)
+    zl = 0.5 * (1.0 + zu * (1.0 + xu))
+    
+    # Implement sigmoid function using tl.math.sigmoid
+    s = tl.math.sigmoid(x)
+    
+    # Combine GELU and sigmoid results
+    out = zl * s
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement ReLU-like function using tanh
+    zu = 0.5 * (1.0 + tl.math.tanh(tl.math.sqrt(2.0 / 3.0) * x))
+    
+    # Implement GELU function using erf
+    xu = tl.math.erf(tl.math.sqrt(2.0) * x / 3.0)
+    zl = 0.5 * (1.0 + zu * (1.0 + xu))
+    
+    # Implement sigmoid function using tl.math.sigmoid
+    s = tl.math.sigmoid(x)
+    
+    # Combine GELU and sigmoid results
+    out = zl * s
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement ReLU-like function using tanh
+    zu = 0.5 * (1.0 + tl.math.tanh(tl.math.sqrt(2.0 / 3.0) * x))
+    
+    # Implement GELU function using erf
+    xu = tl.math.erf(tl.math.sqrt(2.0) * x / 3.0)
+    zl = 0.5 * (1.0 + zu * (1.0 + xu))
+    
+    #

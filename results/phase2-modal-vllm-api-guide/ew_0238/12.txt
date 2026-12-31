@@ -1,0 +1,41 @@
+To implement the `ref` function using Triton, we need to define a kernel that multiplies each element of the input tensor `x` by the absolute value of elements in the tensor `y`. Here's how you can do it:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    out = x * tl.abs(y)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+1. **Kernel Definition**: The `ref_kernel` is defined using `@triton.jit`. It takes the input pointers `x_ptr`, `y_ptr`, and `out_ptr`, as well as the number of elements `n_elements`. `BLOCK_SIZE` is a compile-time constant that indicates the number of elements processed by each block.
+
+2. **Program ID and Offsets**: Inside the kernel, `tl.program_id(0)` gives the program ID, which is used to determine the block ID and within-block offset.
+
+3. **Mask for Element Availability**: `mask = offsets < n_elements` ensures that only valid elements are processed, avoiding out-of-bounds access.
+
+4. **Loading and Multiplication**: `tl.load` is used to load elements from the input pointers into registers. The multiplication `x * tl.abs(y)` computes the desired result.
+
+5. **Storing the Result**: `tl.store` writes the computed value back to the output pointer, using the same mask to ensure valid elements are stored.
+
+6. **Solution Function**: The `solution` function is a simple wrapper that makes the kernel accessible and returns the result tensor. It ensures that the input tensors are contiguous and creates an output tensor of the same shape and data type as the input.
+
+This implementation should work for any size of input tensors, not just powers of two, as Triton handles dynamic memory allocation for blocks.

@@ -1,0 +1,159 @@
+- Do not use `triton.autotile` or any explicit scheduling.
+- For float32 inputs and outputs, do not use any `tl.reduction` builtin functions
+  like `tl.sum`. Use `tl.atomic_add` or arithmetic operators `+ - / *` to perform reductions.
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    with tl.guard(tl.program_id(), tl.launch_segment_id()):
+        # Define the intermediate variables
+        y1 = x - (x * -(x)) - x
+        f = x * (1.0 - x)  # (x * (1.0 - x)) is equivalent to (x * (1.0 - x)) = (x - x * x)
+        # Compute the final output
+        result = (x + y1) + f
+        tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Let's test the solution with a small example:
+
+```python
+x = torch.randn(4, 4, dtype=torch.float32, device='cuda')
+print(solution(x))
+```
+
+This should print the output tensor resulting from applying the function `ref` to the input tensor `x`. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    with tl.guard(tl.program_id(), tl.launch_segment_id()):
+        # Define the intermediate variables
+        y1 = x - (x * -(x)) - x
+        f = x * (1.0 - x)  # (x * (1.0 - x)) is equivalent to (x * (1.0 - x)) = (x - x * x)
+        # Compute the final output
+        result = (x + y1) + f
+        tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Test the solution with a small example
+x = torch.randn(4, 4, dtype=torch.float32, device='cuda')
+print(solution(x))
+```
+
+Let's test the solution with a small example:
+
+```python
+x = torch.randn(4, 4, dtype=torch.float32, device='cuda')
+print(solution(x))
+```
+
+This should print the output tensor resulting from applying the function `ref` to the input tensor `x`. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    with tl.guard(tl.program_id(), tl.launch_segment_id()):
+        # Define the intermediate variables
+        y1 = x - (x * -(x)) - x
+        f = x * (1.0 - x)  # (x * (1.0 - x)) is equivalent to (x * (1.0 - x)) = (x - x * x)
+        # Compute the final output
+        result = (x + y1) + f
+        tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Test the solution with a small example
+x = torch.randn(4, 4, dtype=torch.float32, device='cuda')
+print(solution(x))
+```
+
+This should print the output tensor resulting from applying the function `ref` to the input tensor `x`. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    with tl.guard(tl.program_id(), tl.launch_segment_id()):
+        # Define the intermediate variables
+        y1 = x - (x * -(x)) - x
+        f = x * (1.0 - x)  # (x * (1.0 - x)) is equivalent to (x * (1.0 - x)) = (x - x * x)
+        # Compute the final output
+        result = (x + y1) + f
+        tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Test the solution with a small example
+x = torch.randn(4, 4, dtype=torch.float32, device='cuda')
+print(solution(x))
+```
+
+This should print the output tensor resulting from applying the function `ref` to the input tensor `x`. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    with tl.guard(tl.program_id(), tl.launch_segment_id()):
+        # Define the intermediate variables
+        y1

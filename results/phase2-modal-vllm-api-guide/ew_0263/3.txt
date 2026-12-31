@@ -1,0 +1,55 @@
+- Call `tl.masked_load` with a `mask` argument for conditional loading, do not use
+  torch indexing (x[condition]).
+- Do not use `libdevice` for anything else; use `triton` for all other math operations.
+- Call `tl.store` with a `mask` argument for conditional loading, do not use
+  torch indexing (x[condition]).
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def minimum_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    -y = -y
+    min_val = tl.minimum(x, -y)
+    tl.store(out_ptr + offsets, min_val, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    minimum_abs_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    y_neg = -y
+    min_val = tl.minimum(x, y_neg)
+    tl.store(out_ptr + offsets, min_val, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel uses `tl.minimum` to find the minimum of `x` and `-y`, and stores the result in `out`. The python function `solution` launches the kernel with the given input tensors and returns the output tensor. ``` ``` ```python

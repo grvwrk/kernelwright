@@ -1,0 +1,260 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sig_and_mul_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    sig_y = libdevice.tanh(y)
+    result = x + (sig_y * z)
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sig_and_mul_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```sql
+CREATE TABLE orders (
+    order_id INT NOT NULL,
+    customer_id INT NOT NULL,
+    order_date DATE NOT NULL,
+    product_name VARCHAR(255) NOT NULL,
+    quantity INT NOT NULL,
+    PRIMARY KEY (order_id),
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+    FOREIGN KEY (product_name) REFERENCES products(product_name)
+);
+
+CREATE TABLE products (
+    product_id INT NOT NULL,
+    product_name VARCHAR(255) NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    PRIMARY KEY (product_id)
+);
+
+CREATE TABLE customers (
+    customer_id INT NOT NULL,
+    customer_name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    PRIMARY KEY (customer_id)
+);
+
+CREATE TABLE order_items (
+    order_item_id INT NOT NULL,
+    order_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL,
+    PRIMARY KEY (order_item_id),
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+
+CREATE TABLE order_statuses (
+    order_status_id INT NOT NULL,
+    order_id INT NOT NULL,
+    order_date DATE NOT NULL,
+    status VARCHAR(255) NOT NULL,
+    PRIMARY KEY (order_status_id),
+    FOREIGN KEY (order_id) REFERENCES orders(order_id)
+);
+``` ```json
+{
+  "customer_name": "John Doe",
+  "email": "john.doe@example.com",
+  "orders": [
+    {
+      "order_id": 1,
+      "order_date": "2023-08-15",
+      "products": [
+        {
+          "product_name": "Laptop",
+          "quantity": 1
+        },
+        {
+          "product_name": "Smartphone",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "order_id": 2,
+      "order_date": "2023-08-30",
+      "products": [
+        {
+          "product_name": "Tablet",
+          "quantity": 1
+        },
+        {
+          "product_name": "Monitor",
+          "quantity": 1
+        }
+      ]
+    }
+  ]
+}
+``` ```sql
+SELECT customer_name, order_id, product_name, quantity
+FROM customers
+JOIN orders ON customers.customer_id = orders.customer_id
+JOIN order_items ON orders.order_id = order_items.order_id
+JOIN products ON order_items.product_id = products.product_id
+ORDER BY order_id, product_name;
+```
+
+```json
+[
+  {
+    "customer_name": "John Doe",
+    "order_id": 1,
+    "product_name": "Laptop",
+    "quantity": 1
+  },
+  {
+    "customer_name": "John Doe",
+    "order_id": 1,
+    "product_name": "Smartphone",
+    "quantity": 1
+  },
+  {
+    "customer_name": "John Doe",
+    "order_id": 2,
+    "product_name": "Tablet",
+    "quantity": 1
+  },
+  {
+    "customer_name": "John Doe",
+    "order_id": 2,
+    "product_name": "Monitor",
+    "quantity": 1
+  }
+]
+``` ```sql
+SELECT order_id, COUNT(order_id) AS order_count
+FROM order_items
+GROUP BY order_id
+ORDER BY order_count DESC;
+```
+
+```json
+[
+  {
+    "order_id": 1,
+    "order_count": 2
+  },
+  {
+    "order_id": 2,
+    "order_count": 2
+  }
+]
+``` ```sql
+SELECT order_id, SUM(quantity) AS total_quantity
+FROM order_items
+GROUP BY order_id
+ORDER BY total_quantity DESC;
+```
+
+```json
+[
+  {
+    "order_id": 1,
+    "total_quantity": 2
+  },
+  {
+    "order_id": 2,
+    "total_quantity": 2
+  }
+]
+``` ```sql
+SELECT order_id, status, COUNT(order_status_id) AS status_count
+FROM order_statuses
+GROUP BY order_id, status
+ORDER BY order_id, status_count DESC;
+```
+
+```json
+[
+  {
+    "order_id": 1,
+    "status": "Shipped",
+    "status_count": 1
+  },
+  {
+    "order_id": 1,
+    "status": "Delivered",
+    "status_count": 1
+  },
+  {
+    "order_id": 2,
+    "status": "Shipped",
+    "status_count": 1
+  },
+  {
+    "order_id": 2,
+    "status": "Delivered",
+    "status_count": 1
+  }
+]
+``` ```sql
+SELECT product_name, SUM(quantity) AS total_quantity
+FROM order_items
+JOIN products ON order_items.product_id = products.product_id
+GROUP BY product_name
+ORDER BY total_quantity DESC;
+```
+
+```json
+[
+  {
+    "product_name": "Laptop",
+    "total_quantity": 1
+  },
+  {
+    "product_name": "Smartphone",
+    "total_quantity": 1
+  },
+  {
+    "product_name": "Tablet",
+    "total_quantity": 1
+  },
+  {
+    "product_name": "Monitor",
+    "total_quantity": 1
+  }
+]
+``` ```sql
+SELECT customer_name, AVG(order_date) AS avg_order_date
+FROM customers
+JOIN orders ON customers.customer_id = orders.customer_id
+GROUP BY customer_name
+ORDER BY avg_order_date;
+```
+
+```json
+[
+  {
+    "customer_name": "John Doe",
+    "avg_order_date": "2023-08-15"
+  },
+  {
+    "customer_name": "John Doe",
+    "avg_order_date": "2023-08-30"
+  }
+]
+``` ```sql
+SELECT product_name, AVG(quantity) AS avg_quantity
+FROM order_items
+JOIN products ON order_items.product_id = products.product_id
+GROUP BY product_name

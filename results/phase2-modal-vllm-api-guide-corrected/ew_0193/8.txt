@@ -1,0 +1,31 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(
+    x_ptr,  # float32 *
+    out_ptr,  # float32 *
+    rows: tl.constexpr,
+    cols: tl.constexpr,
+):
+    pid = tl.program_id(0)
+    row_id = pid // cols
+    col_id = pid % cols
+    x = tl.load(x_ptr + row_id * cols + col_id, mask=True)
+    abs_x = x * x
+    sig_abs_x = libdevice.sigmoid(abs_x)
+    min_1 = tl.minimum(x, sig_abs_x)
+    min_2 = tl.minimum(min_1, sig_abs_x * sig_abs_x)
+    tl.store(out_ptr + row_id * cols + col_id, min_2, mask=True)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n // 1024, 1024)
+    return out
+``` ```

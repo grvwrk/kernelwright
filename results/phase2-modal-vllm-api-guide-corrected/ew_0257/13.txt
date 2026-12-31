@@ -1,0 +1,173 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_and_mining_kernel(
+    x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute silu
+    silu_value = x * (1.0 + x / (1.0 + x * x))
+    
+    # Use max and min functions to mine between silu and y
+    min_value = tl.minimum(silu_value, y_ptr[tl.static_index(0)])
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 32),)
+    silu_and_mining_kernel[grid](x, y, out, n, BLOCK_SIZE=32)
+    return out
+
+# Example usage:
+# x = torch.randn(1024, 1024)
+# y = torch.randn(1024, 1024)
+# result = solution(x, y)
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_and_mining_kernel(
+    x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute silu
+    silu_value = x * (1.0 + x / (1.0 + x * x))
+    
+    # Use max and min functions to mine between silu and y
+    min_value = tl.minimum(silu_value, y_ptr[tl.static_index(0)])
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 32),)
+    silu_and_mining_kernel[grid](x, y, out, n, BLOCK_SIZE=32)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_and_mining_kernel(
+    x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute silu
+    silu_value = x * (1.0 + x / (1.0 + x * x))
+    
+    # Use max and min functions to mine between silu and y
+    min_value = tl.minimum(silu_value, y_ptr[tl.static_index(0)])
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 32),)
+    silu_and_mining_kernel[grid](x, y, out, n, BLOCK_SIZE=32)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_and_mining_kernel(
+    x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute silu
+    silu_value = x * (1.0 + x / (1.0 + x * x))
+    
+    # Use max and min functions to mine between silu and y
+    min_value = tl.minimum(silu_value, y_ptr[tl.static_index(0)])
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 32),)
+    silu_and_mining_kernel[grid](x, y, out, n, BLOCK_SIZE=32)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_and_mining_kernel(
+    x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute silu
+    silu_value = x * (1.0 + x / (1.0 + x * x))
+    
+    # Use max and min functions to mine between silu and y
+    min_value = tl.minimum(silu_value, y_ptr[tl.static_index(0)])
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 32),)
+    silu_and_mining_kernel[grid](x, y, out, n, BLOCK_SIZE=32)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_and_mining_kernel(
+    x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute silu
+    silu_value = x * (1.0 + x / (1.0 + x * x))
+    
+    # Use max and min functions to mine between silu and y
+    min_value = tl.minimum(silu_value, y_ptr[tl.static_index(0)])
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x, y):
+    x = x

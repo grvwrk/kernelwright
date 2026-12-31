@@ -1,0 +1,122 @@
+- For sigmoid, use `tl.sigmoid(value)`; do not use `tl.math.sigmoid`.
+- For max, use `tl.maximum(a, b)`, where `a` is the first argument and `b` is the second; do not use `tl.maximum(a, b, out=a)`.
+- For min, use `tl.minimum(a, b)`, where `a` is the first argument and `b` is the second; do not use `tl.minimum(a, b, out=a)`.
+- For arccos, use `libdevice.acos(value)` inside the `@triton.jit` kernel. Do not use `tl.acos`.
+- For arctan, use `libdevice.atan(value)` inside the `@triton.jit` kernel. Do not use `tl.atan`.
+- For arctan2, use `libdevice.atan2(y, x)` inside the `@triton.jit` kernel. Do not use `tl.atan2`.
+- For atanh, use `libdevice.atanh(value)` inside the `@triton.jit` kernel. Do not use `tl.atanh`.
+- For cos, use `libdevice.cos(value)` inside the `@triton.jit` kernel. Do not use `tl.cos`.
+- For cosh, use `libdevice.cosh(value)` inside the `@triton.jit` kernel. Do not use `tl.cosh`.
+- For exp, use `libdevice.exp(value)` inside the `@triton.jit` kernel. Do not use `tl.exp`.
+- For expm1, use `libdevice.expm1(value)` inside the `@triton.jit` kernel. Do not use `tl.expm1`.
+- For log, use `libdevice.log(value)` inside the `@triton.jit` kernel. Do not use `tl.log`.
+- For log10, use `libdevice.log10(value)` inside the `@triton.jit` kernel. Do not use `tl.log10`.
+- For log1p, use `libdevice.log1p(value)` inside the `@triton.jit` kernel. Do not use `tl.log1p`.
+- For log2, use `libdevice.log2(value)` inside the `@triton.jit` kernel. Do not use `tl.log2`.
+- For max, use `tl.maximum(a, b)`, where `a` is the first argument and `b` is the second; do not use `tl.maximum(a, b, out=a)`.
+- For min, use `tl.minimum(a, b)`, where `a` is the first argument and `b` is the second; do not use `tl.minimum(a, b, out=a)`.
+- For sin, use `libdevice.sin(value)` inside the `@triton.jit` kernel. Do not use `tl.sin`.
+- For sinh, use `libdevice.sinh(value)` inside the `@triton.jit` kernel. Do not use `tl.sinh`.
+- For tan, use `libdevice.tan(value)` inside the `@triton.jit` kernel. Do not use `tl.tan`.
+```python
+
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_relu = libdevice.relu(x)
+    x_sigmoid = libdevice.sigmoid(x)
+    x_max = libdevice.maximum(x_relu, x_sigmoid)
+    tl.store(out_ptr + offsets, x_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_relu = libdevice.relu(x)
+    x_sigmoid = libdevice.sigmoid(x)
+    x_max = libdevice.maximum(x_relu, x_sigmoid)
+    tl.store(out_ptr + offsets, x_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``````python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_relu = libdevice.relu(x)
+    x_sigmoid = libdevice.sigmoid(x)
+    x_max = libdevice.maximum(x_relu, x_sigmoid)
+    tl.store(out_ptr + offsets, x_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``````python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_relu = libdevice.relu(x)
+    x_sigmoid = libdevice.sigmoid(x)
+    x_max = libdevice.maximum(x_relu, x_sigmoid)
+    tl.store(out_ptr + offsets, x_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return

@@ -1,0 +1,33 @@
+- Do not use `triton.math`.
+- For element-wise maximum and minimum, use `tl.maximum(a, b)` and `tl.minimum(a, b)`.
+- For element-wise and, or, xor, use `tl.bitwise_and(a, b)`, `tl.bitwise_or(a, b)`, and `tl.bitwise_xor(a, b)`.
+- Use `tl.rand(shape, dtype)` for random number generation.
+
+We hope you can help with a similar implementation for the given function. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    max_val = tl.maximum(x, tl.abs(y))
+    relu_val = tl.maximum(max_val, 0.0)
+    out = relu_val * relu_val
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the given PyTorch function `ref`. The kernel calculates the element-wise maximum of `x` and the absolute value of `y`, applies ReLU to the result, and squares it. The `solution` function launches the kernel and returns the output tensor. ```

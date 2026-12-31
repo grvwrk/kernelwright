@@ -1,0 +1,39 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(y_ptr, sigmoid_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    y = tl.load(y_ptr + offsets, mask=mask)
+    # Calculate sigmoids using tanh
+    sigm = 0.5 * (libdevice.tanh(y * 0.5) + 1.0)
+    tl.store(sigmoid_ptr + offsets, sigm, mask=mask)
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, sigmoid_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    sigm = tl.load(sigmoid_ptr + offsets, mask=mask)
+    out = x - sigm
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    sigmoid = torch.empty_like(y)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](y, sigmoid_ptr=sigmoid.data_ptr(), n_elements=n, BLOCK_SIZE=1024)
+    ref_kernel[grid](x, y, out_ptr=out.data_ptr(), sigmoid_ptr=sigmoid.data_ptr(), n_elements=n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines two Triton kernels: one for computing the sigmoid of the input tensor `y` and another for computing the result of the expression `x - torch.sigmoid(y)`. The `solution` function launches these kernels with the appropriate input arguments and returns the resulting tensor. ``` ```

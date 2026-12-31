@@ -1,0 +1,30 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    abs_x = x * x
+    abs_x = tl.maximum(abs_x, 1e-10)  # Avoid division by zero
+    sigmoid_value = libdevice.sigmoid(-abs_x)
+    abs_x = tl.sqrt(abs_x)
+    
+    result = -(sigmoid_value * abs_x)
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: The function `ref_kernel` includes the necessary operations for the `ref` function, including handling the sigmoid and square operations by leveraging `libdevice` and `libdevice.sqrt`. The sigmoid function is applied after squaring the absolute value to ensure numerical stability. The `triton.cdiv` function is used to calculate the grid size for launching the kernel. ```

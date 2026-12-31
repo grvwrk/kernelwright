@@ -1,0 +1,148 @@
+- Use `tl.store(out_ptr + offsets, ...)` to write back the results.
+- Use `tl.load(x_ptr + offsets)` to load the input values.
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def gelu_plus_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Gelu
+    gelu_value = x * 0.5 * (1.0 + libdevice.tanh(0.79788416547407685 * x + 0.0447213595499958))
+    
+    # Sigmoid
+    sigmoid_value = 0.5 * (1.0 + libdevice.tanh(0.5 * x))
+    
+    # Output
+    tl.store(out_ptr + offsets, gelu_value + sigmoid_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_plus_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Make sure the kernel handles the input tensor correctly and computes the output in a single pass, using a suitable block size. ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def gelu_plus_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Gelu
+    gelu_value = x * 0.5 * (1.0 + libdevice.tanh(0.79788416547407685 * x + 0.0447213595499958))
+    
+    # Sigmoid
+    sigmoid_value = 0.5 * (1.0 + libdevice.tanh(0.5 * x))
+    
+    # Output
+    tl.store(out_ptr + offsets, gelu_value + sigmoid_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_plus_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+`````` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def gelu_plus_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Gelu
+    gelu_value = x * 0.5 * (1.0 + libdevice.tanh(0.79788416547407685 * x + 0.0447213595499958))
+    
+    # Sigmoid
+    sigmoid_value = 0.5 * (1.0 + libdevice.tanh(0.5 * x))
+    
+    # Output
+    tl.store(out_ptr + offsets, gelu_value + sigmoid_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_plus_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def gelu_plus_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Gelu
+    gelu_value = x * 0.5 * (1.0 + libdevice.tanh(0.79788416547407685 * x + 0.0447213595499958))
+    
+    # Sigmoid
+    sigmoid_value = 0.5 * (1.0 + libdevice.tanh(0.5 * x))
+    
+    # Output
+    tl.store(out_ptr + offsets, gelu_value + sigmoid_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_plus_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def gelu_plus_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Gelu
+    gelu_value = x * 0.5 * (1.0 + libdevice.tanh(0.79788416547407685 * x + 0.0447213595499958))
+    
+    # Sigmoid
+    sigmoid_value = 0.5 * (1.0 + libdevice.tanh(0.5 * x))
+    
+    # Output
+    tl.store(out_ptr + offsets, gelu_value + sigmoid_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_plus_s

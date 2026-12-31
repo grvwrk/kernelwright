@@ -1,0 +1,186 @@
+- Floating-point comparison is done using the C-style
+  operators `<`, `<=`, `>`, `>=`, `==`, the negation operator `!`,
+  and the equality operator `===`. Do not use PyTorch's comparison
+  operators `torch.lt`, `torch.le`, etc. ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // cols
+    col_id = pid % cols
+    
+    if row_id >= rows or col_id >= cols:
+        return
+    
+    x = tl.load(x_ptr + row_id * cols + col_id)
+    y = tl.load(y_ptr + row_id * cols + col_id)
+    
+    value = tl.minimum(tl.abs(x), tl.abs(y))
+    out = cuda.tanh(value)
+    
+    tl.store(out_ptr + row_id * cols + col_id, out)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    
+    nrows, ncols = x.size()
+    grid = (triton.cdiv(nrows, 1024), triton.cdiv(ncols, 1024))
+    
+    ref_kernel[grid](x, y, out, rows=nrows, cols=ncols, BLOCK_SIZE=1024)
+    
+    return out
+```
+
+Your task is to replicate the ref function using the ref_kernel above. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // cols
+    col_id = pid % cols
+    
+    if row_id >= rows or col_id >= cols:
+        return
+    
+    x = tl.load(x_ptr + row_id * cols + col_id)
+    y = tl.load(y_ptr + row_id * cols + col_id)
+    
+    value = tl.minimum(tl.abs(x), tl.abs(y))
+    out = cuda.tanh(value)
+    
+    tl.store(out_ptr + row_id * cols + col_id, out)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    
+    nrows, ncols = x.size()
+    grid = (triton.cdiv(nrows, 1024), triton.cdiv(ncols, 1024))
+    
+    ref_kernel[grid](x, y, out, rows=nrows, cols=ncols, BLOCK_SIZE=1024)
+    
+    return out
+```
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // cols
+    col_id = pid % cols
+    
+    if row_id >= rows or col_id >= cols:
+        return
+    
+    x = tl.load(x_ptr + row_id * cols + col_id)
+    y = tl.load(y_ptr + row_id * cols + col_id)
+    
+    value = tl.minimum(tl.abs(x), tl.abs(y))
+    out = cuda.tanh(value)
+    
+    tl.store(out_ptr + row_id * cols + col_id, out)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    
+    nrows, ncols = x.size()
+    grid = (triton.cdiv(nrows, 1024), triton.cdiv(ncols, 1024))
+    
+    ref_kernel[grid](x, y, out, rows=nrows, cols=ncols, BLOCK_SIZE=1024)
+    
+    return out
+``` ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // cols
+    col_id = pid % cols
+    
+    if row_id >= rows or col_id >= cols:
+        return
+    
+    x = tl.load(x_ptr + row_id * cols + col_id)
+    y = tl.load(y_ptr + row_id * cols + col_id)
+    
+    value = tl.minimum(tl.abs(x), tl.abs(y))
+    out = cuda.tanh(value)
+    
+    tl.store(out_ptr + row_id * cols + col_id, out)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    
+    nrows, ncols = x.size()
+    grid = (triton.cdiv(nrows, 1024), triton.cdiv(ncols, 1024))
+    
+    ref_kernel[grid](x, y, out, rows=nrows, cols=ncols, BLOCK_SIZE=1024)
+    
+    return out
+``` ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // cols
+    col_id = pid % cols
+    
+    if row_id >= rows or col_id >= cols:
+        return
+    
+    x = tl.load(x_ptr + row_id * cols + col_id)
+    y = tl.load(y_ptr + row_id * cols + col_id)
+    
+    value = tl.minimum(tl.abs(x), tl.abs(y))
+    out = cuda.tanh(value)
+    
+    tl.store(out_ptr + row_id * cols + col_id, out)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    
+    nrows, ncols = x.size()
+    grid = (triton.cdiv(nrows, 1024), triton.cdiv(ncols, 1024))
+    
+    ref_kernel[grid](x, y, out, rows=nrows, cols=ncols, BLOCK_SIZE=1024)
+    
+    return out
+``` ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl

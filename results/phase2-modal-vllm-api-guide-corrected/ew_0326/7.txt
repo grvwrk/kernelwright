@@ -1,0 +1,48 @@
+ Certainly! Below is the Triton kernel implementation for the `ref` function, along with a Python function `solution` that launches it.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    relu_value = -(y * x)
+    relu_output = tl.maximum(relu_value, 0.0)
+    out = x * relu_output
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+- **Kernel (`ref_kernel`)**:
+  - `pid`: Program ID, representing the current compute unit.
+  - `offsets`: Computes the local index within each block of 1024 elements.
+  - `mask`: Ensures that only valid elements are processed within the bounds of `n_elements`.
+  - `x` and `y`: Load the `x` and `y` vectors at the current offsets.
+  - `relu_value`: Computes the negative product of `x` and `y`.
+  - `relu_output`: Applies the ReLU function to `relu_value`, ensuring it is non-negative.
+  - `out`: Computes the final result as `x * relu_output`.
+  - `tl.store`: Stores the computed result in the output buffer.
+
+- **Solution (`solution`)**:
+  - `x` and `y` are converted to contiguous tensors to ensure they are in the correct format for Triton.
+  - `out` is initialized as an empty tensor with the same shape as `x`.
+  - `n` is the total number of elements in the tensors.
+  - `grid` is created using `triton.cdiv` to ensure the kernel is launched efficiently on the GPU.
+  - `ref_kernel` is launched with the specified grid and block size. The parameters are passed as pointers (`x_ptr`, `y_ptr`, `out_ptr`) and their sizes (`n_elements`).
+
+This implementation should work for tensors of arbitrary sizes, ensuring it is compatible with the `ref` function in PyTorch. Adjust the block size as needed for better performance on your specific hardware.

@@ -1,0 +1,71 @@
+- Do not use `triton.ops.sigmoid`.
+- Use `tl.store` to write to memory; do not use `amx.store`.
+- Use `tl.load` to read from memory; do not use `amx.load`.
+- Use `tl.program_id` to get the program id; do not use `triton.program_id`.
+- Use `tl.arange` to generate offsets within the block; do not use `triton.arange`.
+- Use `tl.masked_fill` to handle masked writes; do not use `triton.masked_fill`.
+- Use `tl.scatter` to handle scatter operations; do not use `triton.scatter`.
+- Use `tl.select` to handle selection operations; do not use `triton.select`.
+- Use `tl.comm.all_gather` to handle communication; do not use `triton.comm.all_gather`.
+- Use `tl.comm.all_reduce` to handle communication; do not use `triton.comm.all_reduce`.
+- Use `tl.comm.scatter` to handle communication; do not use `triton.comm.scatter`.
+- Use `tl.comm.reduce_scatter` to handle communication; do not use `triton.comm.reduce_scatter`.
+- Use `tl.comm.broadcast` to handle communication; do not use `triton.comm.broadcast`.
+- Use `tl.comm.all_gather` to handle communication; do not use `triton.comm.all_gather`.
+- Use `tl.comm.all_reduce` to handle communication; do not use `triton.comm.all_reduce`.
+- Use `tl.comm.scatter` to handle communication; do not use `triton.comm.scatter`.
+- Use `tl.comm.reduce_scatter` to handle communication; do not use `triton.comm.reduce_scatter`.
+- Use `tl.comm.broadcast` to handle communication; do not use `triton.comm.broadcast`.
+- Use `tl.comm.all_gather` to handle communication; do not use `triton.comm.all_gather`.
+- Use `tl.comm.all_reduce` to handle communication; do not use `triton.comm.all_reduce`.
+- Use `tl.comm.scatter` to handle communication; do not use `triton.comm.scatter`.
+- Use `tl.comm.reduce_scatter` to handle communication; do not use `triton.comm.reduce_scatter`.
+- Use `tl.comm.broadcast` to handle communication; do not use `triton.comm.broadcast`.
+- Use `tl.comm.all_gather` to handle communication; do not use `triton.comm.all_gather`.
+- Use `tl.comm.all_reduce` to handle communication; do not use `triton.comm.all_reduce`.
+- Use `tl.comm.scatter` to handle communication; do not use `triton.comm.scatter`.
+- Use `tl.comm.reduce_scatter` to handle communication; do not use `triton.comm.reduce_scatter`.
+- Use `tl.comm.broadcast` to handle communication; do not use `triton.comm.broadcast`.
+- Use `tl.comm.all_gather` to handle communication; do not use `triton.comm.all_gather`.
+- Use `tl.comm.all_reduce` to handle communication; do not use `triton.comm.all_reduce`.
+- Use `tl.comm.scatter` to handle communication; do not use `triton.comm.scatter`.
+- Use `tl.comm.reduce_scatter` to handle communication; do not use `triton.comm.reduce_scatter`.
+- Use `tl.comm.broadcast` to handle communication; do not use `triton.comm.broadcast`.
+- Use `tl.comm.all_gather` to handle communication; do not use `triton.comm.all_gather`.
+- Use `tl.comm.all_reduce` to handle communication; do not use `triton.comm.all_reduce`.
+- Use `tl.comm.scatter` to handle communication; do not use `triton.comm.scatter`.
+- Use `tl.comm.reduce_scatter` to handle communication; do not use `triton.comm.reduce_scatter`.
+- Use `tl.comm.broadcast` to handle communication; do not use `triton.comm.broadcast`.
+- Use `tl.comm.all_gather` to handle communication; do not use `triton.comm.all_gather`.
+- Use `tl.comm.all_reduce` to handle communication; do not use `triton.comm.all_reduce`.
+- Use `tl.comm.scatter` to handle communication; do not use `triton.comm.scatter`.
+- Use `tl.comm.reduce_scatter` to handle communication; do not use `triton.comm.reduce_scatter`.
+- Use `tl.comm.broadcast` to handle communication; do not use `triton.comm.broadcast`.
+- Use `tl.comm.all_gather` to handle communication; do not use `triton.comm.all_gather`.
+- Use `tl.comm.all_reduce` to handle communication; do not use `triton.comm.all_reduce`.
+- Use `tl.comm.scatter` to handle communication; do not use `triton.comm.scatter`.
+- Use `tl.comm.reduce_scatter` to handle communication; do not use `triton.comm.reduce_scatter`.
+- Use `tl.comm.broadcast` to handle communication; do not use `triton.comm.broadcast`.
+- Use `tl.comm.all_gather` to handle communication; do not use `triton.comm.all_gather`.
+- Use `tl.comm.all_reduce` to handle communication; do not use `triton.comm.all_reduce`.
+- Use `tl.comm.scatter` to handle communication; do not use `triton.comm.scatter`.
+- Use `tl.comm.reduce_scatter` to handle communication; do not use `triton.comm.reduce_scatter`.
+- Use `tl.comm.broadcast` to handle communication; do not use `triton.comm.broadcast`.
+- Use `tl.comm.all_gather` to handle communication; do not use `triton.comm.all_gather`.
+- Use `tl.comm.all_reduce` to handle communication; do not use `triton.comm.all_reduce`.
+- Use `tl.comm.scatter` to handle communication; do not use `triton.comm.scatter`.
+- Use `tl.comm.reduce_scatter` to handle communication; do not use `triton.comm.reduce_scatter`.
+- Use `tl.comm.broadcast` to handle communication; do not use `triton.comm.broadcast`.
+- Use `tl.comm.all_gather` to handle communication; do not use `triton.comm.all_gather`.
+- Use `tl.comm.all_reduce` to handle communication; do not use `triton.comm.all_reduce`.
+- Use `tl.comm.scatter` to handle communication; do not use `triton.comm.scatter`.
+- Use `tl.comm.reduce_scatter` to handle communication; do not use `triton.comm.reduce_scatter`.
+- Use `tl.comm.broadcast` to handle communication; do not use `triton.comm.broadcast`.
+- Use `tl.comm.all_gather` to handle communication; do not use `triton.comm.all_gather`.
+- Use `tl.comm.all_reduce` to handle communication; do not use `triton.comm.all_reduce`.
+- Use `tl.comm.scatter` to handle communication; do not use `triton.comm.scatter`.
+- Use `tl.comm.reduce_scatter` to handle communication; do not use `triton.comm.reduce_scatter`.
+- Use `tl.comm.broadcast` to handle communication; do not use `triton.comm.broadcast`.
+- Use `tl.comm.all_gather` to handle communication; do not use `triton.comm.all_gather`.
+- Use `tl.comm.all_reduce` to handle communication; do not use `triton.comm.all_reduce`.
+- Use `tl.comm.scatter` to handle communication; do not use `triton

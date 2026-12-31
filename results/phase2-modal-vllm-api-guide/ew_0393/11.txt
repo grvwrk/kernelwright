@@ -1,0 +1,166 @@
+- For minimum, use `tl.math.min(lhs, rhs)`; do not use `torch.minimum` or `tl.minimum`.
+- For horizontal reduction, use `tl.sum`, `tl.env_all`, and `tl.env_num_vars`. 
+- For floating-point precision, use float32.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute x + (x * relu(x)) ** 2
+    relu_x = tl.maximum(x, 0.0)
+    shifted_x = x + relu_x * relu_x
+    shifted_x_squared = shifted_x * shifted_x
+    shifted_x_squared = shifted_x_squared * mask  # Apply mask to only update elements that were originally non-zero
+
+    min_value = min(x, shifted_x_squared)
+    min_value = min_value * mask  # Apply mask to only update elements that were originally non-zero
+
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x = tl.maximum(x, 0.0)
+    shifted_x = x + relu_x * relu_x
+    shifted_x_squared = shifted_x * shifted_x
+    shifted_x_squared = shifted_x_squared * mask  # Apply mask to only update elements that were originally non-zero
+
+    min_value = tl.math.min(x, shifted_x_squared)
+    min_value = min_value * mask  # Apply mask to only update elements that were originally non-zero
+
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x = tl.maximum(x, 0.0)
+    shifted_x = x + relu_x * relu_x
+    shifted_x_squared = shifted_x * shifted_x
+    shifted_x_squared = shifted_x_squared * mask  # Apply mask to only update elements that were originally non-zero
+
+    min_value = tl.math.min(x, shifted_x_squared)
+    min_value = min_value * mask  # Apply mask to only update elements that were originally non-zero
+
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x = tl.maximum(x, 0.0)
+    shifted_x = x + relu_x * relu_x
+    shifted_x_squared = shifted_x * shifted_x
+    shifted_x_squared = shifted_x_squared * mask  # Apply mask to only update elements that were originally non-zero
+
+    min_value = tl.math.min(x, shifted_x_squared)
+    min_value = min_value * mask  # Apply mask to only update elements that were originally non-zero
+
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x = tl.maximum(x, 0.0)
+    shifted_x = x + relu_x * relu_x
+    shifted_x_squared = shifted_x * shifted_x
+    shifted_x_squared = shifted_x_squared * mask  # Apply mask to only update elements that were originally non-zero
+
+    min_value = tl.math.min(x, shifted_x_squared)
+    min_value = min_value * mask  # Apply mask to only update elements that were originally non-zero
+
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x = tl.maximum(x, 0.0)
+    shifted_x = x + relu_x * relu_x
+    shifted_x_squared = shifted_x * shifted_x
+    shifted_x

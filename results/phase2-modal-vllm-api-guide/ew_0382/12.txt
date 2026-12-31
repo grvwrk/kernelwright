@@ -1,0 +1,41 @@
+To implement the `ref` function using Triton, we need to compute the element-wise maximum of two tensors: `x` and `-(x) + x`. This simplifies to `x` itself because `-(x) + x` equals `0`. Therefore, the kernel will simply load the values from the input tensor into the output tensor.
+
+Here's the implementation:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+- **Kernel Function (`ref_kernel`)**:
+  - `pid`: The program ID which is used to manage thread IDs.
+  - `offsets`: A range of thread indices to load data from the input tensor.
+  - `mask`: A boolean mask that ensures only valid indices are accessed, avoiding out-of-bounds errors.
+  - `x`: Load the values from the input tensor at the specified offsets and apply the mask.
+  - `tl.store`: Store the computed values back into the output tensor at the same offsets.
+
+- **Launch Function (`solution`)**:
+  - Contiguous the input tensor to ensure it is in a suitable format for Triton.
+  - Allocate a new tensor of the same shape for the output.
+  - Determine the grid size based on the number of elements and the block size.
+  - Launch the kernel with the specified grid and block dimensions.
+
+This implementation efficiently computes the element-wise maximum of `x` and `-(x) + x`, which is equivalent to `x`, using Triton's JIT compiler. The kernel is designed to be thread-safe and utilizes the available hardware resources to process the data in parallel. For large datasets, you might want to adjust the block size and grid dimensions to optimize performance.

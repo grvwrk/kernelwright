@@ -1,0 +1,149 @@
+```python
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    silu_val = libdevice.silu(x)
+    lower_bound = tl.minimum(silu_val, y)
+    upper_bound = tl.maximum(lower_bound, y)
+    tl.store(out_ptr + offsets, upper_bound, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation uses the `libdevice` library to compute the silu (sigmoid linear unit) function, which is part of the CUDA library. The kernel calculates the silu of each element in `x`, bounds it with `y`, and stores the result in `out`. ```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    silu_val = libdevice.silu(x)
+    lower_bound = tl.minimum(silu_val, y)
+    upper_bound = tl.maximum(lower_bound, y)
+    tl.store(out_ptr + offsets, upper_bound, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation uses the `libdevice` library to compute the silu (sigmoid linear unit) function, which is part of the CUDA library. The kernel calculates the silu of each element in `x`, bounds it with `y`, and stores the result in `out`. ```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    silu_val = libdevice.silu(x)
+    lower_bound = tl.minimum(silu_val, y)
+    upper_bound = tl.maximum(lower_bound, y)
+    tl.store(out_ptr + offsets, upper_bound, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation uses the `libdevice` library to compute the silu (sigmoid linear unit) function, which is part of the CUDA library. The kernel calculates the silu of each element in `x`, bounds it with `y`, and stores the result in `out`. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    silu_val = libdevice.silu(x)
+    lower_bound = tl.minimum(silu_val, y)
+    upper_bound = tl.maximum(lower_bound, y)
+    tl.store(out_ptr + offsets, upper_bound, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation uses the `libdevice` library to compute the silu (sigmoid linear unit) function, which is part of the CUDA library. The kernel calculates the silu of each element in `x`, bounds it with `y`, and stores the result in `out`. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    silu_val = libdevice.silu(x)
+    lower_bound = tl.minimum(silu_val, y)
+    upper_bound = tl.maximum(lower_bound, y)
+    tl.store(out_ptr + offsets, upper_bound, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation uses the `libdevice` library to compute the silu (sigmoid linear unit) function, which is part of the CUDA library. The kernel calculates the silu of each element in `x`, bounds it with `y`, and stores the result in `out`.

@@ -1,0 +1,154 @@
+- Do not perform any mathematical operations that involve floating point division.
+
+Triton API guidance for the host function:
+- Use `triton.cdiv` to compute the grid size for launching the kernel.
+- In the host function, `triton.cdiv` will take two arguments: the total number of elements and the block size. It returns the number of blocks needed to launch the kernel.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_add_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    # Compute sigmoid(y)
+    sig_y = tl.tanh(y)  # Alternatively, use libdevice.tanh(y) if available
+    # Compute (x + (sig_y * z))
+    out = tl.max(x + sig_y * z, 0.0)  # tl.maximum is more numerically stable than x + sig_y * z
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)  # Adjust block size as needed
+    sigmoid_add_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_add_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    # Compute sigmoid(y) using tanh
+    sig_y = tl.tanh(y)
+    # Compute (x + (sig_y * z)) using max to handle negative values
+    out = tl.maximum(x + sig_y * z, 0.0)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)  # Adjust block size as needed
+    sigmoid_add_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_add_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    # Compute sigmoid(y) using tanh
+    sig_y = tl.tanh(y)
+    # Compute (x + (sig_y * z)) using max to handle negative values
+    out = tl.maximum(x + sig_y * z, 0.0)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)  # Adjust block size as needed
+    sigmoid_add_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_add_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    # Compute sigmoid(y) using tanh
+    sig_y = tl.tanh(y)
+    # Compute (x + (sig_y * z)) using max to handle negative values
+    out = tl.maximum(x + sig_y * z, 0.0)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)  # Adjust block size as needed
+    sigmoid_add_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``````python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_add_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    # Compute sigmoid(y) using tanh
+    sig_y = tl.tanh(y)
+    # Compute (x + (sig_y * z)) using max to handle negative values
+    out = tl.maximum(x + sig_y * z, 0.0)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),

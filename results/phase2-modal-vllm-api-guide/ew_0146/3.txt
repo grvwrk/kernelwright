@@ -1,0 +1,147 @@
+- Use `tl"float"` for the math type.
+- For matrix multiplication, use
+  `tl.matrixmul(lhs, rhs)` and `tl.matmul(lhs, rhs, transpose_a=True)`.
+- Use `tl.tensor` for tensor creation.
+- Use `tl.arange` for generating coordinates.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Compute absolute value of z
+    abs_z = tl.maximum(z, 0.0)
+    
+    # Subtract y from x
+    out = x - (y - abs_z)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This solution defines the `ref_kernel` and the `solution` function that launch the kernel and return the result. The kernel computes the expression `x - (y - torch.abs(z))` using Triton's tensor operations and avoids using PyTorch operations for the math. The solution function ensures that the input tensors are contiguous and launches the kernel with the appropriate grid dimensions. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Absolute value of z
+    abs_z = tl.maximum(z, 0.0)
+    
+    # Subtract y from x
+    out = x - (y - abs_z)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+The solution function defines the `ref_kernel` and the `solution` function that launch the kernel and return the result. The kernel computes the expression `x - (y - torch.abs(z))` using Triton's tensor operations and avoids using PyTorch operations for the math. The solution function ensures that the input tensors are contiguous and launches the kernel with the appropriate grid dimensions. ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Absolute value of z
+    abs_z = tl.maximum(z, 0.0)
+    
+    # Subtract y from x
+    out = x - (y - abs_z)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+The solution function defines the `ref_kernel` and the `solution` function that launch the kernel and return the result. The kernel computes the expression `x - (y - torch.abs(z))` using Triton's tensor operations and avoids using PyTorch operations for the math. The solution function ensures that the input tensors are contiguous and launches the kernel with the appropriate grid dimensions. ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Absolute value of z
+    abs_z = tl.maximum(z, 0.0)
+    
+    # Subtract y from x
+    out = x - (y - abs_z)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+The solution function defines the `ref_kernel` and the `solution` function that launch the kernel and return the result. The kernel computes the expression `x - (y - torch.abs(z))` using Triton's tensor operations and avoids using PyTorch operations for the math. The solution function ensures that the input tensors are contiguous and launches the kernel with the appropriate grid dimensions. ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n

@@ -1,0 +1,49 @@
+- Do not use `torch.nn.functional`.
+- Do not use `triton.cdiv`.
+
+To generate the triton kernel for the given pytorch function `ref(x, y)`, we need to replicate the operations performed in the `ref` function within the triton kernel. Here's how you can implement it:
+
+```python
+import torch
+import triton
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Calculate silu
+    silu_value = 1.0 / (1.0 + tl.exp(-y))
+    silu_value = silu_value * mask.float()  # Apply mask to avoid NaNs
+    
+    # Calculate x * silu(y)
+    result = x * silu_value
+    
+    # Calculate ReLU result
+    relu_result = tl.maximum(result, 0.0)
+    
+    # Write to output
+    tl.store(out_ptr + offsets, relu_result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+1. **Inputs and Outputs:** The kernel takes three pointers: `x_ptr` for the input tensor `x`, `y_ptr` for the input tensor `y`, and `out_ptr` for the output tensor `out`.
+2. **Offsets and Masking:** We calculate the offsets for each thread in the block and apply a mask to ensure that we only read valid elements from the input tensors.
+3. **SILU Calculation:** We compute the SILU function `silu(y) = 1 / (1 + exp(-y))` using `tl.exp` and `tl.maximum` to handle negative values.
+4. **Element-wise Multiplication:** We multiply the elements of `x` by the `silu(y)` values.
+5. **ReLU Function:** We use `tl.maximum` to apply the ReLU function to the result.
+6. **Output Storage:** The final result is stored back to the output tensor using `tl.store`.
+
+This kernel should be launched with the same grid configuration as in the example for the `scale_shift_kernel`. Note that the grid dimensions are `triton.cdiv(n, 1024)`, which is the number of elements divided by the block size. Adjust this grid size based on the actual input tensor size.

@@ -1,0 +1,58 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute sigmoid(x)
+    sigmoid_x = (1.0 + tl.exp(-x)) * (1.0 / (1.0 + tl.exp(-x)))
+
+    # Compute minimum(sigmoid(x), x)
+    min_val = tl.minimum(sigmoid_x, x)
+
+    # Compute final output
+    out = min_val * x
+
+    # Write the result to the output pointer
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```markdown
+### Note:
+The pytorch function `ref(x)` includes two main components: `torch.minimum(torch.sigmoid(x), x)` and then multiplying the result by `x`. In the implementation, we are carefully mapping each of these steps into a Triton kernel that operates on a single element at a time. The key steps include:
+
+1. Loading a slice of input data into registers.
+2. Calculating the sigmoid function.
+3. Computing the minimum of the sigmoid result and the original input.
+4. Multiplying the minimum result by the original input.
+5. Storing the final result back to the output buffer.
+
+This approach leverages Triton's parallel execution model to handle large tensors efficiently. Make sure your hardware supports CUDA and that all necessary libraries are available for compilation.
+``` ```Markdown
+### Explanation:
+
+- The `@triton.jit` decorator is used to define the Triton kernel. Inside this kernel, we define logic to handle the computation step-by-step.
+  
+- We load data into registers using `tl.load(x_ptr + offsets, mask=mask)`, where `offsets` is the index of the element we are currently processing. The mask ensures that we only access elements within the bounds of the input tensor.
+
+- We compute the sigmoid function using `(1.0 + tl.exp(-x)) * (1.0 / (1.0 + tl.exp(-x)))`. This is done using the `tl.exp` function to calculate the exponential.
+
+- We compute the minimum of the sigmoid function result and the original input using `tl.minimum(sigmoid_x, x)`.
+
+- Finally, we multiply the minimum result by the original input and store the result back to the output buffer using `tl.store(out_ptr + offsets, out, mask=mask)`.
+
+- The `solution` function sets up the execution grid and launches the kernel, returning the computed output tensor.
+
+This implementation ensures that the kernel can efficiently process large tensors without relying on PyTorch's operations, which can be more complex in terms of parallelization and memory management. ``` ```Markdown

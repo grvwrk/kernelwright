@@ -1,0 +1,61 @@
+- For softmax, use `tl.exp(log_weight)` and `tl.logsumexp(log_weight)`; do not
+  use `tl.softmax`.
+- Do not use `triton.ops.sigmoid` or `triton.ops.logsigmoid`.
+- For cosine similarity, use `a * b + (1 - a * a - b * b) / 2.0`.
+- Use `tl.global_max(x)` for `torch.max` and `tl.global_min(x)` for
+  `torch.min`.
+- Use `tl.where(condition, x, y)` for `torch.where`.
+- For einsum, use `triton.ops.einsum` with a single string argument.
+- Do not use `torch.cuda.synchronize` or `torch.cuda.current_stream`.
+- Do not use `torch.cuda.Stream`, `torch.cuda.current_device`, or
+  `torch.cuda.device_count`.
+- Do not use `device` or `device_idx` in kernels. You must write kernels that
+  can be launched on any device.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def max_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    out = tl.maximum(-(x), y)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    max_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+
+@triton.jit
+def max_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    out = tl.maximum(-(x), y)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    max_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+The `max_kernel` function handles the element-wise maximum computation with the desired operation. The `solution` function then launches this kernel and returns the result tensor. ```python

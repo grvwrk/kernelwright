@@ -1,0 +1,72 @@
+- Call `tl.load` to load an entire array into the local workspace, specifying
+  the `offsets` into the original array, `mask` to limit the loading to only
+  elements where `offsets < n_elements`.
+- Use `tl.to_float`, `tl.to_int`, `tl.where`, `tl.select`, `tl.argmax`,
+  `tl.min`, `tl.max`, `tl.eq`, `tl.lt`, `tl.ge`, `tl.for_range`,
+  `tl.reduction`, `tl.scan`, `tl.scatter`, `tl.atomic_add`, etc.
+- Use `tl.atomic_min`, `tl.atomic_max`, `tl.atomic_and`, `tl.atomic_or`,
+  `tl.atomic_xor`, etc.
+- Call `tl.store` to save an entire array from the local workspace into the
+  original array, specifying the `offsets` into the original array and `mask` to
+  limit the storing to only elements where `offsets < n_elements`.
+- Ensure that all other syntaxes are not allowed, such as `&`, `^`, `x86intrin.h`, etc.
+- The `BLOCK_SIZE` should be passed as a constexpr to the kernel, defined in the grid and launch parameters.
+- Use `triton.cdiv(n, BLOCK_SIZE)` to determine the number of blocks needed to cover `n` elements.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = libdevice.silu(x)
+    out = tl.to_float(torch.abs((x + silu)))
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Import libdevice
+import triton.language.extra.cuda as libdevice
+```
+
+Note: The `libdevice.silu` function is used instead of `torch.nn.functional.silu` because Triton does not support PyTorch functions directly in its kernels. You will need to implement the silence activation function if it's not available in `libdevice`. ```python
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = libdevice.silu(x)
+    out = tl.to_float(torch.abs((x + silu)))
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the `torch.abs((x + torch.nn.functional.silu(x)))` function. It uses the `libdevice.silu` function for the activation and performs the necessary operations in a loop to handle arbitrary tensor sizes. The `solution` function launches the kernel and returns the result. ```
+
+

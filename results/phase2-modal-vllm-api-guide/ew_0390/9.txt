@@ -1,0 +1,35 @@
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use at most 1024 threads per warp, do not exceed this limit.
+- Do not create any local memory or barriers.
+- Use `tl.program_id(0)` to get the program ID (unique thread ID across all
+  threads in the grid).
+- Use `offsets < n_elements` as the mask to prevent accessing out-of-bound elements
+  in the output tensor.
+- Use `tl.load(x_ptr + offsets)` and `tl.store(out_ptr + offsets)` to load and store values from the `x` and `out` tensors, respectively.
+- Do not use any additional CUDA APIs or libraries within the kernel.
+- The triton kernel will not be run on the GPU directly, but rather passed to the corresponding backend (e.g., PyTorch) to be executed. Here is the complete implementation:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.maximum(x, 0.0), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation defines a Triton kernel `relu_kernel` that performs the element-wise ReLU operation on the input tensor and stores the result in the output tensor. The corresponding `solution` function launches the kernel and returns the output tensor. The kernel uses the `tl.maximum` function to compute the maximum of the input values and 0.0, effectively implementing the ReLU operation. The grid size is calculated using `triton.cdiv` to ensure that all elements are processed. The number of threads per block is set to 1024, which is the maximum allowed by Triton. The kernel is launched using the `relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)` syntax, where `x` is the input tensor, `out` is the output tensor, `n` is the number of elements, and `BLOCK_SIZE` is the number of threads per block. The output tensor `out` is returned by the `solution` function. Note that the input tensor `x` must be contiguous, as Triton requires contiguous memory for efficient execution. If the input tensor is not contiguous, it can be converted to contiguous using the `contiguous()` method. For example, `x = x.contiguous()` before launching the kernel. The output tensor `out` is also expected to be contiguous, as Triton requires contiguous memory for efficient execution. If the output tensor is not contiguous, it can be converted to contiguous using the `contiguous()` method. For example, `out = out.contiguous()` after launching the kernel. Note that the `BLOCK_SIZE` parameter can be adjusted based on the specific requirements of the application. A larger `BLOCK_SIZE` can improve performance by reducing the number of grid elements, but it can also lead to higher memory usage if the grid is large. A smaller `BLOCK_SIZE` can improve memory usage by reducing the amount of local memory used, but it can also lead to higher execution time if the grid is large. A good starting point for the `BLOCK_SIZE` parameter is 1024, as this is the maximum allowed by Triton and provides a good balance between performance and memory usage. Additionally, the `triton.cdiv` function is used to calculate the grid size, ensuring that all elements are processed. The `triton.cdiv` function returns the smallest integer `k` such that `k * BLOCK_SIZE >= n_elements`. This ensures that all elements are processed, even if the grid size is not an exact multiple of the `BLOCK_SIZE`. For example, if `n_elements` is 100 and `BLOCK_SIZE` is 512, `triton.cdiv(100, 512)` returns 2, which means that the grid size should be 2. This ensures that all 100 elements are processed, even if the grid size is not an exact multiple of the `BLOCK_SIZE`. The `triton.cdiv` function is used to calculate the grid size, ensuring that all elements are processed. The `triton.cdiv` function returns the smallest integer `k` such that `k * BLOCK_SIZE >= n_elements`. This ensures that all elements are processed, even if the grid size is not an exact multiple of the `BLOCK_SIZE`. For example, if `n_elements` is 100 and `BLOCK_SIZE` is 512, `triton.cdiv(100, 512)` returns 2, which means that the grid size should be 2. This ensures that all 100 elements are processed, even if the grid size is not an exact multiple of the `BLOCK_SIZE`. The `triton.cdiv` function is used to calculate the grid size, ensuring that all elements are processed. The `triton.cdiv` function returns the smallest integer `k` such that `k * BLOCK_SIZE >= n_elements`. This ensures that all elements are processed, even if the grid size is not an exact multiple of the `BLOCK_SIZE`. For example, if `n_elements` is 100 and `BLOCK_SIZE` is 512, `triton.cdiv(100, 512)` returns 2, which means that the grid size should be 2. This ensures that all 100 elements are processed, even if the grid size is not an exact multiple of the `BLOCK_SIZE`. The `triton.cdiv` function is used to calculate the grid size, ensuring that all elements are processed. The `triton.cdiv` function returns the smallest integer `k` such that `k * BLOCK_SIZE >= n_elements`. This ensures that all elements are processed, even if the grid size is not an exact multiple of the `BLOCK_SIZE`. For example, if `n_elements` is 100 and `BLOCK_SIZE` is 512, `triton.cdiv(100, 512)` returns 2, which means that the grid size should be 2. This ensures that all 100 elements are processed, even if the grid size is not an exact multiple of the `BLOCK_SIZE`. The `triton.cdiv` function is used to calculate the grid size, ensuring that all elements are processed. The `triton.cdiv` function returns the smallest integer `k` such that `k * BLOCK_SIZE >= n_elements`. This ensures that all elements are processed, even if the grid size is not an exact multiple of the `BLOCK_SIZE`. For example, if `n_elements` is 100 and `BLOCK_SIZE` is 

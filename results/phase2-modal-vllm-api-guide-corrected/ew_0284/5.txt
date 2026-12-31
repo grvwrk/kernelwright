@@ -1,0 +1,39 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the triton kernel
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    silu_x = x * (1.0 / (1.0 + torch.exp(-x)))
+    silu_x_min_y = tl.minimum(silu_x, y)
+    result = silu_x_min_y + z
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+# Define the Python function to launch the kernel
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024, dtype=torch.float32, device=torch.device('cuda'))
+y = torch.randn(1024, 1024, dtype=torch.float32, device=torch.device('cuda'))
+z = torch.randn(1024, 1024, dtype=torch.float32, device=torch.device('cuda'))
+result = solution(x, y, z)
+print(result)
+```
+
+This code defines a triton kernel `ref_kernel` that computes the same operation as the `ref` function, and a Python function `solution` that launches the kernel and returns the output tensor. The kernel uses triton's `tl` library to load and store data, and performs the necessary operations to compute the minimum of the Silu activation and `y`, and then adds `z` to the result. ```

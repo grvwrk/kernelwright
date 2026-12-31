@@ -1,0 +1,33 @@
+- Remember that the index in `offsets` is 0-based. tl.arange will give you
+  indices from 0 to `BLOCK_SIZE-1`, and the actual data will be loaded from
+  `x_ptr + offsets`.
+- Use the `mask` variable to conditionally load and store values.
+- Remember that `tl.load` and `tl.store` mask out values that are out of the
+  bounds specified by `offsets` and `n_elements`. The mask is a bit mask where
+  each bit corresponds to whether the corresponding index is within the bounds.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    out = tl.maximum(-(x), y)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```

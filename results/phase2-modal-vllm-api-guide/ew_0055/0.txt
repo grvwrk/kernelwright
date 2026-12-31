@@ -1,0 +1,31 @@
+- Use `triton.cdiv(n, BLOCK_SIZE)` to divide scalar `n` by a compile-time constant `BLOCK_SIZE`.
+- Use `x = tl.load(x_ptr + offsets)` rather than `x = x_ptr[offsets]` inside the kernel, to ensure that `offsets` can go out of bounds without causing a segmentation fault. TL functions like `tl.load` and `tl.store` are not supported by PyTorch's JIT compiler.
+- Use `tl.program_id(0)` to get the program ID, which is used as the starting index for the current block.
+- Use `tl.arange(0, BLOCK_SIZE)` to generate a vector of integers from 0 to BLOCK_SIZE.
+- Use `mask = offsets < n_elements` to create a boolean mask for each element in `offsets` that is less than the total number of elements (`n_elements`).
+- Use `tl.store(out_ptr + offsets, value, mask=mask)` to store a value (`value`) into the output tensor (`out_ptr`) at the corresponding `offsets` position if the `mask` is True.
+- Do not use `triton.testing.assert_close(a, b)` outside of a testing script; use `tl.testing.assert_close(a, b)` inside the kernel to compare two tensors element-wise.
+- Use `triton.testing.assert_allclose(a, b)` outside of a testing script; use `tl.testing.assert_allclose(a, b)` inside the kernel to compare two tensors element-wise. TL functions like `assert` are not supported by PyTorch's JIT compiler.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    max_x = tl.maximum(x, -x)
+    result = tl.silu(max_x)
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_max_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

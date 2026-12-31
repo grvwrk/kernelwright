@@ -1,0 +1,56 @@
+- Do not use `tl.log`.
+- Do not use `tl.math.log`.
+
+Triton API guidance for launching the kernel: 
+- Use `triton.cdiv` to compute the grid size, e.g., `triton.cdiv(n, 1024)` gives the number of blocks needed for a grid of size 1024x1024.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_abs_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sig = libdevice.sigmoid(x)  # Use libdevice.tanh for tanh
+    relu = tl.maximum(sig, 0.0)
+    abs_relu = tl.abs(relu)
+    tl.store(out_ptr + offsets, abs_relu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_abs_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code block defines a Triton kernel `sigmoid_abs_relu_kernel` that implements the functionality described in the `ref` PyTorch function. The kernel first computes the sigmoid of the input, then applies ReLU to handle negative values, and finally computes the absolute value of the ReLU result. The kernel is launched with a grid size that depends on the number of elements in the input tensor. The `solution` function prepares the input tensor and calls the kernel to produce the output tensor. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def sigmoid_abs_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sig = libdevice.sigmoid(x)
+    relu = tl.maximum(sig, 0.0)
+    abs_relu = tl.abs(relu)
+    tl.store(out_ptr + offsets, abs_relu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_abs_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

@@ -1,0 +1,23 @@
+- Use `tl.arange` for indexing instead of `torch.arange`.
+- Define `BLOCK_SIZE` using `tl.constexpr`, and always specify `BLOCK_SIZE` in the launch kernel.
+- The kernel must be launched with `triton.cdiv(n, BLOCK_SIZE)` blocks. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def negate_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, -x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    negate_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

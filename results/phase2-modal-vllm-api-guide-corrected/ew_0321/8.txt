@@ -1,0 +1,39 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # ReLU
+    relu_value = tl.maximum(x, 0.0)
+    
+    # Square
+    square_value = relu_value * relu_value
+    
+    # tanh
+    tanh_value = libdevice.tanh(square_value)
+    
+    # GELU: 0.5 * (1.0 + tanh(0.5 * x))
+    gelu_value = 0.5 * (1.0 + tanh_value)
+    
+    tl.store(out_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Import libdevice for tanh
+from triton.language.extra.cuda import libdevice
+```
+
+This code defines a Triton kernel `gelu_kernel` that implements the PyTorch function `ref`. The kernel computes the GELU function, which is a combination of ReLU, squaring, and the hyperbolic tangent function. The results are stored in the `out` tensor, which is returned by the `solution` function. ``` ```

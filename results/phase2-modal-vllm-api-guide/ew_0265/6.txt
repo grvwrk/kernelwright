@@ -1,0 +1,41 @@
+- Do not use `triton.jit.scale`.
+- Use `tl.store` and `tl.load` for memory operations. You may need to mask the
+  loaded value with a mask for the areas where the point of interest is valid (e.g. where the index is less than `n_elements` when loading from `x_ptr`).
+- Use `tl.program_id` for parallel execution control.
+- Use `triton.cdiv` for the correct integer division which also rounds up. ```
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    # Square x
+    x_squared = x * x
+
+    # Minimum between x_squared and y
+    result = tl.minimum(x_squared, y)
+
+    # Multiply result by z
+    out = result * z
+
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

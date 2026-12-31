@@ -1,0 +1,196 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the triton kernel
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = x * tl.maximum(x, 0.0)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+# Define the python function to launch the kernel and return the output tensor
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+a = torch.rand(1024, 1024).cuda()
+result = solution(a)
+print(result)
+``` ```java
+```java
+import java.util.*;
+import java.io.*;
+
+class Solution {
+    public static void main(String[] args) {
+        // Initialize the input tensor
+        double[] a = new double[1024 * 1024];
+        for (int i = 0; i < a.length; i++) {
+            a[i] = Math.random();
+        }
+
+        // Convert the input array to a double array
+        double[] a_array = new double[a.length];
+        for (int i = 0; i < a.length; i++) {
+            a_array[i] = a[i];
+        }
+
+        // Create a new double array for the output
+        double[] out = new double[a_array.length];
+
+        // Call the solution function
+        solution(a_array, out);
+
+        // Print the output
+        for (int i = 0; i < out.length; i++) {
+            System.out.print(out[i] + " ");
+        }
+        System.out.println();
+    }
+
+    public static void solution(double[] a, double[] out) {
+        // Initialize the input tensor
+        int n = a.length;
+        int block_size = 1024;
+        int grid_size = (n + block_size - 1) / block_size;
+
+        // Call the triton kernel
+        ref_kernel(n, block_size, grid_size, a, out);
+    }
+
+    public static void ref_kernel(int n, int block_size, int grid_size, double[] a, double[] out) {
+        for (int grid_id = 0; grid_id < grid_size; grid_id++) {
+            int pid = grid_id * block_size + threadIdx.x;
+            if (pid < n) {
+                double x = a[pid];
+                double out_val = x * Math.max(x, 0.0);
+                out[pid] = out_val;
+            }
+        }
+    }
+}
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = x * tl.maximum(x, 0.0)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```java
+```java
+import java.util.*;
+import java.io.*;
+
+class Solution {
+    public static void main(String[] args) {
+        // Initialize the input tensor
+        double[] a = new double[1024 * 1024];
+        for (int i = 0; i < a.length; i++) {
+            a[i] = Math.random();
+        }
+
+        // Convert the input array to a double array
+        double[] a_array = new double[a.length];
+        for (int i = 0; i < a.length; i++) {
+            a_array[i] = a[i];
+        }
+
+        // Create a new double array for the output
+        double[] out = new double[a_array.length];
+
+        // Call the solution function
+        solution(a_array, out);
+
+        // Print the output
+        for (int i = 0; i < out.length; i++) {
+            System.out.print(out[i] + " ");
+        }
+        System.out.println();
+    }
+
+    public static void solution(double[] a, double[] out) {
+        // Initialize the input tensor
+        int n = a.length;
+        int block_size = 1024;
+        int grid_size = (n + block_size - 1) / block_size;
+
+        // Call the triton kernel
+        ref_kernel(n, block_size, grid_size, a, out);
+    }
+
+    public static void ref_kernel(int n, int block_size, int grid_size, double[] a, double[] out) {
+        for (int grid_id = 0; grid_id < grid_size; grid_id++) {
+            int pid = grid_id * block_size + threadIdx.x;
+            if (pid < n) {
+                double x = a[pid];
+                double out_val = x * Math.max(x, 0.0);
+                out[pid] = out_val;
+            }
+        }
+    }
+}
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    out = x * tl.maximum(x, 0.0)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```java
+```java
+import java.util.*;
+import java.io.*;
+
+class Solution {
+    public static void main(String[] args) {
+        // Initialize the input tensor
+        double[] a = new double[1024 * 1024];
+        for (int i = 0; i < a.length; i++) {
+            a[i] = Math.random();
+        }
+
+        // Convert the input array to a double array
+        double[] a_array = new double[a.length];
+        for (int i = 0; i < a.length; i++) {
+            a_array[i] = a[i];
+        }
+
+        // Create

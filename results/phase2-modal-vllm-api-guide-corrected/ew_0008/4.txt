@@ -1,0 +1,35 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, row_blocks: tl.constexpr, col_blocks: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    r, c = pid // col_blocks, pid % col_blocks
+    offsets_r = r * col_blocks + tl.arange(0, col_blocks)
+    offsets_c = c * row_blocks + tl.arange(0, row_blocks)
+    
+    x = tl.load(x_ptr + offsets_c, mask=offsets_c < x.numel())
+    y = tl.load(y_ptr + offsets_r, mask=offsets_r < y.numel())
+    
+    abs_x = x * x
+    sigmoid_y = 1.0 / (1.0 + tl.exp(-y))
+    out = tl.minimum(abs_x, sigmoid_y)
+    
+    tl.store(out_ptr + offsets_c * row_blocks + offsets_r, out, mask=tl.min(offsets_c, offsets_r) < out.numel())
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    rows, cols = x.shape
+    assert rows % row_blocks == 0 and cols % col_blocks == 0
+    grid = (triton.cdiv(rows, row_blocks), triton.cdiv(cols, col_blocks))
+    ref_kernel[grid](x, y, out, row_blocks=row_blocks, col_blocks=col_blocks, BLOCK_SIZE=256)
+    return out
+``` ```
+
+
+
+In this implementation, the `ref_kernel` is designed to handle the computation of the `ref` function in Triton. It is launched with grid dimensions that accommodate the sizes of the input tensors `x` and `y`. The kernel calculates the absolute value squared of each element in `x` and applies the sigmoid function to each element in `y`. It then takes the minimum of these two values and stores the result in the output tensor `out`. The `solution` function ensures that the input tensors are contiguous and launches the appropriate number of blocks based on the specified row and column blocks. ``` ```

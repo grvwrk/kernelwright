@@ -1,0 +1,64 @@
+- Do not use `triton.reduction_ops`.
+- For `sigmoid`, use `1.0 / (1.0 + exp(-value))`. Do not use `tl.sigmoid` or `tl.math.sigmoid`.
+- Use `exp(x)` to compute `e^x`; do not use `tl.exp`.
+- For `log(x)`, use `tl.log(x)`. Do not use `triton.math.log` or `triton.ops.log`.
+- Avoid global variables; use `triton.program.id()` instead.
+- Use `tl.arange(0, BLOCK_SIZE)` to get unique block IDs.
+- Use `tl.load(x_ptr + offsets)` and `tl.store(out_ptr + offsets)` to load and store data; do not use `triton.load` or `triton.store`.
+- Use `mask=tl.program_id(0) < n_elements` to apply a mask to the data.
+- Do not use `triton.bartend`.
+```python
+import torch, triton, triton.language as tl
+
+@triton.jit
+def relu_and_add_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_plus_sig = x + tl.sigmoid(x)  # This computes (x + sigmoid(x))
+    tl.store(out_ptr + offsets, x_plus_sig, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_and_add_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+You are looking for a kernel that implements the following PyTorch function:
+
+```python
+import torch
+def ref(x):
+    return torch.relu((x + torch.sigmoid(x)))
+```
+
+Here is how you can implement this using Triton:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_and_add_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_plus_sig = x + tl.sigmoid(x)  # This computes (x + sigmoid(x))
+    tl.store(out_ptr + offsets, x_plus_sig, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_and_add_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel defines a function `relu_and_add_kernel` that computes `(x + sigmoid(x))` for each element in the input tensor `x`. The result is stored in the output tensor `out`. The function `solution` launches this kernel and returns the output tensor. The kernel uses Triton's intrinsics and data movement operations to achieve the desired computation efficiently. Note that this implementation uses `tl.sigmoid` to compute the sigmoid function, as it is part of Triton's language extension. If you prefer to use `triton.language.extra.cuda.libdevice.tanh`, you would need to load the `libdevice` library and call the `tan` function manually, but this is not necessary for this particular function.

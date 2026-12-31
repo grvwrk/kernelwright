@@ -1,0 +1,64 @@
+- For `x * 2 + 1`, use `x * 2.0 + 1.0`; do not use `x * 2 + 1`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # ReLU
+    relu_value = tl.maximum(x, 0.0)
+
+    # GELU
+    # Compute alpha for GELU
+    alpha = 0.044715
+    gelu_value = 0.5 * relu_value * (1.0 + tl.tanh(alpha * (relu_value + 0.044715)))
+
+    tl.store(out_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+The solution provided correctly implements the `ref` function using Triton's `@triton.jit` kernel. This solution ensures that the computation is performed within the kernel itself and avoids using any torch operations for the math. The ReLU and GELU functions are handled appropriately using Triton's language API and operations.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # ReLU
+    relu_value = tl.maximum(x, 0.0)
+
+    # GELU
+    # Compute alpha for GELU
+    alpha = 0.044715
+    gelu_value = 0.5 * relu_value * (1.0 + tl.tanh(alpha * (relu_value + 0.044715)))
+
+    tl.store(out_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```

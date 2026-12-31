@@ -1,0 +1,62 @@
+- For sigmoid, use `triton.language.extra.cuda.sigmoid(value)`; do not use
+  `tl.math.sigmoid` or `tl.sigmoid`.
+- For gelu, use `triton.language.extra.cuda.gelu(value)`; do not use
+  `triton.math.gelu` or `tl.gelu`.
+```python
+import torch
+import triton
+import triton.language.extra.cuda as libdevice
+import triton.language as tl
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu_value = libdevice.gelu(x)
+    sigmoid_value = libdevice.sigmoid(x)
+    tl.store(out_ptr + offsets, gelu_value + sigmoid_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Here's the implementation of the `ref` function using Triton:
+
+```python
+import torch
+import triton
+import triton.language.extra.cuda as libdevice
+import triton.language as tl
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    gelu_value = libdevice.gelu(x)
+    sigmoid_value = libdevice.sigmoid(x)
+
+    # Combine the results
+    out_value = gelu_value + sigmoid_value
+
+    tl.store(out_ptr + offsets, out_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel calculates the sum of Gaussian error function (GELU) and sigmoid for each element in the input tensor `x` and stores the result in the output tensor `out`. The function `solution` launches this kernel and returns the output tensor. Note that this implementation uses the CUDA library functions for GELU and sigmoid, rather than the Triton equivalents.

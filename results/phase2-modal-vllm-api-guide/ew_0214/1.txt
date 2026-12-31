@@ -1,0 +1,185 @@
+- For sigmoid, use the exponential function included in `triton.language.math` and
+  the logistic function included in `triton.language.extra.cuda`. Do not use the
+  sigmoid function from `triton.language.math` or `triton.language.extra.cuda`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_relu_square_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # ReLU
+    relu_res = tl.maximum(x, 0.0)
+    
+    # Sigmoid
+    sigm_res = 1.0 / (1.0 + tl.exp(-relu_res))
+    
+    # Square
+    squared_res = relu_res * relu_res
+    
+    tl.store(out_ptr + offsets, sigm_res * squared_res, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_relu_square_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Relu
+    relu_output = tl.maximum(x, 0.0)
+    
+    # Sigmoid
+    sigm_output = 1.0 / (1.0 + tl.exp(-relu_output))
+    
+    # Abs
+    abs_val = tl.abs(sigm_output)
+    
+    # Square
+    sq_val = abs_val * abs_val
+    
+    tl.store(out_ptr + offsets, sq_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # abs(ReLU(x))
+    abs_relu = tl.abs(tl.maximum(x, 0.0))
+    
+    # abs(sig(x))
+    sigm_x = 1.0 / (1.0 + tl.exp(-abs_relu))
+    abs_sigm_x = tl.abs(sigm_x)
+    
+    # abs(abs(ReLU(x)) * abs(sig(x)))^2
+    squared = abs_relu * abs_sigm_x
+    sq_val = squared * squared
+    
+    tl.store(out_ptr + offsets, sq_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # abs(ReLU(x))
+    abs_relu = tl.abs(tl.maximum(x, 0.0))
+    
+    # abs(sig(x))
+    sigm_x = 1.0 / (1.0 + tl.exp(-abs_relu))
+    abs_sigm_x = tl.abs(sigm_x)
+    
+    # abs(abs(ReLU(x)) * abs(sig(x)))^2
+    squared = abs_relu * abs_sigm_x
+    sq_val = squared * squared
+    
+    tl.store(out_ptr + offsets, sq_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # abs(ReLU(x))
+    abs_relu = tl.abs(tl.maximum(x, 0.0))
+    
+    # abs(sig(x))
+    sigm_x = 1.0 / (1.0 + tl.exp(-abs_relu))
+    abs_sigm_x = tl.abs(sigm_x)
+    
+    # abs(abs(ReLU(x)) * abs(sig(x)))^2
+    squared = abs_relu * abs_sigm_x
+    sq_val = squared * squared
+    
+    tl.store(out_ptr + offsets, sq_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # abs(ReLU(x))
+    abs_relu = tl.abs(tl.maximum(x, 0.0))
+    
+    # abs(sig(x))
+    sigm_x = 1.0 / (1.0 + tl.exp(-abs_relu))
+    abs_sigm_x = tl.abs(sigm_x)
+    
+    # abs(abs(ReLU(x)) * abs(sig(x)))^2
+    squared = abs_relu *

@@ -1,0 +1,155 @@
+- `tl.load` and `tl.store` can only be used to load/store from/to memory addresses that are multiples of the block size (8 bytes in this case).
+- For horizontal reductions, use `tl.scan` for prefix sum and `tl.reduction` for other reductions.
+- For floating-point precision, use `tl.float32` type.
+- For integer precision, use `tl.int32` type.
+- Converting data types, use `tl.cast`, e.g., `tl.cast(tl.float32(x), tl.int32)`
+- Use `tl.arange`, `tl.max`, and `tl.min` to get the range and bounds.
+- Blazing fast memory copy can be done with `tl.copy(a_ptr, b_ptr, n_elements)`, you can ignore this for now though as your kernel will not require it.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    # Load the elements from the input pointer
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute the result (x - -(x)) and store to the output pointer
+    out = tl.store(out_ptr + offsets, x - -(x), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    # Load the elements from the input pointer
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute the result (x - -(x)) and store to the output pointer
+    out = tl.store(out_ptr + offsets, x - -(x), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    # Load the elements from the input pointer
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute the result (x - -(x)) and store to the output pointer
+    out = tl.store(out_ptr + offsets, x - -(x), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    # Load the elements from the input pointer
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute the result (x - -(x)) and store to the output pointer
+    out = tl.store(out_ptr + offsets, x - -(x), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    # Load the elements from the input pointer
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute the result (x - -(x)) and store to the output pointer
+    out = tl.store(out_ptr + offsets, x - -(x), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    # Load the elements from the input pointer
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute the result (x - -(x)) and store to the output pointer
+    out = tl.store(out_ptr + offsets, x - -(x), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    # Load the elements from the input pointer
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute the result (x - -(x)) and store to the output pointer
+    out = tl.store(out_ptr + offsets, x - -(x), mask=mask)
+

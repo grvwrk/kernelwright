@@ -1,0 +1,42 @@
+- Do not use `torch.empty()`, `torch.full()`, `torch.rand()`, etc. Instead use
+  `triton.empty()` and `triton.full()`. Use the `device` argument to specify the
+  device, and the `dtype` argument to specify the data type. For example,
+  `triton.empty((N, M), dtype=torch.float32, device=x.device)`.
+- Do not use `torch.Tensor`, use `triton.Tensor`.
+- Do not use `torch.nn.functional`, use triton ops.
+- Use `bool(x)` for boolean operations.
+- Use `triton.bool(x)` for boolean operations.
+- Use `triton.tensor.check_shape(x, y)` to check the shape compatibility of two tensors.
+- Use `triton.tensor.iota(x, dtype, device)` to create an iota tensor of shape x with dtype and device.
+
+The triton kernel should have the same domain and execution pattern as the torch implementation of the function.
+```pythonpython
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    x_relu_squared = tl.maximum(x, 0.0) * tl.maximum(x, 0.0)
+    x_relu_squared_square = x_relu_squared * x_relu_squared
+    output = tl.where(x_relu_squared_square < y, x_relu_squared_square * z, y * z)
+    tl.store(out_ptr + offsets, output, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```

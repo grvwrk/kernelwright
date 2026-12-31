@@ -1,0 +1,50 @@
+- Do not use `torch.math` or `torch.cuda`.
+
+Triton API guidance for launching:
+- Use `triton.cdiv` to calculate the grid size since triton programs have
+  explicit blockDim and gridDim
+- Use `tl.program_id` to calculate the index of each thread
+- Use `tl.arange` to create a list of indices for each thread
+- Use `tl.load` to load data from global memory to local memory
+- Use `tl.store` to save data from local memory back to global memory
+- Use `mask` to apply masks to data
+- Use `tl.constexpr` to define compile-time constant values
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Calculate sigmoid(y) using bit-manipulation
+    y_bits = y.as_tensor().bitwise_right_shift(y.as_tensor().bitwise_and(0x3f).ne(0).bitwise_xor(1))
+    y_sigmoid = (y_bits * (y_bits + 1)).bitwise_right_shift(1)
+    
+    # Calculate minimum(x, sigmoid(y))
+    min_value = tl.minimum(x, y_sigmoid)
+    
+    # Calculate output
+    ref_output = min_value - z
+    
+    # Store the result
+    tl.store(out_ptr + offsets, ref_output, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This solution defines a Triton kernel that implements the `ref` function using bit-manipulation for the sigmoid and minimum operations. The `solution` function launches the kernel and returns the output tensor. ```

@@ -1,0 +1,66 @@
+Triton API guidance for `solution`:
+- Use `torch.empty_like()` to allocate output tensor `out` of shape.
+  `(rows, cols)`.
+- Use `triton.cdiv()` to compute the grid size for a 1D launch, given the
+  number of elements `n`.
+- Use `tl.program_id()` to get the program ID for the current warp.
+- Use `tl.arange()` to generate offsets within the warp.
+- Use mask operations (`mask=tl.program_id(0) < n_elements`) to handle
+  overlapping warp IDs beyond the number of elements.
+- Use `tl.store()` to store the result back into memory at the proper offset.
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def gelu_and_negate_kernel(input_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    input_value = tl.load(input_ptr + offsets, mask=mask)
+    gelu_value = libdevice.gelu(input_value)
+    negated_value = -input_value
+    output_value = gelu_value + negated_value
+    tl.store(output_ptr + offsets, output_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_and_negate_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+To implement the `ref` function using Triton, you can follow the guidance provided in the comments. Below is the complete implementation:
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def gelu_and_negate_kernel(input_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    input_value = tl.load(input_ptr + offsets, mask=mask)
+    gelu_value = libdevice.gelu(input_value)
+    negated_value = -input_value
+    output_value = gelu_value + negated_value
+    tl.store(output_ptr + offsets, output_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_and_negate_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation defines a Triton kernel `gelu_and_negate_kernel` that computes the Gelu function for each element in the input tensor and then negates it. The result is stored in the output tensor. The `solution` function launches this kernel and returns the output tensor. Note that the input tensor `x` is assumed to be contiguous, and the output tensor `out` is allocated with the same shape as `x`.

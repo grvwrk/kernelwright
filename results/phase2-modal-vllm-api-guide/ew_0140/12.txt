@@ -1,0 +1,161 @@
+- Functions like `tanh`, `max`, `mul`, and `add` are already available in Triton, so
+  do not use PyTorch operations or `triton.ops` for these.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Implement ref(x) = silu(relu(x))
+    # Use silu(x) = x * tanh(x)
+    # Use relu(x) = max(x, 0.0)
+    # x_ptr + offsets is the input tensor
+    # out_ptr + offsets is the output tensor
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Implement ref(x) = silu(relu(x))
+    # Use silu(x) = x * tanh(x)
+    # Use relu(x) = max(x, 0.0)
+    # x_ptr + offsets is the input tensor
+    # out_ptr + offsets is the output tensor
+    relu = tl.maximum(x, 0.0)
+    tanh = libdevice.tanh(relu)
+    out = tl.mul(relu, tanh)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Implement ref(x) = silu(relu(x))
+    # Use silu(x) = x * tanh(x)
+    # Use relu(x) = max(x, 0.0)
+    # x_ptr + offsets is the input tensor
+    # out_ptr + offsets is the output tensor
+    relu = tl.maximum(x, 0.0)
+    tanh = libdevice.tanh(relu)
+    out = tl.mul(relu, tanh)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Implement ref(x) = silu(relu(x))
+    # Use silu(x) = x * tanh(x)
+    # Use relu(x) = max(x, 0.0)
+    # x_ptr + offsets is the input tensor
+    # out_ptr + offsets is the output tensor
+    relu = tl.maximum(x, 0.0)
+    tanh = libdevice.tanh(relu)
+    out = tl.mul(relu, tanh)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Implement ref(x) = silu(relu(x))
+    # Use silu(x) = x * tanh(x)
+    # Use relu(x) = max(x, 0.0)
+    # x_ptr + offsets is the input tensor
+    # out_ptr + offsets is the output tensor
+    relu = tl.maximum(x, 0.0)
+    tanh = libdevice.tanh(relu)
+    out = tl.mul(relu, tanh)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Implement ref(x) = silu(relu(x))
+    # Use silu(x) = x * tanh(x)
+    # Use relu(x) = max(x, 0.0)
+    # x_ptr + offsets is the input tensor
+    # out_ptr + offsets is the output tensor
+    relu = tl.maximum(x, 0.0)
+    tanh = libdevice

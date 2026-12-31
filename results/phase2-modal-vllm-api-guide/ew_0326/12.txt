@@ -1,0 +1,64 @@
+- Floating-point numbers default to single precision; do not use `float64` or `float128`
+
+Triton the way:
+- The kernel must operate on float32 tensors
+- The kernel must handle arbitrary shape tensors
+- The kernel must be launched by the `solution` function
+- The kernel must return the output tensor
+- The kernel must be as efficient as possible The \(\texttt{ref}\) function in PyTorch involves element-wise multiplication, a negative scaling factor, and a ReLU operation. Below is the Triton kernel that implements this function, along with the Python function `solution` that launches the kernel and returns the output tensor.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    scaled_x = x * y
+    neg_scaled_x = -scaled_x
+    relu_result = tl.maximum(neg_scaled_x, 0.0)
+    tl.store(out_ptr + offsets, relu_result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = triton.cdiv(n, 1024)
+    ref_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), out_ptr=out.data_ptr(), n_elements=n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(5, 5, device='cuda')
+y = torch.randn(5, 5, device='cuda')
+result = solution(x, y)
+print(result)
+```
+
+### Explanation:
+- **Kernel (`ref_kernel`)**:
+  - **Inputs**: `x_ptr`, `y_ptr`, `out_ptr`, `n_elements`, `BLOCK_SIZE`.
+  - **Output**: `out_ptr`.
+  - **Logic**:
+    - Load elements from `x` and `y` tensors.
+    - Scale `x` by `y` to get `scaled_x`.
+    - Negate `scaled_x` to get `neg_scaled_x`.
+    - Apply ReLU: `relu_result = tl.maximum(neg_scaled_x, 0.0)`.
+    - Store the result in `out`.
+
+- **Solution Function (`solution`)**:
+  - **Inputs**: `x`, `y` (input tensors).
+  - **Output**: `out` (output tensor).
+  - **Logic**:
+    - Convert input tensors to contiguous memory.
+    - Allocate an output tensor of the same shape as `x`.
+    - Determine the number of elements `n` in the tensors.
+    - Launch the `ref_kernel` with appropriate grid dimensions.
+    - Return the output tensor `out`.
+
+This approach ensures that the computation is efficient and leverages the power of Triton to handle arbitrary-shaped tensors. The use of `tl.maximum` for the ReLU operation is optimal for this particular function.

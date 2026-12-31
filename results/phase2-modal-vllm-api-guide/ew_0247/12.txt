@@ -1,0 +1,55 @@
+- Functions like `tanh`, `max`, `square`, and `relu` are already available in Triton, so you don't need to special-case them the way you did with `torch.sigmoid`.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    z = extra.libdevice.tanh(x)
+    y = (tl.sigmoid(x) - x)
+    tl.store(out_ptr + offsets, torch.abs(z - y), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+The solution function `solution` takes a float32 cuda tensor `x` of shape (rows, cols), launches the `ref_kernel` which computes the same output as the `ref` function, and returns the output tensor. The grid size is calculated using `triton.cdiv` to ensure the kernel is launched with the smallest possible grid size while still covering all elements of the input tensor. ```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as extra
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    z = extra.libdevice.tanh(x)
+    y = (tl.sigmoid(x) - x)
+    tl.store(out_ptr + offsets, torch.abs(z - y), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+To summarize, the `ref_kernel` is defined to compute the same logic as the `ref` function. The `solution` function takes a tensor, launches the kernel, and returns the result. The grid size is calculated to ensure all elements are covered. The use of `extra.libdevice.tanh` and custom math operations is as per the requirements. ```python
+```

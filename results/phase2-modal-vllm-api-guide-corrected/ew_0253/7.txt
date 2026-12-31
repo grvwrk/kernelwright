@@ -1,0 +1,61 @@
+ Certainly! Below is the Triton kernel implementation for the `ref` function, which is a sigmoid applied to the minimum of the absolute values of `x` and `y`.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    # Load values from x and y
+    x_val = tl.load(x_ptr + offsets, mask=mask)
+    y_val = tl.load(y_ptr + offsets, mask=mask)
+
+    # Calculate the minimum of absolute values
+    min_abs_val = tl.minimum(tl.abs(x_val), tl.abs(y_val))
+
+    # Apply sigmoid to the minimum absolute value
+    sigmoid_val = 1.0 / (1.0 + tl.exp(-min_abs_val))
+
+    # Store the result
+    tl.store(out_ptr + offsets, sigmoid_val, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+
+    # Calculate the number of elements
+    n = x.numel()
+
+    # Define the grid size (1024 elements per block)
+    grid = (triton.cdiv(n, 1024),)
+
+    # Launch the kernel
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+
+    return out
+```
+
+### Explanation:
+- **Kernel Definition (`ref_kernel`)**:
+  - `pid` is the program ID, which is used to calculate the offset for each block.
+  - `offsets` is the starting index for each block.
+  - `mask` is used to handle out-of-bounds accesses.
+  - `x_val` and `y_val` are loaded from the input tensors using `tl.load`.
+  - `tl.minimum` is used to find the minimum of the absolute values of `x_val` and `y_val`.
+  - `1.0 / (1.0 + tl.exp(-min_abs_val))` computes the sigmoid of the minimum absolute value.
+  - The result is stored back in the output tensor using `tl.store`.
+
+- **Launch Function (`solution`)**:
+  - The input tensors `x` and `y` are loaded into contiguous memory using `.contiguous()`.
+  - The output tensor `out` is initialized with the same shape as `x` using `torch.empty_like(x)`.
+  - The number of elements `n` is calculated using `x.numel()`.
+  - The grid dimensions are set to `(triton.cdiv(n, 1024),)` to ensure each block processes 1024 elements.
+  - The kernel is launched with the specified grid and block sizes.
+
+This implementation should work for any input tensors of arbitrary sizes. Adjust the `BLOCK_SIZE` as needed to optimize performance.

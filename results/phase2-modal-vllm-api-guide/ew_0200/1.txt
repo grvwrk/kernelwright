@@ -1,0 +1,67 @@
+- Do not use `triton.math`.
+- Do not use `torch.empty()`, `torch.cuda.empty_like()`.
+- Do not use `torch.tensor()`, `torch.cuda.tensor()`.
+- Do not use `torch.randn()`, `torch.cuda.randn()`.
+- Do not use `torch.rand()`, `torch.cuda.rand()`.
+- Do not use `torch.rand_like()`, `torch.cuda.rand_like()`.
+- Do not use `torch.arange()`, `torch.cuda.arange()`.
+- Do not use `torch.arange_like()`, `torch.cuda.arange_like()`.
+- Do not use `torch.zeros()`, `torch.cuda.zeros()`.
+- Do not use `torch.zeros_like()`, `torch.cuda.zeros_like()`.
+- Do not use `torch.ones()`, `torch.cuda.ones()`.
+- Do not use `torch.ones_like()`, `torch.cuda.ones_like()`.
+- Do not use `torch.clamp()`, `torch.cuda.clamp()`.
+- Do not use `torch.clamp_min()`, `torch.cuda.clamp_min()`.
+- Do not use `torch.clamp_max()`, `torch.cuda.clamp_max()`.
+- Do not use `torch.max()`, `torch.cuda.max()`.
+- Do not use `torch.min()`, `torch.cuda.min()`.
+- Do not use `torch.sum()`, `torch.cuda.sum()`.
+- Do not use `torch.prod()`, `torch.cuda.prod()`.
+- Do not use `torch.amin()`, `torch.cuda.amin()`.
+- Do not use `torch.amax()`, `torch.cuda.amax()`.
+- Do not use `torch.mean()`, `torch.cuda.mean()`.
+- Do not use `torch.var()`, `torch.cuda.var()`.
+- Do not use `torch.std()`, `torch.cuda.std()`.
+- Do not use `torch.var_mean()`, `torch.cuda.var_mean()`.
+- Do not use `torch.std_mean()`, `torch.cuda.std_mean()`.
+- Do not use `torch.norm()`, `torch.cuda.norm()`.
+- Do not use `torch.norm_()`, `torch.cuda.norm_()`.
+- Do not use `torch.linalg.norm()`, `torch.cuda.linalg.norm()`.
+- Do not use `torch.linalg.vector_norm()`, `torch.cuda.linalg.vector_norm()`.
+- Do not use `torch.linalg.matrix_norm()`, `torch.cuda.linalg.matrix_norm()`.
+- Do not use `torch.linalg.norm_()`, `torch.cuda.linalg.norm_()`.
+- Do not use `torch.linalg.vector_norm_()`, `torch.cuda.linalg.vector_norm_()`.
+- Do not use `torch.linalg.matrix_norm_()`, `torch.cuda.linalg.matrix_norm_()`.
+- Do not use `torch.linalg.norm()` with a `p` parameter, `torch.cuda.linalg.norm()` with a `p` parameter.
+- Do not use `torch.linalg.vector_norm()` with a `p` parameter, `torch.cuda.linalg.vector_norm()` with a `p` parameter.
+- Do not use `torch.linalg.matrix_norm()` with a `p` parameter, `torch.cuda.linalg.matrix_norm()` with a `p` parameter.
+- Do not use `torch.linalg.norm()` with a `p` parameter, `torch.cuda.linalg.norm()` with a `p` parameter.
+- Do not use `torch.linalg.vector_norm()` with a `p` parameter, `torch.cuda.linalg.vector_norm()` with a `p` parameter.
+- Do not use `torch.linalg.matrix_norm()` with a `p` parameter, `torch.cuda.linalg.matrix_norm()` with a `p` parameter.
+- Do not use `torch.linalg.norm()` with a `p` parameter, `torch.cuda.linalg.norm()` with a `p` parameter.
+- Do not use `torch.linalg.vector_norm()` with a `p` parameter, `torch.cuda.linalg.vector_norm()` with a `p` parameter.
+- Do not use `torch.linalg.matrix_norm()` with a `p` parameter, `torch.cuda.linalg.matrix_norm()` with a `p` parameter.
+- Do not use `torch.linalg.norm()` with a `p` parameter, `torch.cuda.linalg.norm()` with a `p` parameter.
+- Do not use `torch.linalg.vector_norm()` with a `p` parameter, `torch.cuda.linalg.vector_norm()` with a `p` parameter.
+- Do not use `torch.linalg.matrix_norm()` with a `p` parameter, `torch.cuda.linalg.matrix_norm()` with a `p` parameter.
+- Do not use `torch.linalg.norm()` with a `p` parameter, `torch.cuda.linalg.norm()` with a `p` parameter.
+- Do not use `torch.linalg.vector_norm()` with a `p` parameter, `torch.cuda.linalg.vector_norm()` with a `p` parameter.
+- Do not use `torch.linalg.matrix_norm()` with a `p` parameter, `torch.cuda.linalg.matrix_norm()` with a `p` parameter.
+- Do not use `torch.linalg.norm()` with a `p` parameter, `torch.cuda.linalg.norm()` with a `p` parameter.
+- Do not use `torch.linalg.vector_norm()` with a `p` parameter, `torch.cuda.linalg.vector_norm()` with a `p` parameter.
+- Do not use `torch.linalg.matrix_norm()` with a `p` parameter, `torch.cuda.linalg.matrix_norm()` with a `p` parameter.
+- Do not use `torch.linalg.norm()` with a `p` parameter, `torch.cuda.linalg.norm()` with a `p` parameter.
+- Do not use `torch.linalg.vector_norm()` with a `p` parameter, `torch.cuda.linalg.vector_norm()` with a `p` parameter.
+- Do not use `torch.linalg.matrix_norm()` with a `p` parameter, `torch.cuda.linalg.matrix_norm()` with a `p` parameter.
+- Do not use `torch.linalg.norm()` with a `p` parameter, `torch.cuda.linalg.norm()` with a `p` parameter.
+- Do not use `torch.linalg.vector_norm()` with a `p` parameter, `torch.cuda.linalg.vector_norm()` with a `p` parameter.
+- Do not use `torch.linalg.matrix_norm()` with a `p` parameter, `torch.cuda.linalg.matrix_norm()` with a `p` parameter.
+- Do not use `torch.linalg.norm()` with a `p` parameter, `torch.cuda.linalg.norm()` with a `p` parameter.
+- Do not use `torch.linalg.vector_norm()` with a `p` parameter, `torch.cuda.linalg.vector_norm()` with a `p` parameter.
+- Do not use `torch.linalg.matrix_norm()` with a `p` parameter, `torch.cuda.linalg.matrix_norm()` with a `p` parameter.
+- Do not use `torch.linalg.norm()` with a `p` parameter, `torch.cuda.linalg.norm()` with a `p` parameter.
+- Do not use `torch.linalg.vector_norm()` with a `p` parameter, `torch.cuda.linalg.vector_norm()` with a `p` parameter.
+- Do not use `torch.linalg.matrix_norm()` with a `p` parameter, `torch.cuda.linalg.matrix_norm()` with a `p` parameter.
+- Do not use `torch.linalg.norm()` with a `p` parameter, `torch.cuda.linalg.norm()` with a `p` parameter.
+- Do not use `torch.linalg.vector_norm()` with a `p` parameter, `torch.cuda.linalg.vector_norm()` with a `p` parameter.
+- Do not use `torch.linalg

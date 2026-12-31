@@ -1,0 +1,81 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute x * x
+    squared_x = x * x
+    
+    # Compute alpha and beta
+    alpha = 0.044715
+    beta = 0.034803
+    gamma = 1.0
+    delta = 0.001
+    
+    # Compute tanh(alpha * x * x + beta * x + gamma)
+    tanh_value = tl.maximum(tl.minimum(alpha * squared_x + beta * x + gamma, 1.0), -1.0)
+    tanh_value = libdevice.tanh(tanh_value)
+    
+    # Compute tanh(x * x) * tanh(alpha * x * x + beta * x + gamma)
+    tanh_x_squared = tl.tanh(squared_x)
+    result = tanh_x_squared * tanh_value
+    
+    tl.store(output_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, output, n, BLOCK_SIZE=1024)
+    return output
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute x * x
+    squared_x = x * x
+    
+    # Compute alpha and beta
+    alpha = 0.044715
+    beta = 0.034803
+    gamma = 1.0
+    delta = 0.001
+    
+    # Compute tanh(alpha * x * x + beta * x + gamma)
+    tanh_value = tl.maximum(tl.minimum(alpha * squared_x + beta * x + gamma, 1.0), -1.0)
+    tanh_value = libdevice.tanh(tanh_value)
+    
+    # Compute tanh(x * x) * tanh(alpha * x * x + beta * x + gamma)
+    tanh_x_squared = tl.tanh(squared_x)
+    result = tanh_x_squared * tanh_value
+    
+    # Compute the maximum of x, the minimum of x, and the tanh result
+    output = tl.maximum(tl.minimum(x, result), x)
+    
+    tl.store(output_ptr + offsets, output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, output, n, BLOCK_SIZE=1024)
+    return output
+``` ```

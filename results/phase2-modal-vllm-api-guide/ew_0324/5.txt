@@ -1,0 +1,48 @@
+- `strict_packing=True` and `aligned_tensors=True` inside the kernel definition.
+- For complex operations, such as dividing a value by another value, use `value / other_value`.
+- Use the same layout as `torch.sigmoid`, i.e., `x - x ** 2` on the left, and then apply the sigmoid on the result.
+- Do not use any CUDA-specific functions like `cuda_sigmoid`, `cuda_relu`, etc.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libcuda
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sig = xc = x - x ** 2
+    sig = libcuda.sigmoid(sig)
+    tl.store(out_ptr + offsets, sig, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    xc = x - x ** 2
+    sig = libcuda.sigmoid(xc)
+    tl.store(out_ptr + offsets, sig, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+`````````

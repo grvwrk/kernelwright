@@ -1,0 +1,55 @@
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute Gelu(x)
+    gelu_value = 0.5 * x * (1 + tl.erf(x / 2**0.5))
+    x = tl.maximum(tl.minimum(x, gelu_value), x)
+
+    tl.store(out_ptr + offsets, x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute Gelu(x)
+    half_value = 0.5 * x
+    erf_value = tl.erf(x / 2**0.5)
+    gelu_value = half_value * (1 + erf_value)
+    x = tl.maximum(tl.minimum(x, gelu_value), x)
+
+    tl.store(out_ptr + offsets, x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: The provided code uses `libdevice.tanh(value)` which may not be available in your environment. If `libdevice` is not available, you may need to use a different approach to compute the Gelu function. However, the above code should work as intended if `libdevice.tanh(value)` is supported. ```

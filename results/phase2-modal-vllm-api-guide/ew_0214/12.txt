@@ -1,0 +1,123 @@
+- For sigmoid, import `libdevice` from `triton.language.extra.cuda` again and call
+  `libdevice.sigmoid(value)` inside the `@triton.jit` kernel.
+- For comparison operators (`==`, `>`, `<`, `!=`, etc.), use `value == 0.0` to check if a value is zero.
+- For logical operators (`and`, `or`, `not`), use bitwise AND (`value & 1 == 0`), bitwise OR (`value | 1 != 0`), and bitwise NOT (`value ^ 1 == 0`) when necessary.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def sigmoid_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, libdevice.sigmoid(x), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Triton API guidance for the kernel:
+- For tanh, import `libdevice` from `triton.language.extra.cuda` and call
+  `libdevice.tanh(value)` inside the `@triton.jit` kernel. Do not use
+  `tl.tanh` or `tl.math.tanh`.
+- For ReLU, use `tl.maximum(value, 0.0)`; do not use `tl.relu`.
+- Square a value with `value * value`; do not use `value ** 2`.
+- Do not use `triton.ops`.
+- For sigmoid, import `libdevice` from `triton.language.extra.cuda` again and call
+  `libdevice.sigmoid(value)` inside the `@triton.jit` kernel.
+- For comparison operators (`==`, `>`, `<`, `!=`, etc.), use `value == 0.0` to check if a value is zero.
+- For logical operators (`and`, `or`, `not`), use bitwise AND (`value & 1 == 0`), bitwise OR (`value | 1 != 0`), and bitwise NOT (`value ^ 1 == 0`) when necessary.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def sigmoid_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, libdevice.sigmoid(x), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Triton API guidance for the kernel:
+- For tanh, import `libdevice` from `triton.language.extra.cuda` and call
+  `libdevice.tanh(value)` inside the `@triton.jit` kernel. Do not use
+  `tl.tanh` or `tl.math.tanh`.
+- For ReLU, use `tl.maximum(value, 0.0)`; do not use `tl.relu`.
+- Square a value with `value * value`; do not use `value ** 2`.
+- Do not use `triton.ops`.
+- For sigmoid, import `libdevice` from `triton.language.extra.cuda` again and call
+  `libdevice.sigmoid(value)` inside the `@triton.jit` kernel.
+- For comparison operators (`==`, `>`, `<`, `!=`, etc.), use `value == 0.0` to check if a value is zero.
+- For logical operators (`and`, `or`, `not`), use bitwise AND (`value & 1 == 0`), bitwise OR (`value | 1 != 0`), and bitwise NOT (`value ^ 1 == 0`) when necessary.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def sigmoid_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, libdevice.sigmoid(x), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Triton API guidance for the kernel:
+- For tanh, import `libdevice` from `triton.language.extra.cuda` and call
+  `libdevice.tanh(value)` inside the `@triton.jit` kernel. Do not use
+  `tl.tanh` or `tl.math.tanh`.
+- For ReLU, use `tl.maximum(value, 0.0)`; do not use `tl.relu`.
+- Square a value with `value * value`; do not use `value ** 2`.
+- Do not use `triton.ops`.
+- For sigmoid, import `libdevice` from `triton.language.extra.cuda` again and call
+  `libdevice.sigmoid(value)` inside the `@triton.jit` kernel.
+- For comparison operators (`==`, `>`, `<`, `!=`, etc.), use `value == 0.0` to check if a value is zero.
+- For logical operators (`and`, `or`, `not`), use bitwise AND (`value & 1 == 0`), bitwise OR (`value | 1 != 0`), and bitwise NOT (`value ^ 1 == 0`) when necessary.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def sigmoid_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, libdevice.sigmoid(x),

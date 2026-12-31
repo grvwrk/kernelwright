@@ -1,0 +1,162 @@
+- Continue using the same launch conventions as in the example above. ```python
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def maximum_and_minimum_kernel(x_ptr, out_abs_min_ptr, out_abs_max_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute absolute value
+    abs_x = x * x
+    # Find minimum and maximum
+    abs_min = tl.minimum(abs_x)
+    abs_max = tl.maximum(abs_x)
+    # Store results
+    tl.store(out_abs_min_ptr + offsets, abs_min, mask=mask)
+    tl.store(out_abs_max_ptr + offsets, abs_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out_abs_min = torch.empty_like(x)
+    out_abs_max = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    maximum_and_minimum_kernel[grid](x, out_abs_min_ptr, out_abs_max_ptr, n, BLOCK_SIZE=1024)
+    return out_abs_min, out_abs_max
+```
+
+Note: The provided solution calculates the absolute minimum and maximum of each element in the input tensor `x` and stores the results in `out_abs_min` and `out_abs_max` respectively. The function returns a tuple of these two tensors. ``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def maximum_and_minimum_kernel(x_ptr, out_abs_min_ptr, out_abs_max_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute absolute value
+    abs_x = x * x
+    # Find minimum and maximum
+    abs_min = tl.minimum(abs_x)
+    abs_max = tl.maximum(abs_x)
+    # Store results
+    tl.store(out_abs_min_ptr + offsets, abs_min, mask=mask)
+    tl.store(out_abs_max_ptr + offsets, abs_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    out_abs_min = torch.empty_like(x)
+    out_abs_max = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    maximum_and_minimum_kernel[grid](x, out_abs_min_ptr, out_abs_max_ptr, n, BLOCK_SIZE=1024)
+    return out_abs_min, out_abs_max
+``` ``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def maximum_and_minimum_kernel(x_ptr, out_abs_min_ptr, out_abs_max_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute absolute value
+    abs_x = x * x
+    # Find minimum and maximum
+    abs_min = tl.minimum(abs_x)
+    abs_max = tl.maximum(abs_x)
+    # Store results
+    tl.store(out_abs_min_ptr + offsets, abs_min, mask=mask)
+    tl.store(out_abs_max_ptr + offsets, abs_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    out_abs_min = torch.empty_like(x)
+    out_abs_max = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    maximum_and_minimum_kernel[grid](x, out_abs_min_ptr, out_abs_max_ptr, n, BLOCK_SIZE=1024)
+    return out_abs_min, out_abs_max
+``` ``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def maximum_and_minimum_kernel(x_ptr, out_abs_min_ptr, out_abs_max_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute absolute value
+    abs_x = x * x
+    # Find minimum and maximum
+    abs_min = tl.minimum(abs_x)
+    abs_max = tl.maximum(abs_x)
+    # Store results
+    tl.store(out_abs_min_ptr + offsets, abs_min, mask=mask)
+    tl.store(out_abs_max_ptr + offsets, abs_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    out_abs_min = torch.empty_like(x)
+    out_abs_max = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    maximum_and_minimum_kernel[grid](x, out_abs_min_ptr, out_abs_max_ptr, n, BLOCK_SIZE=1024)
+    return out_abs_min, out_abs_max
+``` ``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def maximum_and_minimum_kernel(x_ptr, out_abs_min_ptr, out_abs_max_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute absolute value
+    abs_x = x * x
+    # Find minimum and maximum
+    abs_min = tl.minimum(abs_x)
+    abs_max = tl.maximum(abs_x)
+    # Store results
+    tl.store(out_abs_min_ptr + offsets, abs_min, mask=mask)
+    tl.store(out_abs_max_ptr + offsets, abs_max, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    out_abs_min = torch.empty_like(x)
+    out_abs_max = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    maximum_and_minimum_kernel[grid](x, out_abs_min_ptr, out_abs_max_ptr, n, BLOCK_SIZE=1024)
+    return out_abs_min, out_abs_max
+``` ``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def maximum

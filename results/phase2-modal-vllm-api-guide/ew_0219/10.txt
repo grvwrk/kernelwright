@@ -1,0 +1,143 @@
+- Do not use `triton.math`.
+- Do not modify `x` inside the kernel.
+- Do not assume any parallelism; write the kernel for single-threaded execution.
+- Do not use any acceleration libraries such as cuBLAS or cuDNN.
+- Do not use `triton.host_tensor` or `triton.device_tensor`.
+- Do not use `tl.array` or `tl.tensor`.
+- Do not use `tl.math.abs` or `tl.maximum` for ReLU.
+- Do not use `tl.math.exp` or `tl.math.log`.
+- Do not use `tl.math.sin` or `tl.math.cos`.
+- Do not use `triton.math.cos` or `triton.math.sin`.
+- Do not use `triton.math.tanh` or `triton.math.log_sigmoid`.
+- Do not use `triton.language.extra.cuda` for tanh.
+- Do not use `triton.language.extra.cuda` for gelu.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.maximum(x, 0.0)
+    gelu = 0.5 * relu * (1.0 + tl.tanh(0.7978841659841452 * relu))
+    tl.store(out_ptr + offsets, gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Starting from the provided code, adapt it to implement the `ref` function using the given constraints. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.maximum(x, 0.0)
+    gelu = 0.5 * relu * (1.0 + tl.tanh(0.7978841659841452 * relu))
+    tl.store(out_ptr + offsets, gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.maximum(x, 0.0)
+    gelu = 0.5 * relu * (1.0 + tl.tanh(0.7978841659841452 * relu))
+    tl.store(out_ptr + offsets, gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.maximum(x, 0.0)
+    gelu = 0.5 * relu * (1.0 + tl.tanh(0.7978841659841452 * relu))
+    tl.store(out_ptr + offsets, gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.maximum(x, 0.0)
+    gelu = 0.5 * relu * (1.0 + tl.tanh(0.7978841659841452 * relu))
+    tl.store(out_ptr + offsets, gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.maximum(x, 0.0)
+    gelu = 0.5 * relu * (1.0 + tl.tanh(0.7978841659841452 * relu))
+    tl.store(out_ptr + offsets, gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)

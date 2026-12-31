@@ -1,0 +1,28 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < N
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    full_y = y * 2.0 + 1.0
+    sig_y = libdevice.tanh(full_y)  # Using libdevice for tanh
+    out = x - sig_y
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 1024),)
+    ref_kernel[grid](x, y, out, N, BLOCK_SIZE=1024)
+    return out
+```
+
+In the kernel, `libdevice.tanh` is used to compute the hyperbolic tangent of the full `y` values, and this is then used in the final computation to produce the desired result. The kernel and the `solution` function are designed to handle arbitrary-size inputs by dividing the workload into blocks of size 1024, and the data is loaded in chunks to efficiently handle the computation. ```

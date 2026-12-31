@@ -1,0 +1,46 @@
+- Do not use `triton.math`.
+- Do not modify `x` inside the kernel.
+- Do not assume any parallelism; write the kernel for single-threaded execution.
+- Do not use any acceleration libraries such as cuBLAS or cuDNN.
+- Do not use `triton.host_tensor` or `triton.device_tensor`.
+- Do not use `tl.array` or `tl.tensor`.
+- Do not use `tl.math.dot` or `tl.math.reduce_sum`.
+- You do not need to define a `triton.ops.special.cos` function.
+- Do not use `triton.math.half` or `triton.math.bfloat16`.
+- Do not use `triton.math.saturate` or `tl.math.max` for any purpose.
+- Do not use `triton.math.inf` or `tl.inf`.
+- Do not use `triton.math.nan` or `tl.nan`.
+- Do not use `triton.math.sign` or `tl.sign`.
+- Do not use `triton.math.select` or `tl.select`.
+- Do not use `triton.math.clip` or `tl.clip`.
+- Do not use `triton.math.fused_add` or `tl.math.fused_mul`.
+- Do not use `triton.math.special.lgamma` or `tl.math.special.gammaln`.
+- Do not use `triton.math.special.erf` or `tl.math.special.erfc`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_part = tl.maximum(x, 0.0)
+    x_minus_relu = x - relu_part
+    squared_part = x_minus_relu * x_minus_relu
+    out = squared_part * x
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```

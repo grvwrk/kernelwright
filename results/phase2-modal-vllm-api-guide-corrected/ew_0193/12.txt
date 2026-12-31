@@ -1,0 +1,180 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = x * x
+    sigmoid = libdevice.sigmoid(abs_x)
+    tl.store(out_ptr + offsets, torch.minimum(x, torch.minimum(x, sigmoid)), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Make sure to import libdevice from triton.language.extra.cuda
+from triton.language.extra.cuda import libdevice
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = x * x
+    sigmoid = libdevice.sigmoid(abs_x)
+    lower_x = tl.minimum(x, x)
+    lower_sigmoid = tl.minimum(lower_x, sigmoid)
+    tl.store(out_ptr + offsets, lower_sigmoid, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Make sure to import libdevice from triton.language.extra.cuda
+from triton.language.extra.cuda import libdevice
+``` ``` ```
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = x * x
+    sigmoid = libdevice.sigmoid(abs_x)
+    lower_x = torch.minimum(x, x)
+    lower_sigmoid = torch.minimum(lower_x, sigmoid)
+    tl.store(out_ptr + offsets, lower_sigmoid, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Make sure to import libdevice from triton.language.extra.cuda
+from triton.language.extra.cuda import libdevice
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = x * x
+    sigmoid = libdevice.sigmoid(abs_x)
+    lower_x = torch.minimum(x, x)
+    lower_sigmoid = torch.minimum(lower_x, sigmoid)
+    tl.store(out_ptr + offsets, lower_sigmoid, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Make sure to import libdevice from triton.language.extra.cuda
+from triton.language.extra.cuda import libdevice
+``` ``` ``` ``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = x * x
+    sigmoid = libdevice.sigmoid(abs_x)
+    lower_x = torch.minimum(x, x)
+    lower_sigmoid = torch.minimum(lower_x, sigmoid)
+    tl.store(out_ptr + offsets, lower_sigmoid, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Make sure to import libdevice from triton.language.extra.cuda
+from triton.language.extra.cuda import libdevice
+``` ``` ``` ``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = x * x
+    sigmoid = libdevice.sigmoid(abs_x)
+    lower_x = torch.minimum(x, x)
+    lower_sigmoid = torch.minimum(lower_x, sigmoid)
+    tl.store(out_ptr + offsets, lower_sigmoid, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Make sure to import libdevice from triton.language.extra.cuda
+from triton.language.extra.cuda import libdevice
+``` ``` ``` ``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = x * x
+    sigmoid = lib

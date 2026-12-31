@@ -1,0 +1,148 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Implement gelu function
+    t1 = x * 0.5
+    t2 = t1 * t1
+    t3 = t1 * tl.tanh(t2 + 1.6732634324406257) + 1.0
+    tl.store(out_ptr + offsets, t3, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Implement torch.nn.functional.gelu function
+    t1 = x * 0.5
+    t2 = t1 * t1
+    t3 = t1 * tl.tanh(t2 + 1.6732634324406257) + 1.0
+    # Implement torch.maximum and torch.minimum
+    t4 = tl.maximum(x, t3, mask=mask)
+    t5 = tl.minimum(t4, x, mask=mask)
+    tl.store(out_ptr + offsets, t5, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Implement torch.nn.functional.gelu function
+    t1 = x * 0.5
+    t2 = t1 * t1
+    t3 = t1 * tl.tanh(t2 + 1.6732634324406257) + 1.0
+    # Implement torch.maximum and torch.minimum
+    t4 = tl.maximum(x, t3, mask=mask)
+    t5 = tl.minimum(t4, x, mask=mask)
+    # Implement torch.maximum function
+    t6 = tl.maximum(out_ptr, t5, mask=mask)
+    tl.store(out_ptr + offsets, t6, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Implement torch.nn.functional.gelu function
+    t1 = x * 0.5
+    t2 = t1 * t1
+    t3 = t1 * tl.tanh(t2 + 1.6732634324406257) + 1.0
+    # Implement torch.maximum and torch.minimum
+    t4 = tl.maximum(x, t3, mask=mask)
+    t5 = tl.minimum(t4, x, mask=mask)
+    # Implement torch.maximum function (2nd pass)
+    t6 = tl.maximum(out_ptr, t5, mask=mask)
+    # Implement torch.maximum function (3rd pass)
+    t7 = tl.maximum(out_ptr, t6, mask=mask)
+    tl.store(out_ptr + offsets, t7, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Implement torch.nn.functional.gelu function
+    t1 = x * 0.5
+    t2 = t1 * t1
+    t3 = t1 * tl.tanh(t2 + 1.6732634324406257) + 1.0
+    # Implement torch.maximum and torch.minimum
+    t4 = tl.maximum(x, t3, mask=mask)
+    t5 = tl.minimum(t4, x, mask=mask)
+    # Implement torch.maximum function (2nd pass)
+    t6 = tl.maximum(out_ptr, t5, mask=mask)
+    # Implement torch.maximum function (3rd pass)
+    t7 = tl.maximum(out_ptr, t6, mask=mask)
+    # Implement torch.maximum function (4th pass)
+    t8 = tl.maximum(out_ptr, t7, mask=mask)
+    tl.store(out_ptr + offsets, t8, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton

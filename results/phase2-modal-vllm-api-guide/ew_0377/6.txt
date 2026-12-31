@@ -1,0 +1,101 @@
+- Use `tl.load` for reading from global memory and use `tl.store` for writing to global memory. You may also use `tl.sigmoid`, `tl.exp`, `tl.log`, `tl.minimum`, and `tl.maximum` if needed.
+- Align the global memory to `16 bytes`.
+- Do not use global memory barriers.
+- Do not use temporary registers.
+- Do not use local variables.
+- Do not use any intrinsic functions from `triton.language.cuda`.
+- Use `tl.program_id` to determine the stream and thread id.
+- Use `tl.arange` to generate coordinated coordinates for multiple threads.
+- Use `tl.arange` to generate a list of indices that you can use to access global memory.
+- Use `tl.multiple_of` to check if the size of a tensor is divisible by a certain value.
+- Use `triton.cdiv` to calculate the number of blocks necessary to divide a tensor into blocks of a certain size.
+- Do not use `triton.empty` to create tensors.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `triton.empty_async` to create tensors asynchronously.
+- Do not use `tr

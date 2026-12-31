@@ -1,0 +1,27 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_abs_tanh_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = x * x
+    abs_x = tl.where(abs_x < 1e20, abs_x, torch.tensor(1.0).to(x))
+    tanh_abs_x = libdevice.tanh(abs_x)
+    sig_tanh_abs_x = 1.0 / (1.0 + tanh_abs_x)
+    tl.store(out_ptr + offsets, sig_tanh_abs_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_abs_tanh_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: This solution assumes you have a CUDA-compatible environment with the `libdevice` library available. If `libdevice` is not available, you might need to implement the `tanh` function manually or use a different method to achieve the desired behavior. ```

@@ -32,7 +32,9 @@ Qwen/Qwen2.5-Coder-3B-Instruct. The run scored 5,280 saved responses across
 330 training tasks. Of these, 953 passed correctness and exceeded the
 performance threshold. The principal observed bottleneck was Triton
 compilation failure, which affected 2,814 samples. A mixed-difficulty
-taskset has been selected for the next controlled experiment.
+taskset was used for a controlled prompt experiment. Adding API guidance did
+not improve its fast-or-correct rate: the baseline achieved 41.70\% and the
+guided prompt achieved 36.73\%.
 \end{abstract}
 
 \section{Executive Summary}
@@ -51,9 +53,10 @@ The project has a working end-to-end pipeline:
 The completed baseline used a 3B Qwen Coder model with BitsAndBytes
 quantization. The saved responses were scored on Modal A10 workers. The
 overall fast-or-correct rate was 18.05\%. Compilation errors were the largest
-single failure class, and the evaluator currently stores only their first
-diagnostic line. The most useful next engineering step is to preserve more
-diagnostic detail and use it to guide a small, controlled prompt experiment.
+single failure class. A controlled A/B on the selected 122 tasks compared the
+baseline with verified Triton API guidance. The corrected guided arm scored
+717/1,952 fast-or-correct (36.73\%), below the baseline's 814/1,952 (41.70\%).
+The result does not support promoting this guidance as-is.
 
 \section{Project Goals and Evaluation Contract}
 
@@ -150,9 +153,12 @@ masked edge elements.
 
 For candidates that pass correctness, the evaluator benchmarks the reference
 and solution using CUDA events on a fixed timing shape and compares their
-median latency. The evaluator's exception formatter currently retains only
-the first line of an exception message, which limits diagnosis of Triton
-compilation failures.
+median latency. At the time of the completed baseline, the exception formatter
+retained only the first line of an exception message, which limited diagnosis
+of Triton compilation failures. The formatter now preserves diagnostic
+context from the beginning and end of multi-line exceptions, with a bounded
+message length. The already-saved baseline result records are unchanged and
+still contain the original, shorter messages.
 
 \subsection{Issues found and resolutions}
 
@@ -257,14 +263,93 @@ The output \code{tasks/generated/train_tasks.json} contains 204 tasks:
 held-out multi-pass row tasks. The held-out tasks are retained for evaluation
 but must not be used to tune the prompt or select examples.
 
+\subsection{Compiler-diagnostic pilot}
+
+To investigate the dominant compilation failures without repeating the full
+generation run, six training tasks with varied primitive signatures and
+frequent baseline compiler errors were rescored. The pilot reused the original
+16 saved responses per task and produced 96 results. The updated diagnostics
+showed 93 compilation errors, two static failures, and one fast result.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Observed compilation-error pattern & Samples \\
+\midrule
+Call to missing \code{tl.tanh} & 48 \\
+Unsupported tensor exponent (\code{**}) & 17 \\
+Call to missing \code{tl.relu} & 14 \\
+Call to missing \code{triton.ops} & 3 \\
+Other compiler/API errors & 11 \\
+\midrule
+Compilation errors & 93 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The pilot also recorded one attempt to use \code{tl.math.tanh}. Runtime
+inspection of the local Triton 3.6.0 environment confirmed that neither
+\code{tl.tanh} nor \code{tl.math.tanh} is available there, while
+\code{triton.language.extra.cuda.libdevice.tanh} is callable and
+\code{tl.maximum} and \code{tl.exp} are available. Modal Triton 3.8.0
+compilation diagnostics independently confirmed that \code{tl.tanh} is
+unavailable. A focused API smoke test then used
+\code{from triton.language.extra.cuda import libdevice},
+\code{libdevice.tanh}, \code{tl.maximum}, and multiplication for squaring.
+It passed all configured correctness shapes and seeds on the Modal image and
+was labeled \code{fast} at 2.68x the eager reference. This verifies the
+operator mapping for this pointwise case, not every dtype, GPU, or composition.
+The fixture and one-sample result are preserved under
+\code{results/phase2-modal-api-smoke}.
+
+\subsection{Controlled prompt A/B}
+
+The experiment used the same 122 selected training tasks, 16 sample seeds per
+task, Qwen/Qwen2.5-Coder-3B-Instruct, vLLM 0.36.0, BitsAndBytes quantization,
+temperature 0.8, and generation limits in both arms. Both arms were scored
+with the same Modal A10 evaluation image. The baseline responses were
+generated locally in WSL; the guided responses were generated on Modal A10,
+so GPU hardware differs even though the model and sampling configuration match.
+
+The guided prompt states the tested \code{libdevice.tanh},
+\code{tl.maximum}, and multiplication idioms and avoids \code{triton.ops}.
+The first guided run appended those instructions after the worked example.
+Responses then often continued the guidance list instead of returning a
+kernel, producing 69 \code{no_code} and 155 \code{no @triton.jit} outcomes.
+That run is retained as a diagnostic but excluded from the A/B comparison.
+The prompt was corrected to put the API guidance before the worked example,
+and a Modal smoke response was confirmed to contain a statically valid kernel.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Stage & Baseline A & Guided B \\
+\midrule
+Fast-or-correct & 814 (41.70\%) & 717 (36.73\%) \\
+Fast & 808 (41.39\%) & 714 (36.58\%) \\
+Correct & 6 (0.31\%) & 3 (0.15\%) \\
+Compiler/runtime error & 790 (40.47\%) & 643 (32.94\%) \\
+Static failure & 43 (2.20\%) & 49 (2.51\%) \\
+Wrong result & 303 (15.52\%) & 542 (27.77\%) \\
+Timeout & 2 (0.10\%) & 1 (0.05\%) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The guided arm was 4.97 percentage points lower on fast-or-correct samples.
+Although it reduced compiler/runtime errors, wrong-result samples increased.
+At least one sample succeeded on all 122 baseline tasks and 111 guided tasks;
+per-task success counts improved on 42 tasks, declined on 76, and were
+unchanged on four. This training-set result does not justify moving the prompt
+to held-out evaluation.
+
 \section{Interpretation and Limitations}
 
 \begin{enumerate}
-  \item \textbf{The main failure mode is compilation.} Compilation errors
-        dominate the result set, but the current terse error messages are not
-        sufficient to distinguish unsupported Triton operations, invalid
-        syntax, and other compiler problems. Improving diagnostics should
-        precede broad prompt or model changes.
+  \item \textbf{Compilation remains a major failure mode.} The evaluator now
+        preserves bounded leading and trailing compiler diagnostics, but
+        unsupported APIs, invalid syntax, and runtime failures still require
+        separate analysis.
   \item \textbf{The aggregate success rate hides task variation.} There are
         122 tasks in the mixed band and 171 with no fast or correct samples.
         A single aggregate rate does not explain which primitive combinations
@@ -276,35 +361,27 @@ but must not be used to tune the prompt or select examples.
         \code{fast} result means it beats the configured eager reference on
         the evaluator's timing shape; it is not a claim about all GPUs,
         workloads, or production performance.
-  \item \textbf{The runtime environments differ.} Modal uses a different
-        PyTorch and Triton version from the local Windows environment.
-        Evaluator-version differences may change compilation behavior.
-  \item \textbf{Generated artifacts are ignored by Git.} The large sample and
-        result directories are local artifacts, not tracked source. They need
-        an explicit backup or archival strategy to avoid losing experiment
-        data.
+  \item \textbf{Generation hardware differs between A and B.} The baseline
+        was generated on the local WSL GPU and the corrected guided arm on a
+        Modal A10. Their vLLM version and sampling configuration match, and
+        scoring used the same Modal image, but hardware can still affect
+        sampling behavior.
+  \item \textbf{Generated artifacts are tracked by design.} Tasksets, raw
+        samples, and score records are part of the experiment and should not
+        be removed as disposable build output.
 \end{enumerate}
 
 \section{Recommended Next Work}
 
 \begin{enumerate}
-  \item \textbf{Make compilation errors actionable.} Preserve a bounded,
-        useful portion of compiler diagnostics in result records. Add focused
-        tests for truncation and encoding so logs remain readable and JSON
-        remains bounded.
-  \item \textbf{Build an error taxonomy.} Re-score a representative,
-        stratified subset of existing generated samples with the improved
-        diagnostics. Group failures by cause and primitive signature rather
-        than launching another full generation run.
-  \item \textbf{Run a controlled prompt A/B.} Change one prompt feature at a
-        time on the 122 mixed training tasks. Hold model, sampling
-        configuration, sample count, evaluator, and scoring environment
-        constant. Compare fast-or-correct rate, compilation rate, and
-        task-level coverage to the baseline.
-  \item \textbf{Evaluate generalization once.} After selecting a prompt
-        variant using training tasks only, evaluate it on the 78
-        held-out-structure tasks and four held-out multi-pass row tasks.
-        Do not use those scores to tune the same prompt.
+  \item \textbf{Do not promote the current API-guidance prompt.} It reduced
+        fast-or-correct performance on the 122-task training comparison.
+        Inspect task-level diagnostics and test a narrower prompt change on
+        the training tasks before spending the held-out set.
+  \item \textbf{Evaluate generalization once.} After selecting a variant using
+        training tasks only, evaluate it on the 78 held-out-structure tasks
+        and four held-out multi-pass row tasks. Do not use those scores to
+        tune the same prompt.
   \item \textbf{Scale only after evidence of improvement.} If the controlled
         experiment improves the training metrics without degrading held-out
         results, expand to the full 330-task training scope and record the
@@ -331,6 +408,12 @@ Then recreate the mixed taskset:
 uv run python tasks\select_mixed.py --tasks tasks\generated\candidate_tasks.json --results results\phase2-modal-a10\results.json --output tasks\generated\train_tasks.json --samples 16
 \end{verbatim}
 
+The corrected API-guidance prompt configuration and Modal generation/scoring
+commands are documented in \code{README.md}. The resulting 1,952 raw responses
+and score records are preserved in
+\code{results/phase2-modal-vllm-api-guide-corrected} and
+\code{results/phase2-modal-api-guide-corrected}.
+
 Run the unit tests with:
 \begin{verbatim}
 uv run python -m unittest discover -s tests
@@ -353,12 +436,27 @@ validation, and mixed-task selection. \\
 selection. \\
 \code{modal_score.py} & Resumable parallel scoring of saved responses on
 Modal GPUs. \\
+\code{modal_generate.py} & Resumable vLLM response generation on Modal GPUs. \\
 \code{tests/test_evaluator.py} & Focused evaluator tests, including static
 checks, poisoned allocations, timing thresholds, and CUDA-conditional
 correctness cases. \\
 \code{README.md} & Operational commands and environment notes. \\
 \code{results/phase2-vllm} & Raw generated responses and generation metadata. \\
 \code{results/phase2-modal-a10/results.json} & Completed phase 2 score records. \\
+\code{results/phase2-modal-diagnostics/results.json} & Detailed rescore of six
+representative tasks. \\
+\code{results/phase2-modal-api-smoke} & Reproducible one-task validation of the
+Triton tanh/ReLU/square idioms on Modal. \\
+\code{results/phase2-modal-api-guide/results.json} & Excluded first guided
+attempt; its prompt-ordering issue is described above. \\
+\code{results/phase2-vllm-api-guide} & Preserved partial local generation
+interrupted when generation moved to Modal. \\
+\code{results/phase2-vllm-api-guide-corrected/vllm_generation.json} & Exact
+corrected prompts and sampling settings for the guided arm. \\
+\code{results/phase2-modal-vllm-api-guide-corrected} & Corrected guided-arm raw
+responses for the 122-task prompt A/B. \\
+\code{results/phase2-modal-api-guide-corrected/results.json} & Corrected
+guided-arm evaluation results. \\
 \code{tasks/generated/train_tasks.json} & Selected 122-task training subset
 plus retained held-out tasks. \\
 \bottomrule

@@ -1,0 +1,181 @@
+- Be mindful of data type mismatches and proper casting.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, -((tl.abs(-(x)) + x)), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load the input values into registers
+    x0 = tl.load(x_ptr + offsets[0], mask=mask[0])
+    x1 = tl.load(x_ptr + offsets[1], mask=mask[1])
+    x2 = tl.load(x_ptr + offsets[2], mask=mask[2])
+    x3 = tl.load(x_ptr + offsets[3], mask=mask[3])
+    x4 = tl.load(x_ptr + offsets[4], mask=mask[4])
+    x5 = tl.load(x_ptr + offsets[5], mask=mask[5])
+    x6 = tl.load(x_ptr + offsets[6], mask=mask[6])
+    x7 = tl.load(x_ptr + offsets[7], mask=mask[7])
+    
+    # Process the values
+    # abs(-(x))
+    abs_neg_x0 = -tl.abs(x0)
+    abs_neg_x1 = -tl.abs(x1)
+    abs_neg_x2 = -tl.abs(x2)
+    abs_neg_x3 = -tl.abs(x3)
+    abs_neg_x4 = -tl.abs(x4)
+    abs_neg_x5 = -tl.abs(x5)
+    abs_neg_x6 = -tl.abs(x6)
+    abs_neg_x7 = -tl.abs(x7)
+    
+    # x
+    x0 = x0
+    x1 = x1
+    x2 = x2
+    x3 = x3
+    x4 = x4
+    x5 = x5
+    x6 = x6
+    x7 = x7
+    
+    # Compute the final result
+    result0 = -abs_neg_x0 - x0
+    result1 = -abs_neg_x1 - x1
+    result2 = -abs_neg_x2 - x2
+    result3 = -abs_neg_x3 - x3
+    result4 = -abs_neg_x4 - x4
+    result5 = -abs_neg_x5 - x5
+    result6 = -abs_neg_x6 - x6
+    result7 = -abs_neg_x7 - x7
+    
+    # Store the results back to memory
+    tl.store(out_ptr + offsets[0], result0, mask=mask[0])
+    tl.store(out_ptr + offsets[1], result1, mask=mask[1])
+    tl.store(out_ptr + offsets[2], result2, mask=mask[2])
+    tl.store(out_ptr + offsets[3], result3, mask=mask[3])
+    tl.store(out_ptr + offsets[4], result4, mask=mask[4])
+    tl.store(out_ptr + offsets[5], result5, mask=mask[5])
+    tl.store(out_ptr + offsets[6], result6, mask=mask[6])
+    tl.store(out_ptr + offsets[7], result7, mask=mask[7])
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load the input values into registers
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Process the values
+    # abs(-(x))
+    abs_neg_x = -tl.abs(x)
+    
+    # x
+    x = x
+    
+    # Compute the final result
+    result = -abs_neg_x - x
+    
+    # Store the results back to memory
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load the input values into registers
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Process the values
+    # abs(-(x))
+    abs_neg_x = -tl.abs(x)
+    
+    # x
+    x = x
+    
+    # Compute the final result
+    result = -abs_neg_x - x
+    
+    # Store the results back to memory
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load the input values into registers
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Process the values
+    # abs

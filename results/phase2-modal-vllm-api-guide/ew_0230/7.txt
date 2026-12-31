@@ -1,0 +1,74 @@
+- You can use `triton.special.softmax`, not `triton.ops.softmax`.
+- The kernel will launch with the same arguments as `solution`, including the shape of the input tensor.
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # First part of the function: x + sigmoid(x)
+    sigmoid_x = libdevice.sigmoid(x)
+    sum_x_sigmoid_x = x + sigmoid_x
+    
+    # Second part of the function: ReLU(sum_x_sigmoid_x)
+    relu_sum_x_sigmoid_x = tl.maximum(sum_x_sigmoid_x, 0.0)
+    
+    tl.store(out_ptr + offsets, relu_sum_x_sigmoid_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that computes the same operation as the PyTorch function `ref`. The kernel uses the `libdevice.sigmoid` function to calculate the sigmoid of `x` and then combines it with `x` in a way similar to the PyTorch implementation. Finally, it applies the `tl.maximum` function to compute the ReLU of the sum of `x` and its sigmoid. The `solution` function launches the kernel and returns the result as a contiguous tensor. ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load x values
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate sigmoid of x
+    sigmoid_x = libdevice.sigmoid(x)
+    
+    # Sum x with its sigmoid
+    sum_x_sigmoid_x = x + sigmoid_x
+    
+    # Compute ReLU of the sum
+    relu_sum_x_sigmoid_x = tl.maximum(sum_x_sigmoid_x, 0.0)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, relu_sum_x_sigmoid_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.rand(1024, 1024)
+result = solution(x)
+print(result)
+``` ```
+``` ```

@@ -1,0 +1,182 @@
+- Use `tl.where(condition, value_if_true, value_if_false)`.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # gelu computation
+    gelu_value = ext.libdevice.tanh(x * 0.5)
+    gelu_value = 0.5 * x * (1 + gelu_value)
+
+    # sigmoid computation
+    sigmoid_value = 1 / (1 + ext.libdevice.exp(-x))
+
+    # combine gelu and sigmoid
+    out_value = gelu_value * sigmoid_value
+
+    tl.store(out_ptr + offsets, out_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Provide the solution function ```solution``` using the provided framework and Triton API guidance. ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # gelu computation
+    gelu_value = ext.libdevice.tanh(x * 0.5)
+    gelu_value = 0.5 * x * (1 + gelu_value)
+
+    # sigmoid computation
+    sigmoid_value = 1 / (1 + ext.libdevice.exp(-x))
+
+    # combine gelu and sigmoid
+    out_value = gelu_value * sigmoid_value
+
+    tl.store(out_ptr + offsets, out_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # gelu computation
+    gelu_value = ext.libdevice.tanh(x * 0.5)
+    gelu_value = 0.5 * x * (1 + gelu_value)
+
+    # sigmoid computation
+    sigmoid_value = 1 / (1 + ext.libdevice.exp(-x))
+
+    # combine gelu and sigmoid
+    out_value = gelu_value * sigmoid_value
+
+    tl.store(out_ptr + offsets, out_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # gelu computation
+    gelu_value = ext.libdevice.tanh(x * 0.5)
+    gelu_value = 0.5 * x * (1 + gelu_value)
+
+    # sigmoid computation
+    sigmoid_value = 1 / (1 + ext.libdevice.exp(-x))
+
+    # combine gelu and sigmoid
+    out_value = gelu_value * sigmoid_value
+
+    tl.store(out_ptr + offsets, out_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # gelu computation
+    gelu_value = ext.libdevice.tanh(x * 0.5)
+    gelu_value = 0.5 * x * (1 + gelu_value)
+
+    # sigmoid computation
+    sigmoid_value = 1 / (1 + ext.libdevice.exp(-x))
+
+    # combine gelu and sigmoid
+    out_value = gelu_value * sigmoid_value
+
+    tl.store(out_ptr + offsets, out_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def gelu_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # gelu computation
+    gelu_value = ext.libdevice.tanh(x * 0.5)
+    gelu_value = 0.5 * x * (1 + gelu_value)
+
+    # sigmoid computation
+    sigmoid_value =

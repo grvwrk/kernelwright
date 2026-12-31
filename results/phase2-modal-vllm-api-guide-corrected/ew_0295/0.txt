@@ -1,0 +1,39 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Tanh
+    tanh_val = x * x
+    tanh_val = tanh_val + 0.5
+    tanh_val = 2.0 * tanh_val - 1.0
+    tanh_val = libdevice.tanh(tanh_val)
+
+    # Gelu
+    gelu_val = x * (0.5 * tanh_val + (x * x * (0.7978841654610954 * tanh_val + 0.0447213595499958)) - 0.17569132957538754)
+
+    # Minimum
+    min_val = tl.minimum(x, gelu_val)
+
+    # Maximum
+    max_val = tl.maximum(min_val, x)
+
+    tl.store(out_ptr + offsets, max_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation uses the `libdevice.tanh` function to compute the hyperbolic tangent, similar to the PyTorch example, and implements the Gelu function before proceeding with the minimum and maximum operations. ```

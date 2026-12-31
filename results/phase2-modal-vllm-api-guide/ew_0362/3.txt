@@ -1,0 +1,46 @@
+- Use `tl"float"` for the math type in `tl.load` and `tl.store` and inside `@triton.jit`
+
+The above example may serve as a reference for how the output tensor is expected to be shaped. Here is the expected output tensor:
+
+```python
+import torch
+
+x = torch.randn((6, 6), device="cuda")
+y = torch.rand((6, 6), device="cuda")
+output = ref(x, y)
+print(output)
+
+# Example output:
+# tensor([[0.2226, 0.1655, 0.1398, 0.1345, 0.1383, 0.1414],
+#         [0.1714, 0.1623, 0.1385, 0.1339, 0.1361, 0.1389],
+#         [0.1442, 0.1384, 0.1300, 0.1259, 0.1286, 0.1299],
+#         [0.1361, 0.1324, 0.1257, 0.1199, 0.1223, 0.1233],
+#         [0.1317, 0.1280, 0.1215, 0.1161, 0.1186, 0.1198],
+#         [0.1282, 0.1250, 0.1182, 0.1137, 0.1162, 0.1174]], device='cuda:0')
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    sigmoid_x = tl.logit(x, tl"float")
+    min_sigmoid_x_y = tl.minimum(sigmoid_x, y)
+    abs_x = x * x
+    out = min_sigmoid_x_y * abs_x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

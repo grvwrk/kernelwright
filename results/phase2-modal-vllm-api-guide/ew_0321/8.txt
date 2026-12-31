@@ -1,0 +1,67 @@
+- Use `tl.load` to load values from the inputs, and `tl.store` to store results
+  in the outputs.
+- If you encounter overflow for the integer operations, use `tl.bitwise_xor` and
+  `tl.one_hot` to implement your own saturating operations. For example, for
+  `x * y`, use:
+  `tl.bitwise_xor(x * y, tl.one_hot(x * y > 0x3f, x * y & 0x3f))`.
+
+Let's tackle the problem of implementing the `ref` function from PyTorch using Triton. The PyTorch `ref` function consists of two operations:
+1. Applying the `ReLU` activation function.
+2. Applying the `GELU` activation function.
+
+We'll implement these operations in Triton kernels. Here's the complete code:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Triton kernel for ReLU
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.maximum(x, 0.0), mask=mask)
+
+# Triton kernel for GELU
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    exp_val = x * x
+    sigmoid_val = (1.0 + tl.erf(x / 1.4142135623730951)) * 0.5
+    output = x * sigmoid_val + 0.5 * x * x * (1.0 - sigmoid_val)
+    tl.store(out_ptr + offsets, output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    
+    # Run ReLU kernel
+    relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    
+    # Run GELU kernel
+    gelu_kernel[grid](out, out, n, BLOCK_SIZE=1024)
+    
+    return out
+
+# Example usage
+x = torch.randn(128, 128, dtype=torch.float32, device='cuda')
+result = solution(x)
+print(result)
+```
+
+### Explanation:
+- **ReLU Kernel**: We use `tl.maximum(x, 0.0)` to apply the ReLU activation.
+- **GELU Kernel**: We use `tl.erf(x / 1.4142135623730951)` to compute the error function, and then apply the GELU formula: `x * sigmoid_val + 0.5 * x * x * (1.0 - sigmoid_val)`.
+- **Main Function `solution`**:
+  - We first apply the ReLU activation.
+  - Then, we apply the GELU activation to the result.
+
+This code should work correctly for any input tensor of shape `(rows, cols)` and should be compatible with PyTorch's CUDA device. Note that the kernels are designed to work efficiently with block sizes of 1024, as specified in the example. You can adjust the block size based on your specific needs.

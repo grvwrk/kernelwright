@@ -1,0 +1,159 @@
+- Use `tl.where(condition, value_if_true, value_if_false)`.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def reLU_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.maximum(x, 0.0), mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    reLU_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Trie it out using the provided input tensors `x`, `y`.
+
+```python
+x = torch.randn(10, 10).cuda()
+y = torch.randn(10, 10).cuda()
+result = solution(x, y)
+print(result)
+```
+
+Note: The above implementation is a hypothetical solution and does not cover all edge cases or optimizations. Your implementation might differ based on the specific requirements and constraints of the problem.```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def sigmoid_kernel(x_ptr, sig_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sig = ext.libdevice.sigmoid(x)
+    tl.store(sig_ptr + offsets, sig, mask=mask)
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.maximum(x, 0.0), mask=mask)
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, sig_x_ptr, sig_y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    sig_x = tl.load(sig_x_ptr + offsets, mask=mask)
+    sig_y = tl.load(sig_y_ptr + offsets, mask=mask)
+    relu_sig = tl.maximum(sig_x * sig_y, 0.0)
+    out = tl.maximum(x * relu_sig, 0.0)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    
+    # Allocate memory for sigmoid results
+    sig_x = torch.empty_like(x).cuda()
+    sig_y = torch.empty_like(y).cuda()
+    
+    # Launch sigmoid kernels
+    sigmoid_kernel[grid](x, sig_x.data_ptr(), n, BLOCK_SIZE=1024)
+    sigmoid_kernel[grid](y, sig_y.data_ptr(), n, BLOCK_SIZE=1024)
+    
+    # Launch ref_kernel to compute the result
+    ref_kernel[grid](x, y, sig_x.data_ptr(), sig_y.data_ptr(), out.data_ptr(), n, BLOCK_SIZE=1024)
+    
+    return out
+
+# Input tensors
+x = torch.randn(10, 10).cuda()
+y = torch.randn(10, 10).cuda()
+
+# Run the solution
+result = solution(x, y)
+
+# Print the result
+print(result)
+``````python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def sigmoid_kernel(x_ptr, sig_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sig = ext.libdevice.sigmoid(x)
+    tl.store(sig_ptr + offsets, sig, mask=mask)
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.maximum(x, 0.0), mask=mask)
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, sig_x_ptr, sig_y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    sig_x = tl.load(sig_x_ptr + offsets, mask=mask)
+    sig_y = tl.load(sig_y_ptr + offsets, mask=mask)
+    relu_sig = tl.maximum(sig_x * sig_y, 0.0)
+    out = tl.maximum(x * relu_sig, 0.0)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    
+    # Allocate memory for sigmoid results
+    sig_x = torch.empty_like(x).cuda()
+    sig_y = torch.empty_like(y).cuda()
+    
+    # Launch sigmoid kernels
+    sigmoid_kernel[grid](x, sig_x.data_ptr(), n, BLOCK_SIZE=1024)
+    sigmoid_kernel[grid](y, sig_y.data_ptr(), n, BLOCK_SIZE=1024)
+    
+    # Launch ref_kernel to compute the result
+    ref_kernel[grid](x, y, sig_x.data_ptr(), sig_y.data_ptr(), out.data_ptr(), n, BLOCK_SIZE=1024)
+    
+    return out
+
+# Input tensors
+x = torch.randn(10, 10).cuda()
+y = torch.randn(

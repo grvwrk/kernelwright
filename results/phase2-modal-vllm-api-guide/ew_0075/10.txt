@@ -1,0 +1,151 @@
+- Do not use any torch functions.
+- Do not use any functions from `torch.nn.functional` module.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    idx = offsets[mask]
+    min_val = torch.minimum(-(x), x).contiguous()  # Convert min_val to float32
+    min_val = min_val.flatten()  # Flatten min_val to 1D tensor
+    min_val = min_val[idx]  # Select the min_val for the corresponding element in x
+    min_val = min_val.float()  # Convert min_val to float32
+    result = x * min_val
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    idx = offsets[mask]
+    min_val = torch.minimum(-(x), x).contiguous()  # Convert min_val to float32
+    min_val = min_val.flatten()  # Flatten min_val to 1D tensor
+    min_val = min_val[idx]  # Select the min_val for the corresponding element in x
+    min_val = min_val.float()  # Convert min_val to float32
+    result = x * min_val
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    idx = offsets[mask]
+    min_val = torch.minimum(-(x), x).contiguous()  # Convert min_val to float32
+    min_val = min_val.flatten()  # Flatten min_val to 1D tensor
+    min_val = min_val[idx]  # Select the min_val for the corresponding element in x
+    min_val = min_val.float()  # Convert min_val to float32
+    result = x * min_val
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    idx = offsets[mask]
+    min_val = torch.minimum(-(x), x).contiguous()  # Convert min_val to float32
+    min_val = min_val.flatten()  # Flatten min_val to 1D tensor
+    min_val = min_val[idx]  # Select the min_val for the corresponding element in x
+    min_val = min_val.float()  # Convert min_val to float32
+    result = x * min_val
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    idx = offsets[mask]
+    min_val = torch.minimum(-(x), x).contiguous()  # Convert min_val to float32
+    min_val = min_val.flatten()  # Flatten min_val to 1D tensor
+    min_val = min_val[idx]  # Select the min_val for the corresponding element in x
+    min_val = min_val.float()  # Convert min_val to float32
+    result = x * min_val
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    idx = offsets[mask]
+    min_val = torch.minimum(-(x), x).contiguous()  # Convert min_val to float32

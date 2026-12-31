@@ -1,0 +1,28 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    silu_out = libdevice.silu(y)  # Use libdevice's silu implementation
+    result = x * silu_out
+    relu_out = tl.maximum(result, 0.0)
+    tl.store(out_ptr + offsets, relu_out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: The `libdevice.silu` function is used here because Triton does not natively support PyTorch's silu function. If PyTorch's silu is available in a higher version of Triton, you can replace this with `tl.math.silu` or `tl.nn.functional.silu`. Also, ensure that the `libdevice` library is available on your system. ``` ```

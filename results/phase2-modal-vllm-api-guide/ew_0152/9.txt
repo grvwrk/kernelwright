@@ -1,0 +1,50 @@
+- Use `tl.program_id(0)` for the block index and `tl.program_id(1)` for the warp index within the block. See the Triton documentation for more information on these variables.
+- Use `tl.load` and `tl.store` with `mask=mask` to avoid loading elements that are out of bounds.
+
+Triton API guidance for the python function:
+- Use `triton.cdiv` for the grid size calculation; no need to use `torch.ceil`.
+- Launch the kernel with the correct shape, stride, and padding.
+- Pass the correct parameters to the kernel and the python function.
+- Attach `triton.inference.grid` and `triton.inference.grid_divisor` to the triton kernel for proper grid computation.
+
+Guidance for the kernel implementation:
+- Use `tl.load` and `tl.store` with `mask=mask` to avoid loading elements that are out of bounds.
+- Use the correct math operations as specified in the problem description.
+- Use `tl.program_id(0)` for the block index and `tl.program_id(1)` for the warp index within the block.
+- Use `triton.cdiv` for the grid size calculation in the python function.
+- Launch the kernel with the correct shape, stride, and padding.
+- Pass the correct parameters to the kernel and the python function.
+- Attach `triton.inference.grid` and `triton.inference.grid_divisor` to the triton kernel for proper grid computation.
+
+Guidance for the python function implementation:
+- Use `triton.cdiv` for the grid size calculation; no need to use `torch.ceil`.
+- Launch the kernel with the correct shape, stride, and padding.
+- Pass the correct parameters to the kernel and the python function.
+- Attach `triton.inference.grid` and `triton.inference.grid_divisor` to the triton kernel for proper grid computation. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    out = (tl.sigmoid(x) - y) - z
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation defines a Triton kernel `ref_kernel` that computes the function `ref` using the sigmoid function and stores the result in the output tensor. The corresponding Python function `solution` launches this kernel and returns the result. The grid size is calculated using `triton.cdiv` for better performance. ``` ```

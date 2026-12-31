@@ -1,0 +1,56 @@
+- No exceptions, and do not use `try`/`except`.
+- Do not use `np/np.ndarray`/`arrayfire/arrayfire.ndarray`/`cudf/cudf.Series`.
+- No conditional branching (`if`, `while`, `for`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- Keep kernel as simple as possible, do not use lambda functions, functions calls,
+  `triton.linspace`, `triton.cdiv`, `triton.cumsum`, etc. Pure math operations should suffice.
+- No global variables, no recursion.
+- No loops in loops in the kernel.
+- No nested if.
+- Use `tl.where` only for single element operations; do not use `tl.select`.
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton.ops.softmax`, `triton.ops.add`, `triton.ops.mul`).
+- No `triton.ops` (e.g., `triton

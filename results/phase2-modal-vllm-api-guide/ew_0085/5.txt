@@ -1,0 +1,282 @@
+- Use `tl.load` to load values from device memory; use `tl.store` to store values back into device memory; do not use `torch.ops`.
+- Use the `tl.arange` function to generate a sequence of indices, like `tl.arange(0, BLOCK_SIZE, device=x.device)`.
+- Use `tl.program_id` inside the kernel to get the program ID of the current program execution.
+- Use `tl.constexpr` to define constants within the kernel.
+- Use `triton.cdiv` to perform integer division with rounding up to the nearest integer, like `triton.cdiv(n_elements, BLOCK_SIZE)`.
+- For `x + (torch.sigmoid(y) * z)`, do not use `torch.sigmoid`; instead, implement `sigmoid(y)` inside the kernel using an approximate implementation suitable for CUDA, like the sigmoid from torch, but tailored for the triton kernel.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libcuda
+
+@triton.jit
+def sigmoid_kernel(y, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    y_val = tl.load(y + offsets, mask=mask)
+    sig_val = 1.0 / (1.0 + libcuda.exp(-y_val))
+    tl.store(out_ptr + offsets, sig_val, mask=mask)
+
+def sigmoid(y):
+    out = torch.empty_like(y)
+    n = y.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](y, out, n, BLOCK_SIZE=1024)
+    return out
+
+@triton.jit
+def ref_kernel(x_ptr, s_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    s = tl.load(s_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    sig_s = sigmoid(s)
+    out = x + (sig_s * z)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    s = sigmoid(y)
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, s, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note that in the above solution, `sigmoid` is provided as a separate kernel for demonstration purposes. In practice, you would call the `sigmoid` function directly in `ref_kernel` without using a separate kernel for it. Here's the modified `ref_kernel` without the separate sigmoid kernel:
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libcuda
+
+@triton.jit
+def ref_kernel(x_ptr, s_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    s = tl.load(s_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    sig_s = 1.0 / (1.0 + libcuda.exp(-s))
+    out = x + (sig_s * z)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    s = sigmoid(y)
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, s, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python
+```python

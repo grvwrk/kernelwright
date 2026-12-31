@@ -1,0 +1,51 @@
+- Use `triton.cdiv(x, y)` for ceiling integer division between two integers, e.g.,
+  `triton.cdiv(n_elements, BLOCK_SIZE)`.
+- Use `triton.empty(shape, dtype, device, async=False)` for tensor allocation.
+- Use `triton.ndarray(shape, dtype, device, async=False)` for tensor allocation.
+- Use `triton.load(ptr, shape, dtype, device, async=False)` for loading tensor
+  data from a pointer.
+- Use `triton.store(ptr, value, shape, dtype, device, async=False)` for
+  storing tensor data to a pointer.
+- Use `triton.empty_async(shape, dtype, device, async=True)` for asynchronous
+  tensor allocation.
+- Use `triton.load_async(ptr, shape, dtype, device, async=True)` for
+  asynchronous tensor loading.
+- Use `triton.store_async(ptr, value, shape, dtype, device, async=True)` for
+  asynchronous tensor storing.
+- Use `triton.cublas.sgemm` for matrix multiplication with float32 data.
+- Use `triton.cublas.dgemm` for matrix multiplication with float64 data.
+- Use `triton.cublas.cgemm` for matrix multiplication with complex32 data.
+- Use `triton.cublas.zgemm` for matrix multiplication with complex64 data.
+- Use `triton.cublas.sger` for rank-1 updates with float32 data.
+- Use `triton.cublas.dger` for rank-1 updates with float64 data.
+- Use `triton.cublas.cger` for rank-1 updates with complex32 data.
+- Use `triton.cublas.zger` for rank-1 updates with complex64 data.
+- Use `triton.cublas.sgemm_batched` for batched matrix multiplication with float32 data.
+- Use `triton.cublas.dgemm_batched` for batched matrix multiplication with float64 data.
+- Use `triton.cublas.cgemm_batched` for batched matrix multiplication with complex32 data.
+- Use `triton.cublas.zgemm_batched` for batched matrix multiplication with complex64 data.
+- Use `triton.cublas.sgemm_batched_strided` for batched matrix multiplication with float32 data using strided memory access.
+- Use `triton.cublas.dgemm_batched_strided` for batched matrix multiplication with float64 data using strided memory access.
+- Use `triton.cublas.cgemm_batched_strided` for batched matrix multiplication with complex32 data using strided memory access.
+- Use `triton.cublas.zgemm_batched_strided` for batched matrix multiplication with complex64 data using strided memory access.
+- Use `triton.cublas.sgemm_strided` for matrix multiplication with float32 data using strided memory access.
+- Use `triton.cublas.dgemm_strided` for matrix multiplication with float64 data using strided memory access.
+- Use `triton.cublas.cgemm_strided` for matrix multiplication with complex32 data using strided memory access.
+- Use `triton.cublas.zgemm_strided` for matrix multiplication with complex64 data using strided memory access.
+- Use `triton.cublas.sgemm_strided_batched` for batched matrix multiplication with float32 data using strided memory access and batched index.
+- Use `triton.cublas.dgemm_strided_batched` for batched matrix multiplication with float64 data using strided memory access and batched index.
+- Use `triton.cublas.cgemm_strided_batched` for batched matrix multiplication with complex32 data using strided memory access and batched index.
+- Use `triton.cublas.zgemm_strided_batched` for batched matrix multiplication with complex64 data using strided memory access and batched index.
+- Use `triton.cublas.sgemm_strided_batched_strided` for batched matrix multiplication with float32 data using strided memory access and batched index using strided memory access.
+- Use `triton.cublas.dgemm_strided_batched_strided` for batched matrix multiplication with float64 data using strided memory access and batched index using strided memory access.
+- Use `triton.cublas.cgemm_strided_batched_strided` for batched matrix multiplication with complex32 data using strided memory access and batched index using strided memory access.
+- Use `triton.cublas.zgemm_strided_batched_strided` for batched matrix multiplication with complex64 data using strided memory access and batched index using strided memory access.
+- Use `triton.cublas.sgemm_strided_batched_strided_strided` for batched matrix multiplication with float32 data using strided memory access and batched index using strided memory access and batched index using strided memory access.
+- Use `triton.cublas.dgemm_strided_batched_strided_strided` for batched matrix multiplication with float64 data using strided memory access and batched index using strided memory access and batched index using strided memory access.
+- Use `triton.cublas.cgemm_strided_batched_strided_strided` for batched matrix multiplication with complex32 data using strided memory access and batched index using strided memory access and batched index using strided memory access.
+- Use `triton.cublas.zgemm_strided_batched_strided_strided` for batched matrix multiplication with complex64 data using strided memory access and batched index using strided memory access and batched index using strided memory access.
+- Use `triton.cublas.sgemm_strided_batched_strided_strided_strided` for batched matrix multiplication with float32 data using strided memory access and batched index using strided memory access and batched index using strided memory access and batched index using strided memory access.
+- Use `triton.cublas.dgemm_strided_batched_strided_strided_strided` for batched matrix multiplication with float64 data using strided memory access and batched index using strided memory access and batched index using strided memory access and batched index using strided memory access.
+- Use `triton.cublas.cgemm_strided_batched_strided_strided_strided` for batched matrix multiplication with complex32 data using strided memory access and batched index using strided memory access and batched index using strided memory access and batched index using strided memory access.
+- Use `triton.cublas.zgemm_strided_batched_strided_strided_strided` for batched matrix multiplication with complex64 data using strided memory access and batched index using strided memory access and batched index using strided memory access and batched index using strided memory access.
+- Use `triton.cublas.sgemm_strided_batched_strided_strided_strided_strided` for batched matrix

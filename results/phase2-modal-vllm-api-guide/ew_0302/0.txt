@@ -1,0 +1,46 @@
+- For sigmoid, import `libdevice` from `triton.language.extra.cuda` and call
+  `libdevice.sigmoid(value)` inside the `@triton.jit` kernel. Do not use
+  `tl.sigmoid` or `tl.math.sigmoid`.
+- `tl.math.maximum` does not exist.
+- For `torch.maximum`, use `tl.maximum(value, other)`. Use `other` as a scalar
+  or a tensor; do not use `torch.maximum(value, other)`.
+
+The output tensor should be the same as the one produced by the reference pytorch function.
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # sigmoid(x)
+    sigmoid_x = libdevice.sigmoid(x)
+    
+    # tanh(sigmoid_x)
+    tanh_sigmoid_x = libdevice.tanh(sigmoid_x)
+    
+    # relu(tanh_sigmoid_x)
+    relu_tanh_sigmoid_x = tl.maximum(tanh_sigmoid_x, 0.0)
+    
+    # max(relu_tanh_sigmoid_x, x)
+    max_result = tl.maximum(relu_tanh_sigmoid_x, x)
+    
+    tl.store(out_ptr + offsets, max_result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the `ref` function using the specified requirements. The `solution` function launches this kernel and returns the output tensor. The output tensor should be the same as the one produced by the reference PyTorch function. ```python
+```

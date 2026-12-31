@@ -1,0 +1,94 @@
+- `tl.arange` and `tl.sum` are allowed; `tl.prod` is not allowed.
+- `tl.load` and `tl.store` are allowed; `tl.index` is not allowed.
+- `tl.where` is not allowed; use `tl.select` instead.
+- `tl.load` and `tl.store` with a mask as the third argument are allowed.
+- `tl.load` and `tl.store` with the `align` argument are allowed; however, it is not necessary for this function.
+- `tl.program_id` is allowed; `triton.program_id` is not allowed.
+- `triton.cdiv` and `triton.div_up` are allowed.
+
+Triton API guidance for the triton language:
+- `triton.jit` is allowed; `triton.jit_kernel` is not allowed.
+- `triton.cdiv` and `triton.div_up` are allowed; `triton.ceil_div` and `triton.int_div` are not allowed.
+- `triton.program_id` is allowed; `triton.program_id_global` and `triton.program_id_local` are not allowed.
+- `triton.div_up` and `triton.ceil_div` are allowed; `triton.div` and `triton.int_div` are not allowed.
+- `triton.cdiv` and `triton.div_up` are allowed; `triton.program_id_global` and `triton.program_id_local` are not allowed.
+- `triton.div_up` and `triton.ceil_div` are allowed; `triton.div` and `triton.int_div` are not allowed.
+- `triton.cdiv` and `triton.div_up` are allowed; `triton.program_id_global` and `triton.program_id_local` are not allowed.
+- `triton.div_up` and `triton.ceil_div` are allowed; `triton.div` and `triton.int_div` are not allowed.
+
+Triton API guidance for the execution:
+- Use `grid = (triton.cdiv(n, 1024),)` to compute the grid size for launching the kernel.
+- Use `batch = 1` to launch the kernel inside a single batch.
+- Use the `BLOCK_SIZE` parameter to specify the block size of the kernel.
+- Use the `@triton.jit` decorator to define the kernel.
+
+Triton API guidance for the execution:
+- Use `grid = (triton.cdiv(n, 1024),)` to compute the grid size for launching the kernel.
+- Use `batch = 1` to launch the kernel inside a single batch.
+- Use the `BLOCK_SIZE` parameter to specify the block size of the kernel.
+- Use the `@triton.jit` decorator to define the kernel.
+
+Triton API guidance for the execution:
+- Use `grid = (triton.cdiv(n, 1024),)` to compute the grid size for launching the kernel.
+- Use `batch = 1` to launch the kernel inside a single batch.
+- Use the `BLOCK_SIZE` parameter to specify the block size of the kernel.
+- Use the `@triton.jit` decorator to define the kernel.
+
+Triton API guidance for the execution:
+- Use `grid = (triton.cdiv(n, 1024),)` to compute the grid size for launching the kernel.
+- Use `batch = 1` to launch the kernel inside a single batch.
+- Use the `BLOCK_SIZE` parameter to specify the block size of the kernel.
+- Use the `@triton.jit` decorator to define the kernel.
+
+Triton API guidance for the execution:
+- Use `grid = (triton.cdiv(n, 1024),)` to compute the grid size for launching the kernel.
+- Use `batch = 1` to launch the kernel inside a single batch.
+- Use the `BLOCK_SIZE` parameter to specify the block size of the kernel.
+- Use the `@triton.jit` decorator to define the kernel.
+
+Triton API guidance for the execution:
+- Use `grid = (triton.cdiv(n, 1024),)` to compute the grid size for launching the kernel.
+- Use `batch = 1` to launch the kernel inside a single batch.
+- Use the `BLOCK_SIZE` parameter to specify the block size of the kernel.
+- Use the `@triton.jit` decorator to define the kernel.
+
+Triton API guidance for the execution:
+- Use `grid = (triton.cdiv(n, 1024),)` to compute the grid size for launching the kernel.
+- Use `batch = 1` to launch the kernel inside a single batch.
+- Use the `BLOCK_SIZE` parameter to specify the block size of the kernel.
+- Use the `@triton.jit` decorator to define the kernel.
+
+Triton API guidance for the execution:
+- Use `grid = (triton.cdiv(n, 1024),)` to compute the grid size for launching the kernel.
+- Use `batch = 1` to launch the kernel inside a single batch.
+- Use the `BLOCK_SIZE` parameter to specify the block size of the kernel.
+- Use the `@triton.jit` decorator to define the kernel.
+
+Triton API guidance for the execution:
+- Use `grid = (triton.cdiv(n, 1024),)` to compute the grid size for launching the kernel.
+- Use `batch = 1` to launch the kernel inside a single batch.
+- Use the `BLOCK_SIZE` parameter to specify the block size of the kernel.
+- Use the `@triton.jit` decorator to define the kernel.
+
+Triton API guidance for the execution:
+- Use `grid = (triton.cdiv(n, 1024),)` to compute the grid size for launching the kernel.
+- Use `batch = 1` to launch the kernel inside a single batch.
+- Use the `BLOCK_SIZE` parameter to specify the block size of the kernel.
+- Use the `@triton.jit` decorator to define the kernel.
+
+Triton API guidance for the execution:
+- Use `grid = (triton.cdiv(n, 1024),)` to compute the grid size for launching the kernel.
+- Use `batch = 1` to launch the kernel inside a single batch.
+- Use the `BLOCK_SIZE` parameter to specify the block size of the kernel.
+- Use the `@triton.jit` decorator to define the kernel.
+
+Triton API guidance for the execution:
+- Use `grid = (triton.cdiv(n, 1024),)` to compute the grid size for launching the kernel.
+- Use `batch = 1` to launch the kernel inside a single batch.
+- Use the `BLOCK_SIZE` parameter to specify the block size of the kernel.
+- Use the `@triton.jit` decorator to define the kernel.
+
+Triton API guidance for the execution:
+- Use `grid = (triton.cdiv(n, 1024),)` to compute the grid size for launching the kernel.
+- Use `batch = 1` to launch the kernel inside a single batch.
+- Use the `BLOCK_SIZE` parameter to specify the block size of the kernel

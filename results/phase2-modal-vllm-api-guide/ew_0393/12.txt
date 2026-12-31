@@ -1,0 +1,35 @@
+- Use `tl.load` to load and `tl.store` to store data.
+- Use `tl.reduction` for reductions.
+- Do not use `triton.ops.sigmoid`.
+- Use `triton.cuda.rand` for random numbers if needed.
+- Use `triton.fused_ops` if multiple data types are needed (e.g., `triton.fused_ops.vadd_vmul`). ```python
+import torch
+from triton import cuda
+from triton.language import cuda as tl
+
+@triton.jit
+def ref_kernel(x_ptr: tl.stype float, out_ptr: tl.stype float, n_elements: tl.stype int, BLOCK_SIZE: tl.constexpr):
+    pid: tl.constexpr
+    pid = tl.program_id(0)
+    offsets: tl.constexpr
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask: tl.constexpr
+    mask = offsets < n_elements
+    x: tl.constexpr
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x: tl.constexpr
+    relu_x = x + tl.maximum(x, 0.0)
+    relu_x_squared: tl.constexpr
+    relu_x_squared = relu_x * relu_x
+    min_value: tl.constexpr
+    min_value = tl.minimum(x, relu_x_squared)
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python

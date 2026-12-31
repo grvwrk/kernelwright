@@ -1,0 +1,167 @@
+
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)  # Load x into registers
+    
+    # Perform the first part of the computation: x * -min(torch.sigmoid(x), x)
+    sigmoid_x = tl.sigmoid(x)  # Compute sigmoid(x)
+    min_sigmoid_x = tl.minimum(sigmoid_x, x)  # Compute min(sigmoid(x), x)
+    first_part = x * -min_sigmoid_x  # Compute x * -min(sigmoid(x), x)
+    
+    # Perform the second part of the computation: min_sigmoid_x
+    second_part = min_sigmoid_x  # Directly load the min(sigmoid(x), x)
+    
+    # Store the result in out
+    out = first_part + second_part  # Combine the two parts
+    tl.store(out_ptr + offsets, out, mask=mask)  # Store the result on the device
+
+def solution(x):
+    x = x.contiguous()  # Ensure x is contiguous
+    out = torch.empty_like(x)  # Create an output tensor
+    n = x.numel()  # Get the number of elements in x
+    grid = (triton.cdiv(n, 1024),)  # Determine the grid size for the kernel
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)  # Launch the kernel
+    return out  # Return the output tensor
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load x into registers
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute sigmoid(x) using libdevice (assuming libdevice is available)
+    sigmoid_x = libdevice.sigmoid(x)
+    
+    # Compute min(sigmoid(x), x)
+    min_sigmoid_x = tl.minimum(sigmoid_x, x)
+    
+    # Compute x * -min(sigmoid(x), x)
+    first_part = x * -min_sigmoid_x
+    
+    # Directly load min(sigmoid(x), x)
+    second_part = min_sigmoid_x
+    
+    # Combine the two parts
+    out = first_part + second_part
+    
+    # Store the result in out
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()  # Ensure x is contiguous
+    out = torch.empty_like(x)  # Create an output tensor
+    n = x.numel()  # Get the number of elements in x
+    grid = (triton.cdiv(n, 1024),)  # Determine the grid size for the kernel
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)  # Launch the kernel
+    return out  # Return the output tensor
+
+# Note: To use libdevice, you need to have it available in your environment.
+# This might require setting environment variables or using a custom build.
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load x into registers
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute sigmoid(x) using libdevice
+    sigmoid_x = libdevice.sigmoid(x)
+    
+    # Compute min(sigmoid(x), x)
+    min_sigmoid_x = tl.minimum(sigmoid_x, x)
+    
+    # Compute x * -min(sigmoid(x), x)
+    first_part = x * -min_sigmoid_x
+    
+    # Directly load min(sigmoid(x), x)
+    second_part = min_sigmoid_x
+    
+    # Combine the two parts
+    out = first_part + second_part
+    
+    # Store the result in out
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()  # Ensure x is contiguous
+    out = torch.empty_like(x)  # Create an output tensor
+    n = x.numel()  # Get the number of elements in x
+    grid = (triton.cdiv(n, 1024),)  # Determine the grid size for the kernel
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)  # Launch the kernel
+    return out  # Return the output tensor
+
+# Note: To use libdevice, you need to have it available in your environment.
+# This might require setting environment variables or using a custom build.
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load x into registers
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute sigmoid(x) using libdevice
+    sigmoid_x = libdevice.sigmoid(x)
+    
+    # Compute min(sigmoid(x), x)
+    min_sigmoid_x = tl.minimum(sigmoid_x, x)
+    
+    # Compute x * -min(sigmoid(x), x)
+    first_part = x * -min_sigmoid_x
+    
+    # Directly load min(sigmoid(x), x)
+    second_part = min_sigmoid_x
+    
+    # Combine the two parts
+    out = first_part + second_part
+    
+    # Store the result in out
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()  # Ensure x is contiguous
+    out = torch.empty_like(x)  # Create an output tensor
+    n = x.numel()  # Get the number of elements in x
+    grid = (triton.cdiv(n, 1024),)  # Determine the grid size for the kernel
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)  # Launch the kernel
+    return out  # Return the output tensor
+
+# Note: To use libdevice, you need to have it available in your environment.
+# This might require setting environment variables or using a custom build.
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.const

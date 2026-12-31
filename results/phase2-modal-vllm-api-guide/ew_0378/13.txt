@@ -1,0 +1,164 @@
+- Do not use `triton.math`.
+
+for extra credit, if you have any other insights or optimizations, please share in comments. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement ReLU
+    relu = tl.maximum(x, 0.0)
+    
+    # Implement tanh
+    tanh_val = x * x
+    tanh_val = tl.maximum(-tanh_val, -1.0)
+    tanh_val = tl.minimum(tanh_val, 1.0)
+    
+    # Implement gelu formula
+    gelu_val = 0.5 * relu * (1.0 + tl.tanh(0.5 * tanh_val))
+    
+    # Store the result
+    tl.store(out_ptr + offsets, gelu_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Implementation of ReLU
+    relu = tl.maximum(x, 0.0)
+    
+    # Implementation of tanh
+    tanh_val = x * x
+    tanh_val = tl.maximum(-tanh_val, -1.0)
+    tanh_val = tl.minimum(tanh_val, 1.0)
+    
+    # Implementation of gelu formula
+    gelu_val = 0.5 * relu * (1.0 + tl.tanh(0.5 * tanh_val))
+    
+    # Store the result
+    tl.store(out_ptr + offsets, gelu_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Implementation of ReLU
+    relu = tl.maximum(x, 0.0)
+    
+    # Implementation of tanh
+    tanh_val = x * x
+    tanh_val = tl.maximum(-tanh_val, -1.0)
+    tanh_val = tl.minimum(tanh_val, 1.0)
+    
+    # Implementation of gelu formula: tanh(0.5*x*x) + 0.5*x*tanh(0.5*x*x)
+    gelu_val = 0.5 * relu * (1.0 + tl.tanh(0.5 * tanh_val))
+    gelu_val += 0.5 * x * tl.tanh(0.5 * tanh_val)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, gelu_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Implementation of ReLU
+    relu = tl.maximum(x, 0.0)
+    
+    # Implementation of tanh
+    tanh_val = x * x
+    tanh_val = tl.maximum(-tanh_val, -1.0)
+    tanh_val = tl.minimum(tanh_val, 1.0)
+    
+    # Implementation of gelu formula: tanh(0.5*x*x) + 0.5*x*tanh(0.5*x*x)
+    gelu_val = 0.5 * relu * (1.0 + tl.tanh(0.5 * tanh_val))
+    gelu_val += 0.5 * x * tl.tanh(0.5 * tanh_val)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, gelu_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Implementation of ReLU
+    relu = tl.maximum(x, 0.0)
+    
+    # Implementation of tanh
+    tanh_val = x * x
+    tanh_val = tl.maximum(-tanh_val, -1.0)
+    tanh_val = tl.minimum(tanh_val, 1.0)
+    
+    # Implementation of gelu formula: tanh(0.5*x*x) + 0.5*x*tanh(0.5*x*x)
+    gelu_val = 0.5 * relu * (1.0 + tl.tanh(0.5 * tanh_val))
+    gelu_val += 0.5 * x * tl.tanh(0.5 * tanh_val)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, gelu_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)

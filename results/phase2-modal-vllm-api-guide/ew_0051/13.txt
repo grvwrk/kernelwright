@@ -1,0 +1,36 @@
+- Use `tl.store(out_ptr + offsets, <value>, mask=mask)` to write the
+  computed value. Do not use `out[pid] = value`.
+- Use `offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)` to compute
+  offsets. Do not use `offsets = pid * BLOCK_SIZE + pid`.
+
+The task is to implement the `ref(x)` function using Triton, which includes operations like `minimum`, `sigmoid`, and `maximum`. Here's how the code block would look:
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    sig_x = libdevice.sigmoid(x)
+    min_sig_x = tl.minimum(sig_x, x)
+
+    tl.store(out_ptr + offsets, min_sig_x * x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that computes the `ref(x)` function and launches it from the `solution` function. The `ref_kernel` uses `libdevice.sigmoid` for the sigmoid operation and `tl.minimum` for the minimum operation. It then multiplies the result by `x` and stores the output. The `solution` function ensures that the tensor is contiguous before launching the kernel. ```
+

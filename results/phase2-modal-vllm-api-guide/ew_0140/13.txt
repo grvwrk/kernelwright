@@ -1,0 +1,80 @@
+- For the above, do not use `torch.nn.functional`.
+- For matrix multiplication, use the `triton.matmul` API. Do not use `torch.mm`.
+- For convolution, use the `triton.conv` API. Do not use `torch.nn.functional.convolution`.
+- For softmax, use the `triton.softmax` API. Do not use `torch.nn.functional.softmax`.
+- For the above, do not use `torch.nn.functional`.
+- For broadcasting with another tensor, use the `triton.broadcast` API. Do not use `torch.broadcast_to`.
+
+because this is a custom operation, you are allowed to use `triton.ops.log_softmax` or `triton.ops.log1p`. If you need to use `torch.ops`, however, you must use them within a `@triton.jit` kernel that is called by `triton.ops`.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_value = tl.maximum(x, 0.0)
+    silu_value = relu_value * tl.log_softmax(relu_value, -1)
+    tl.store(out_ptr + offsets, silu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_value = tl.maximum(x, 0.0)
+    silu_value = relu_value * tl.log_softmax(relu_value, -1)
+    tl.store(out_ptr + offsets, silu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # ReLU operation
+    relu_value = tl.maximum(x, 0.0)
+    # Log Softmax operation
+    silu_value = relu_value * tl.log_softmax(relu_value, -1)
+    tl.store(out_ptr + offsets, silu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

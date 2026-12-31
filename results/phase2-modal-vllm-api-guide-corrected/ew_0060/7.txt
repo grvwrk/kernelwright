@@ -1,0 +1,33 @@
+ Certainly! Below is the Triton kernel implementation for the `ref` function, which is a modification of `torch.nn.functional.silu` (swish) followed by a multiplication with `y`.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def swish_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    out = x * tl.maximum(x, 0.0) * y
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    swish_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+- **swish_kernel**: This kernel takes three arguments: `x_ptr`, `y_ptr`, and `out_ptr`, which are pointers to the input tensors `x`, `y`, and the output tensor `out`, respectively. It also takes `n_elements` and `BLOCK_SIZE` as parameters.
+- **Masking**: The kernel uses a mask to handle cases where `offsets` are out of bounds of `n_elements`.
+- **Loading and Storing**: `tl.load` is used to load data from the pointers into local memory, and `tl.store` is used to store the result back to the pointers.
+- **Swish Calculation**: The kernel computes `swish(x) * y` by multiplying `x` with `tl.maximum(x, 0.0)` (which is equivalent to `tl.relu(x)`) and then multiplying by `y`.
+- **Launching**: The `solution` function calls the kernel with appropriate grid dimensions and block sizes to handle the input tensors. The output tensor `out` is returned as the result.

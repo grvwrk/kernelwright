@@ -1,0 +1,190 @@
+- Use `tl.reduction_ops` for element-wise reductions, like `sum`, `max`,
+  `add`, `prod`, `abs`, etc.
+- Use `tl.constexpr` for constants, like `BLOCK_SIZE`.
+
+ ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_value = ext.libdevice.maximum(-x, 0.0)
+    squared_relu_value = relu_value * relu_value
+    result = x - squared_relu_value
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: Make sure your solution is correct. You can use pytorch's implementation of ref as reference.
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_value = ext.libdevice.maximum(-x, 0.0)
+    squared_relu_value = relu_value * relu_value
+    result = x - squared_relu_value
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_elements = x.numel()
+    grid = (triton.cdiv(n_elements, 1024),)
+    ref_kernel[grid](x, out, n_elements, BLOCK_SIZE=1024)
+    return out
+
+```
+```python
+```python
+import torch
+import torch.nn.functional as F
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_value = F.relu(-x)
+    squared_relu_value = relu_value * relu_value
+    result = x - squared_relu_value
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_elements = x.numel()
+    grid = (triton.cdiv(n_elements, 1024),)
+    ref_kernel[grid](x, out, n_elements, BLOCK_SIZE=1024)
+    return out
+
+```
+
+Note: Please ensure your solution is correct, especially regarding the computation and the handling of edge cases. You can use PyTorch's implementation of `ref` as a reference for correctness.
+```python
+```python
+import torch
+import torch.nn.functional as F
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_value = F.relu(-x)
+    squared_relu_value = relu_value * relu_value
+    result = x - squared_relu_value
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_elements = x.numel()
+    grid = (triton.cdiv(n_elements, 1024),)
+    ref_kernel[grid](x, out, n_elements, BLOCK_SIZE=1024)
+    return out
+
+```
+
+Note: Please ensure your solution is correct, especially regarding the computation and the handling of edge cases. You can use PyTorch's implementation of `ref` as a reference for correctness.
+```python
+```python
+import torch
+import torch.nn.functional as F
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_value = F.relu(-x)
+    squared_relu_value = relu_value * relu_value
+    result = x - squared_relu_value
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_elements = x.numel()
+    grid = (triton.cdiv(n_elements, 1024),)
+    ref_kernel[grid](x, out, n_elements, BLOCK_SIZE=1024)
+    return out
+
+```
+
+Note: Please ensure your solution is correct, especially regarding the computation and the handling of edge cases. You can use PyTorch's implementation of `ref` as a reference for correctness.
+```python
+```python
+import torch
+import torch.nn.functional as F
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_value = F.relu(-x)
+    squared_relu_value = relu_value * relu_value
+    result = x - squared_relu_value
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_elements = x.numel()
+    grid = (triton.cdiv(n_elements, 1024),)
+    ref_kernel[grid](x, out, n_elements, BLOCK_SIZE=1024)
+    return out
+
+```
+
+Note: Please ensure your solution is correct, especially regarding the computation and the handling of edge cases. You can use PyTorch's implementation of `ref` as a reference for correctness.
+```python
+```python
+import torch
+import torch.nn.functional as

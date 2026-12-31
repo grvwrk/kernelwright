@@ -1,0 +1,31 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    relu_y = tl.maximum(y, 0.0)
+    relu_y_squared = relu_y * relu_y
+    out = x - (relu_y_squared + z)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous(as_strided=(x.shape[0], x.shape[1] * x.shape[2]), strides=(x.stride(0), x.stride(1) * x.shape[2]))
+    y = y.contiguous(as_strided=(y.shape[0], y.shape[1] * y.shape[2]), strides=(y.stride(0), y.stride(1) * y.shape[2]))
+    z = z.contiguous(as_strided=(z.shape[0], z.shape[1] * z.shape[2]), strides=(z.stride(0), z.stride(1) * z.shape[2]))
+    out = torch.empty_like(x, dtype=torch.float32)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    out = out.view(x.shape[0], x.shape[1], x.shape[2])
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the `ref` function. The `solution` function launches this kernel and returns the output tensor. The inputs are reshaped to ensure they have the correct format for the Triton kernel. The output is also reshaped to match the original input shape. ``` ```

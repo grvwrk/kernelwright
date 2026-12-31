@@ -1,0 +1,197 @@
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+def ref(x, y):
+    return torch.maximum(x, torch.abs(y))
+
+@triton.jit
+def maximum_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    y_tanh = libdevice.tanh(y)
+    mask = offsets < n_elements
+    ref_out = tl.maximum(x, y_tanh)
+    tl.store(out_ptr + offsets, ref_out, mask=mask)
+
+def solution(x, y):
+    x_tanh = libdevice.tanh(x)
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    maximum_abs_kernel[grid](x, x_tanh, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def maximum_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+
+    # Compute the absolute value of y
+    y_abs = tl.abs(y)
+
+    # Apply tanh to y
+    y_tanh = libdevice.tanh(y)
+
+    # Use maximum to compare x and y_tanh
+    ref_out = tl.maximum(x, y_tanh)
+
+    # Store the result
+    tl.store(out_ptr + offsets, ref_out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    maximum_abs_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def maximum_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+
+    # Compute the absolute value of y
+    y_abs = tl.abs(y)
+
+    # Apply tanh to y
+    y_tanh = libdevice.tanh(y)
+
+    # Use maximum to compare x and y_tanh
+    ref_out = tl.maximum(x, y_tanh)
+
+    # Store the result
+    tl.store(out_ptr + offsets, ref_out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    maximum_abs_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def maximum_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+
+    # Compute the absolute value of y
+    y_abs = tl.abs(y)
+
+    # Apply tanh to y
+    y_tanh = libdevice.tanh(y)
+
+    # Use maximum to compare x and y_tanh
+    ref_out = tl.maximum(x, y_tanh)
+
+    # Store the result
+    tl.store(out_ptr + offsets, ref_out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    maximum_abs_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``````python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def maximum_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+
+    # Compute the absolute value of y
+    y_abs = tl.abs(y)
+
+    # Apply tanh to y
+    y_tanh = libdevice.tanh(y)
+
+    # Use maximum to compare x and y_tanh
+    ref_out = tl.maximum(x, y_tanh)
+
+    # Store the result
+    tl.store(out_ptr + offsets, ref_out, mask=mask)
+
+def solution(x, y):
+    x_tanh = libdevice.tanh(x)
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    maximum_abs_kernel[grid](x, x_tanh, out, n, BLOCK_SIZE=1024)
+    return out
+``````python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def maximum_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+
+    # Compute the absolute value of y
+    y_abs = tl.abs(y)
+
+    # Apply tanh to y
+    y_tanh = libdevice.tanh(y)
+
+    # Use maximum to compare x and y_tanh
+   

@@ -1,0 +1,69 @@
+- Use `triton.cdiv(x, y)` for ceiling integer division between two integers, e.g.,
+  `triton.cdiv(n_elements, BLOCK_SIZE)`.
+- Use `triton.empty(shape, dtype, device, async=False)` to create device
+  memory of a given shape and dtype.
+- Use `tl.ptradd(ptr, offset)` to add an integer offset to a pointer, or
+  `tl.reduce(ptr, size, op, shape)` to perform a reduction operation over a
+  memory block.
+- Use `mask = offsets < n_elements` to handle the case where the number of
+  elements is less than the total number of elements processed by the kernel,
+  e.g., in a loop.
+- Use the `out_ptr` to write the result to the device memory output tensor.
+- Use the `n_elements` parameter to determine the number of elements to process
+  in a loop.
+- Always use `tl.load(ptr, mask=True)` to load data from device memory, and
+  `tl.store(ptr, value, mask=True)` to store data to device memory.
+- **Warning:** Do not use `triton.empty`, `triton.empty_like`, or `triton.zeros`
+  for device memory allocation, as it can lead to significant performance
+  degradation due to the creation of pinned CPU memory.
+
+Here is the triton kernel for the function `ref(x, y)`:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    y = tl.load(y_ptr + offsets)
+    abs_y = tl.maximum(y, 0.0)
+    max_x_abs_y = tl.maximum(x, abs_y)
+    relu_result = tl.maximum(max_x_abs_y, 0.0)
+    squared_result = relu_result * relu_result
+    tl.store(out_ptr + offsets, squared_result)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Explanation:
+1. **Kernel Definition**: The `ref_kernel` function is defined with the `@triton.jit` decorator, which marks it as a Triton JIT kernel. It takes five arguments: pointers to the input tensors `x_ptr` and `y_ptr`, a pointer to the output tensor `out_ptr`, the number of elements `n_elements`, and the block size `BLOCK_SIZE`.
+
+2. **Offset Calculation**: The `offsets` variable calculates the starting index for each block of elements processed by the kernel.
+
+3. **Data Loading**: The `x` and `y` variables load data from the input tensors at the calculated offsets. The `mask=True` argument ensures that only valid elements are processed.
+
+4. **Absolute Value Calculation**: `abs_y` calculates the absolute value of `y` using `tl.maximum(y, 0.0)`.
+
+5. **Maximum Calculation**: `max_x_abs_y` calculates the maximum of `x` and `abs_y`.
+
+6. **ReLU Calculation**: `relu_result` calculates the ReLU of `max_x_abs_y` using `tl.maximum(max_x_abs_y, 0.0)`.
+
+7. **Squared Calculation**: `squared_result` squares the `relu_result` using `squared_result = relu_result * relu_result`.
+
+8. **Output Storage**: The `tl.store` function writes the squared result to the output tensor at the calculated offsets.
+
+9. **Solution Function**: The `solution` function handles memory allocation, launches the kernel, and returns the output tensor.
+
+This kernel should correctly implement the `ref(x, y)` function using Triton. ```python
+```

@@ -1,0 +1,30 @@
+- Align memory with `tl.align_up`.
+- Use `tl.store` to store results to `out_ptr`.
+- Use `mask` to only compute the value and store the result if the value belongs to the current block (i.e., `pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE) < n_elements`).
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    relu_value = tl.maximum(-y * x, 0.0)
+    tl.store(out_ptr + offsets, x * relu_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the `ref` function and a Python function `solution` that launches the kernel and returns the output tensor. The kernel takes two float32 cuda tensors `x` and `y` and a Python function `solution` that takes the same arguments and returns the output tensor. The kernel uses `tl.load` to load the values from `x` and `y`, computes the `relu` value, and stores the result in `out`. The `solution` function uses `torch.empty_like` to create an output tensor with the same shape as `x`, creates a grid with `triton.cdiv`, and launches the kernel with `triton.jit`. ```python
+``` ```

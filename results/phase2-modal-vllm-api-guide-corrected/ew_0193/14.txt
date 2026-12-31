@@ -1,0 +1,149 @@
+
+
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_abs(x_ptr, sigmoid_ptr, abs_ptr, value_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < value_ptr.shape[0]
+    value = tl.load(value_ptr + offsets, mask=mask)
+    sig_value = tl.sigmoid(value.abs())  # Use triton's libdevice
+    tl.store(sigmoid_ptr + offsets, sig_value, mask=mask)
+    tl.store(abs_ptr + offsets, value.abs(), mask=mask)
+
+@triton.jit
+def min3_reduce_kernel(sigmoid_abs, abs_ptr, min_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    sig_value = tl.load(sigmoid_abs + offsets, mask=mask)
+    abs_value = tl.load(abs_ptr + offsets, mask=mask)
+    min_value = tl.minimum(sig_value, abs_value)
+    tl.store(min_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    sig_abs = torch.empty(x.shape, dtype=torch.float32, device=x.device)
+    abs = torch.empty(x.shape, dtype=torch.float32, device=x.device)
+    min_value = torch.empty(x.shape, dtype=torch.float32, device=x.device)
+
+    sigmoid_abs_kernel[grid](x, sig_abs, abs, value_ptr=x, BLOCK_SIZE=1024)
+
+    n_elements = x.numel()
+    grid = (triton.cdiv(n_elements, 1024),)
+    min3_reduce_kernel[grid](sig_abs, abs, min_value, n_elements, BLOCK_SIZE=1024)
+
+    return min_value
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_abs_kernel(x_ptr, sigmoid_ptr, abs_ptr, value_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < value_ptr.shape[0]
+    value = tl.load(value_ptr + offsets, mask=mask)
+    sig_value = libdevice_tanh(value.abs())  # Use triton's libdevice
+    tl.store(sigmoid_ptr + offsets, sig_value, mask=mask)
+    tl.store(abs_ptr + offsets, value.abs(), mask=mask)
+
+@triton.jit
+def min3_reduce_kernel(sigmoid_abs_ptr, abs_ptr, min_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    sig_value = tl.load(sigmoid_abs_ptr + offsets, mask=mask)
+    abs_value = tl.load(abs_ptr + offsets, mask=mask)
+    min_value = tl.minimum(sig_value, abs_value)
+    tl.store(min_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    sig_abs = torch.empty_like(x)
+    abs = torch.empty_like(x)
+    min_value = torch.empty_like(x)
+
+    sigmoid_abs_kernel[grid](x, sig_abs, abs, value_ptr=x, BLOCK_SIZE=1024)
+
+    n_elements = x.numel()
+    grid = (triton.cdiv(n_elements, 1024),)
+    min3_reduce_kernel[grid](sig_abs, abs, min_value, n_elements, BLOCK_SIZE=1024)
+
+    return min_value
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice_tanh
+
+@triton.jit
+def sigmoid_abs_kernel(x_ptr, sigmoid_ptr, abs_ptr, value_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < value_ptr.shape[0]
+    value = tl.load(value_ptr + offsets, mask=mask)
+    sig_value = libdevice_tanh(value.abs())  # Use triton's libdevice for tanh
+    tl.store(sigmoid_ptr + offsets, sig_value, mask=mask)
+    tl.store(abs_ptr + offsets, value.abs(), mask=mask)
+
+@triton.jit
+def min3_reduce_kernel(sigmoid_abs_ptr, abs_ptr, min_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    sig_value = tl.load(sigmoid_abs_ptr + offsets, mask=mask)
+    abs_value = tl.load(abs_ptr + offsets, mask=mask)
+    min_value = tl.minimum(sig_value, abs_value)
+    tl.store(min_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    sig_abs = torch.empty_like(x)
+    abs = torch.empty_like(x)
+    min_value = torch.empty_like(x)
+
+    sigmoid_abs_kernel[grid](x, sig_abs, abs, value_ptr=x, BLOCK_SIZE=1024)
+
+    n_elements = x.numel()
+    grid = (triton.cdiv(n_elements, 1024),)
+    min3_reduce_kernel[grid](sig_abs, abs, min_value, n_elements, BLOCK_SIZE=1024)
+
+    return min_value
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice_tanh
+
+@triton.jit
+def sigmoid_abs_kernel(x_ptr, sigmoid_ptr, abs_ptr, value_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < value_ptr.shape[0]
+    value = tl.load(value_ptr + offsets, mask=mask)
+    sig_value = libdevice_tanh(value.abs())  # Use triton's libdevice for tanh
+    tl.store(sigmoid_ptr + offsets, sig_value, mask=mask)
+    tl.store(abs_ptr + offsets, value.abs(), mask=mask)
+
+@triton.jit
+def min3_reduce_kernel(sigmoid_abs_ptr, abs_ptr, min_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    sig_value = tl.load(sigmoid_abs_ptr + offsets, mask=mask)
+    abs_value = tl.load(abs_ptr + offsets, mask=mask)
+    min_value = tl.minimum(sig_value, abs_value)
+    tl.store(min_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    sig_abs = torch.empty_like(x)
+    abs = torch.empty_like(x)
+    min

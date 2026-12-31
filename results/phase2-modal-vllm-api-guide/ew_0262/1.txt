@@ -1,0 +1,57 @@
+- Define `BLOCK_SIZE` using `@triton.jit.constexpr`, then iterate over
+  `[0, n_elements, BLOCK_SIZE]` with `pid = tl.program_id(0)` and `offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)`.
+- The kernel should have a signature similar to this:
+
+  ```python
+  @triton.jit
+  def kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+      # your kernel code here
+  ```
+
+  where `x` and `y` are the input tensors, `out` is the output tensor, `n_elements` is the number of elements in the tensors, and `BLOCK_SIZE` is an integer that determines the block size for parallel execution.
+
+  You should implement the following logic inside the kernel:
+
+  ```python
+  pid = tl.program_id(0)
+  offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+  mask = offsets < n_elements
+  x = tl.load(x_ptr + offsets, mask=mask)
+  y = tl.load(y_ptr + offsets, mask=mask)
+  max_x = tl.maximum(x, ys)
+  squared_y = y * y
+  out = tl.maximum(max_x, squared_y)
+  tl.store(out_ptr + offsets, out, mask=mask)
+  ```
+
+  where `ys` is a temporary variable that holds `torch.relu(y) ** 2`. You should calculate `ys` inside the kernel and use it to compute the final output.
+
+  You can use `tl.store` to store the computed output back to the device. You should ensure that each output element is written only once to avoid race conditions.
+
+  After implementing the kernel, you should call it from a Python function `solution(x, y)` that takes two arguments, `x` and `y`, which are cuda tensors of shape (rows, cols) and launches the kernel with the appropriate grid size.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    ys = tl.maximum(y, 0.0) ** 2
+    max_x = tl.maximum(x, ys)
+    out = tl.maximum(max_x, ys)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``````

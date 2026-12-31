@@ -1,0 +1,53 @@
+To implement the `ref` function using Triton, we need to compute the expression \((x - (\text{sigmoid}(x) \cdot x))\) inside a Triton kernel. Let's break down the steps and implement the kernel.
+
+1. **Import Necessary Libraries:**
+   We need to import `torch`, `triton`, and `triton.language` as `tl`.
+
+2. **Define the Triton Kernel:**
+   The kernel will take a pointer to the input tensor `x`, a pointer to the output tensor `out`, and the number of elements `n_elements`.
+
+3. **Calculate the Sigmoid:**
+   We will use the C++ sigmoid function provided by Triton to compute \(\text{sigmoid}(x)\).
+
+4. **Compute the Expression:**
+   We will compute the expression \((x - (\text{sigmoid}(x) \cdot x))\) and store the result in the output tensor.
+
+Here is the complete implementation:
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute sigmoid(x) using libdevice
+    sigmoid_x = libdevice.sigmoid(x)
+    
+    # Compute the expression (x - (sigmoid(x) * x))
+    result = x - (sigmoid_x * x)
+    
+    # Store the result in the output tensor
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+- **`libdevice.sigmoid(x)`**: This function computes the sigmoid of `x` using the C++ sigmoid implementation provided by Triton.
+- **`x - (sigmoid_x * x)`**: This expression is computed element-wise and stored in the output tensor `out`.
+- **Triton Kernel Launch**: The `solution` function launches the kernel and returns the result.
+
+This implementation should work for any input size, not just powers of two. The kernel is designed to efficiently handle large inputs by breaking them down into blocks of `BLOCK_SIZE` elements. Adjust the `BLOCK_SIZE` as needed for better performance on your specific hardware.

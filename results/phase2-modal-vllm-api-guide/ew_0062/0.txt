@@ -1,0 +1,41 @@
+- Ensure all pointers and dimensions are explicit and scalar.
+- Use `tl.load` for reading and `tl.store` for writing.
+- Use `tl.constexpr` for compile-time constants.
+- Use `triton.cdiv(dividend, divisor)` for ceiling division.
+- Use `tl.arange` for generating indices.
+- Use `tl.masked_fill` for conditional stores (not `tl.where`).
+- Do not use `triton.custom_op` or custom ops in Triton; they are not supported in this context.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+
+    # Use tl.maximum for ReLU
+    x_max_abs_y = tl.maximum(x, tl.abs(y))
+
+    # Use tl.square for squaring
+    x_max_abs_y_squared = x_max_abs_y * x_max_abs_y
+
+    tl.store(out_ptr + offsets, x_max_abs_y_squared, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Make sure to check the correctness of the generated code by testing it with a few examples. ```python
+```

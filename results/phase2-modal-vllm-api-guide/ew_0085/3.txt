@@ -1,0 +1,45 @@
+- For sigmoid, use `1.0 / (1.0 + tl.exp(-value))`; do not use `tl.sigmoid`.
+
+To implement the `ref` function, we'll need to apply the sigmoid function to `y` and then multiply the result by `z`. Here's how you can do it:
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Compute sigmoid(y)
+    tanh_y = cuda_libdevice.tanh(y)
+    sigmoid_y = 1.0 / (1.0 + tanh_y)
+    
+    # Multiply sigmoid(y) by z
+    out = x + (sigmoid_y * z)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+- **@triton.jit Kernel**: The `ref_kernel` function is defined to accept pointers to `x`, `y`, `z`, and `out` tensors, along with the number of elements `n_elements`.
+- **Masking**: We use a mask to handle cases where `offsets` exceed `n_elements`.
+- **Sigmoid Calculation**: We compute the sigmoid of `y` using the `tanh` function from `cuda_libdevice` and then invert it.
+- **Output Calculation**: We calculate the result by adding `x` to the product of `sigmoid_y` and `z`.
+- **Python Function**: The `solution` function contiguously aligns the input tensors and initializes the output tensor, then launches the kernel with the appropriate grid dimensions. The output is returned.

@@ -1,0 +1,172 @@
+- Use `device` and `dtype` args to `solution` and pass them to `@triton.jit`
+- Return the tensor from the kernel as `return out`
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def sig_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    value = -x
+    sig_value = ext.tanh(value)
+    tl.store(out_ptr + offsets, -sig_value, mask=mask)
+
+def solution(x, device=torch.device('cuda'), dtype=torch.float32):
+    x = x.contiguous()
+    out = torch.empty_like(x, device=device, dtype=dtype)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sig_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def sig_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    value = -x
+    sig_value = ext.tanh(value)
+    tl.store(out_ptr + offsets, -sig_value, mask=mask)
+
+def solution(x, device=torch.device('cuda'), dtype=torch.float32):
+    x = x.contiguous()
+    out = torch.empty_like(x, device=device, dtype=dtype)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sig_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def sig_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    value = -x
+    sig_value = ext.tanh(value)
+    tl.store(out_ptr + offsets, -sig_value, mask=mask)
+
+def solution(x, device=torch.device('cuda'), dtype=torch.float32):
+    x = x.contiguous()
+    out = torch.empty_like(x, device=device, dtype=dtype)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sig_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def sig_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    value = -x
+    sig_value = ext.tanh(value)
+    tl.store(out_ptr + offsets, -sig_value, mask=mask)
+
+def solution(x, device=torch.device('cuda'), dtype=torch.float32):
+    x = x.contiguous()
+    out = torch.empty_like(x, device=device, dtype=dtype)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sig_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def sig_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    value = -x
+    sig_value = ext.tanh(value)
+    tl.store(out_ptr + offsets, -sig_value, mask=mask)
+
+def solution(x, device=torch.device('cuda'), dtype=torch.float32):
+    x = x.contiguous()
+    out = torch.empty_like(x, device=device, dtype=dtype)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sig_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def sig_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    value = -x
+    sig_value = ext.tanh(value)
+    tl.store(out_ptr + offsets, -sig_value, mask=mask)
+
+def solution(x, device=torch.device('cuda'), dtype=torch.float32):
+    x = x.contiguous()
+    out = torch.empty_like(x, device=device, dtype=dtype)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sig_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def sig_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    value = -x
+    sig_value = ext.tanh(value)
+    tl.store(out_ptr + offsets, -sig_value, mask=mask)
+
+def solution(x, device=torch.device('cuda'), dtype=torch.float32):
+    x = x.contiguous()
+    out = torch.empty_like(x, device=device, dtype=dtype)
+    n = x.numel()

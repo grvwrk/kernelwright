@@ -1,0 +1,35 @@
+- Do not access the global memory (`__global__`) outside of the kernels.
+- Arguments are passed as `*args, **kwargs`; pass the first argument for the
+  memory pointer, the second for the output pointer, the third for number of elements
+  and the last one for the block size. The unique thing is you need to specify
+  the block size in the `grid` function.
+- Consider the following example for a 2D matrix `x`: `x_ptr, out_ptr = x.contiguous().data_ptr(), out.contiguous().data_ptr()`.
+- tl.load and tl.store need to be used inside the kernel when you want to do the computation inside the kernel. The arguments for these functions are the memory pointer, the values to load or store, and the mask of valid elements.
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // n_cols
+    col = pid % n_cols
+    offsets = (row * n_cols + col) * 4  # Assuming float32
+    x = tl.load(x_ptr + offsets, mask=row < n_rows and col < n_cols)
+    abs_y = libdevice.abs(y_ptr + offsets, mask=row < n_rows and col < n_cols)
+    max_val = tl.maximum(x, abs_y, mask=row < n_rows and col < n_cols)
+    relu_val = tl.maximum(max_val, 0.0, mask=row < n_rows and col < n_cols)
+    out = relu_val * relu_val
+    tl.store(out_ptr + offsets, out, mask=row < n_rows and col < n_cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x, dtype=torch.float32)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows * n_cols, 1024),)
+    ref_kernel[grid](x.data_ptr(), y.data_ptr(), out.data_ptr(), n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+``` ```

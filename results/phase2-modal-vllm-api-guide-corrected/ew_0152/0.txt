@@ -1,0 +1,77 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    out = ((tl.sigmoid(x) - y) - z) * 1.0  # Multiply by 1.0 to avoid truncation
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+To verify the correctness of the `solution` function, you can test it with some input tensors and compare the output with the expected result from the `ref` function in PyTorch. Here's how you can do it:
+
+```python
+import torch
+import triton
+
+# Define the input tensors
+x = torch.randn(10, 10, dtype=torch.float32, device=torch.device('cuda'))
+y = torch.randn(10, 10, dtype=torch.float32, device=torch.device('cuda'))
+z = torch.randn(10, 10, dtype=torch.float32, device=torch.device('cuda'))
+
+# Calculate the expected output using the reference function
+ref_output = ref(x, y, z)
+
+# Calculate the output using the Triton implementation
+triton_output = solution(x, y, z)
+
+# Compare the outputs
+print("Ref Output:\n", ref_output)
+print("Triton Output:\n", triton_output)
+print("Difference:\n", torch.abs(ref_output - triton_output))
+```
+
+This code will output the expected and actual results, as well as the difference between them, to help you verify the correctness of the Triton implementation. If the difference is small, the implementation is correct; otherwise, you may need to debug the kernel. ``` ```python
+```python
+```python
+To verify the correctness of the `solution` function, you can test it with some input tensors and compare the output with the expected result from the `ref` function in PyTorch. Here's how you can do it:
+
+```python
+import torch
+import triton
+
+# Define the input tensors
+x = torch.randn(10, 10, dtype=torch.float32, device=torch.device('cuda'))
+y = torch.randn(10, 10, dtype=torch.float32, device=torch.device('cuda'))
+z = torch.randn(10, 10, dtype=torch.float32, device=torch.device('cuda'))
+
+# Calculate the expected output using the reference function
+ref_output = ref(x, y, z)
+
+# Calculate the output using the Triton implementation
+triton_output = solution(x, y, z)
+
+# Compare the outputs
+print("Ref Output:\n", ref_output)
+print("Triton Output:\n", triton_output)
+print("Difference:\n", torch.abs(ref_output - triton_output))
+```
+
+This code will output the expected and actual results, as well as the difference between them, to help you verify the correctness of the Triton implementation. If the difference is small, the implementation is correct; otherwise, you may need to debug the kernel. ``` ``` ```python

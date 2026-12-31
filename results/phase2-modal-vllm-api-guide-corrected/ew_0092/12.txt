@@ -1,0 +1,143 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    if pid == 0:
+        print("GELU ref kernel is running with pid:", pid)
+    
+    # Approximate gelu
+    gelu_approx = 0.5 * x * (1 + x * x * (0.348145 + 0.225319 * x * x * x * (0.0149894 + x * x * x * x * (0.000628905 + 0.0000344040 * x * x * x))))
+    out_non_tiled = gelu_approx * (1 - tl.maximum(gelu_approx, 0.0))
+    
+    if pid == 0:
+        print("GELU ref kernel has computed non-tiled gelu values:")
+        print(out_non_tiled)
+    
+    # Shift by negative x
+    out = out_non_tiled - x
+    
+    # Store the result
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    if pid == 0:
+        print("GELU ref kernel is running with pid:", pid)
+    
+    # Approximate gelu
+    gelu_approx = 0.5 * x * (1 + x * x * (0.348145 + 0.225319 * x * x * x * (0.0149894 + x * x * x * x * (0.000628905 + 0.0000344040 * x * x * x))))
+    out_non_tiled = gelu_approx * (1 - tl.maximum(gelu_approx, 0.0))
+    
+    if pid == 0:
+        print("GELU ref kernel has computed non-tiled gelu values:")
+        print(out_non_tiled)
+    
+    # Shift by negative x
+    out = out_non_tiled - x
+    
+    # Store the result
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    if pid == 0:
+        print("GELU ref kernel is running with pid:", pid)
+    
+    # Approximate gelu
+    gelu_approx = 0.5 * x * (1 + x * x * (0.348145 + 0.225319 * x * x * x * (0.0149894 + x * x * x * x * (0.000628905 + 0.0000344040 * x * x * x))))
+    out_non_tiled = gelu_approx * (1 - tl.maximum(gelu_approx, 0.0))
+    
+    if pid == 0:
+        print("GELU ref kernel has computed non-tiled gelu values:")
+        print(out_non_tiled)
+    
+    # Shift by negative x
+    out = out_non_tiled - x
+    
+    # Store the result
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    if pid == 0:
+        print("GELU ref kernel is running with pid:", pid)
+    
+    # Approximate gelu
+    gelu_approx = 0.5 * x * (1 + x * x * (0.348145 + 0.225319 * x * x * x * (0.0149894 + x * x * x * x * (0.000628905 + 0.0000344040 * x * x * x))))
+    out_non_tiled = gelu_approx * (1 - tl.maximum(gelu_approx, 0.0))
+    
+    if pid == 0:
+        print("GELU ref kernel has computed non-tiled gelu values:")
+        print(out_non_tiled)
+    
+    # Shift by negative x
+    out = out_non_tiled - x
+    
+    # Store the result
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out

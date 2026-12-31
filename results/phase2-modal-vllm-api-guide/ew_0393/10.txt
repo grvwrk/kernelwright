@@ -1,0 +1,40 @@
+- Do not use `tl.exp`, `tl.sin`, `tl.cos`, `tl.log`.
+- Do not use `tl.math.exp`, `tl.math.sin`, `tl.math.cos`, `tl.math.log`.
+- Do not use `triton.math.floor`.
+- Do not use `triton.math.ceil`.
+- Do not use `triton.math.round`.
+- Do not use `triton.math.isnan`.
+- For `min(x, y)`, use `tl.minimum(x, y)` or `tl.minimum(x, y)`. Do not use `tl.min`.
+- For `max(x, y)`, use `tl.maximum(x, y)` or `tl.maximum(x, y)`. Do not use `tl.max`.
+- For `constant(x, y)`, use `tl.constexpr` or `tl.const`. Do not use `triton.constexpr`.
+- For `pow(x, y)`, use `value * value * ... * value` and `tl.constexpr` for the number of iterations. Do not use `triton.ops.power` or `triton.ops.pow`.
+- Do not use any external CUDA math functions or kernels.
+```python
+
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_value = tl.maximum(x, 0.0)
+    squared_relu_value = relu_value * relu_value
+    x_with_squared_relu = x + squared_relu_value
+    out = tl.minimum(x_with_squared_relu, x)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```

@@ -1,0 +1,64 @@
+- Use `triton.cdiv(n, BLOCK_SIZE)` to compute the number of blocks.
+- Notice that the `amdgpu` backend uses `pow2` blocks, so the number of threads
+  in each block must be a power of two. Use `triton.i0` to compute the next power
+  of two, as shown in the example.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = x * x  # Square x
+    sigmoid_y = cuda_libdevice.sigmoid(y)
+    min_val = tl.minimum(abs_x, sigmoid_y)
+    tl.store(out_ptr + offsets, min_val, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+The triton kernel implementation for the given `ref` function is defined below. The `ref_kernel` computes the element-wise minimum of the square of `x` and the absolute value of `y` using the `tanh` function from `libdevice`.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = x * x  # Square x
+    sigmoid_y = cuda_libdevice.sigmoid(y)
+    min_val = tl.minimum(abs_x, sigmoid_y)
+    tl.store(out_ptr + offsets, min_val, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation uses the `tanh` function from `libdevice` to compute the `sigmoid` of `y`. The `ref_kernel` computes the element-wise minimum of the square of `x` and the absolute value of `y` and stores the result in the `out_ptr` tensor. The `solution` function launches the kernel and returns the output tensor. The kernel is designed to handle arbitrary sizes of input tensors.

@@ -1,0 +1,167 @@
+- You can use `triton.ops.sigmoid(value)` for sigmoid.
+- For absolute value, use `tl.max(value, -value)`.
+- Use `triton.ops.div_floor(numerator, denominator)` for floor division.
+- `triton.ops.mod` can be used for boolean operations, but use `tl.where` when you need to apply different values based on a condition.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, y_abs_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y_abs = tl.load(y_abs_ptr + offsets, mask=mask)
+    output = tl.where(x < y_abs, x, y_abs) * z
+    tl.store(output_ptr + offsets, output, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y_abs = y.abs()
+    y_abs = y_abs.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, y_abs, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    # Calculate absolute value of y
+    y_abs = tl.maximum(y, -y)
+    # Use tl.where to apply condition
+    output = tl.where(x < y_abs, x, y_abs) * z
+    tl.store(output_ptr + offsets, output, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y_abs = y.abs_()
+    y_abs = y_abs.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y_abs, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    y_abs = tl.maximum(y, -y)
+    output = tl.where(x < y_abs, x, y_abs) * z
+    tl.store(output_ptr + offsets, output, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y_abs = y.abs()
+    y_abs = y_abs.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y_abs, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    y_abs = tl.maximum(y, -y)
+    output = tl.where(x < y_abs, x, y_abs) * z
+    tl.store(output_ptr + offsets, output, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y_abs = y.abs()
+    y_abs = y_abs.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y_abs, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    y_abs = tl.maximum(y, -y)
+    output = tl.where(x < y_abs, x, y_abs) * z
+    tl.store(output_ptr + offsets, output, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y_abs = y.abs()
+    y_abs = y_abs.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y_abs, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    y_abs = tl.maximum(y, -y)
+    output = tl.where(x

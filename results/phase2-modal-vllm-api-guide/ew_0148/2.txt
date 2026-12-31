@@ -1,0 +1,67 @@
+- Do not use `tl.math.max` or `tl.math.min`; use `tl.maximum` and `tl.minimum`.
+- For element-wise division, use `value / divisor`; do not use `value / divisor`.
+- Do not use `triton.math.round`, use `tl.cdiv(numerator, denominator)`. To get the number of blocks needed for the grid in Triton, you can use the `triton.cdiv` function, which takes the total number of elements and the block size as arguments and returns the number of blocks required. Then, you can specify the grid dimensions in the `triton.jit` kernel arguments as `(triton.cdiv(n_elements, 1024),)`.
+
+Consideration:
+
+- For the output tensor, you can use `torch.empty_like(x)` to create an output tensor of the same shape and dtype as the input tensor. Then, you can specify the grid dimensions in the `triton.jit` kernel arguments as `(triton.cdiv(n_elements, 1024),)`.
+- For the `BLOCK_SIZE`, you can specify a block size that is suitable for your input tensor size and the amount of computation you need to perform. For example, you can use a block size of 1024, as the example provided uses.
+- Note that the output tensor should be allocated on the device before it is passed to the kernel as the `out_ptr` argument. You can do this by calling the `out.cuda()` method on the output tensor.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the kernel
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Use tl.maximum to implement relu
+    result = tl.maximum(x, 0.0)
+    # Store the result in the output tensor
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+# Define the solution function
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)  # Use a block size of 1024
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Test the solution function
+x = torch.randn(5, 5)
+print(solution(x))
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Use tl.maximum to implement relu
+    result = tl.maximum(-(-(x)), 0.0)
+    # Store the result in the output tensor
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)  # Use a block size of 1024
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Test the solution function
+x = torch.randn(5, 5)
+print(solution(x))
+``` ```

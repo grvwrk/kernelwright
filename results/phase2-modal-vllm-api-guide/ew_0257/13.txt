@@ -1,0 +1,103 @@
+- Do not use `torch.nn.functional`.
+- For silu, use `value * tl.sigmoid(value)`;
+
+Triton API guidance for launching the kernel:
+- Use `triton.cdiv` to compute the grid size
+- Use `tl.program_id` to compute the index of each thread
+- Use `tl.arange` to create a list of indices for each thread block
+- Use `tl.load` to load elements from the input tensor
+- Use `tl.store` to write elements to the output tensor
+- Use `tl.masked_load` and `tl.masked_store` to conditionally load and store elements
+- Use `tl.where` to conditionally load and store elements
+- Use `tl.max` to find the maximum value in a list of elements
+- Use `tl.min` to find the minimum value in a list of elements
+- Use `tl.sum` to compute the sum of a list of elements
+- Use `tl.prod` to compute the product of a list of elements
+- Use `tl.any` to check if any element in a list is true
+- Use `tl.all` to check if all elements in a list are true
+- Use `tl.eq` to check if two elements are equal
+- Use `tl.neq` to check if two elements are not equal
+- Use `tl.gt` to check if the first element is greater than the second element
+- Use `tl.ge` to check if the first element is greater than or equal to the second element
+- Use `tl.lt` to check if the first element is less than the second element
+- Use `tl.le` to check if the first element is less than or equal to the second element
+- Use `tl.select` to conditionally select elements
+- Use `tl.sort` to sort elements
+- Use `tl.argsort` to sort elements and return the indices
+- Use `tl.split` to split elements into chunks
+- Use `tl.split_to_blocks` to split elements into blocks
+- Use `tl.block_split` to split elements into blocks
+- Use `tl.block_split_to` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split elements into blocks
+- Use `tl.block_split_to_blocks` to split

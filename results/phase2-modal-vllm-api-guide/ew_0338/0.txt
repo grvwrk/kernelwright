@@ -1,0 +1,62 @@
+- For tensor indexing, use `ptr + offsets`.
+- Accessing a tensor's scalar value: `tensor.item()`.
+- Do not use `triton.softmax`.
+- Do not use `torch.nn.functional.relu`.
+- Use `tl.load` to load from a tensor and `tl.store` to store to a tensor.
+- Accessing tensor shapes and operations: use methods like `tensor.numel()`, `tensor.shape`, `tensor.reshape()`, etc.
+- Do not use `tensor.view()`; use `tensor.reshape()` instead.
+- Avoid using `tensor.index_select()`, `tensor.index_put_()`, `tensor.gather()`, `tensor.scatter_()`, etc.
+- Do not use `tensor.requires_grad_()`.
+```python
+
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as triton_extra
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_abs = tl.maximum(x, 0.0)  # Use tl.maximum instead of triton.relu
+    x_abs_squared = x_abs * x_abs
+    tl.store(out_ptr + offsets, x_abs_squared, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the function `ref` from the PyTorch example. The kernel uses `tl.maximum` to compute the absolute value and then squares it. The `solution` function launches the kernel and returns the result. ```python
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_abs = tl.maximum(x, 0.0)  # Use tl.maximum instead of triton.relu
+    x_abs_squared = x_abs * x_abs
+    tl.store(out_ptr + offsets, x_abs_squared, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```

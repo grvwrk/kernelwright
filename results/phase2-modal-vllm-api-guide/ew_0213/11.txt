@@ -1,0 +1,177 @@
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def max_neg(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement max(x, -x) using libdevice's tanh function
+    min_val = libdevice.tanh(-x) - 1.0
+    max_val = libdevice.tanh(x) + 1.0
+    
+    # Mask for elements where x >= 0
+    mask_pos = x >= 0.0
+    min_val_masked = min_val * mask_pos
+    max_val_masked = max_val * mask_pos
+    
+    # Mask for elements where x < 0
+    mask_neg = x < 0.0
+    min_val_masked = min_val * mask_neg
+    max_val_masked = max_val * mask_neg
+    
+    # Select between the masked values
+    # max(x, -x) = max(min_val_masked, max_val_masked)
+    out = tl.select(min_val_masked, max_val_masked, x >= 0.0)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    max_neg_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def max_neg(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load x values
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute min(x, -x) using libdevice's tanh function
+    min_val = libdevice.tanh(-x) - 1.0
+    
+    # Mask for elements where x >= 0
+    mask_pos = x >= 0.0
+    min_val_masked = min_val * mask_pos
+    
+    # Mask for elements where x < 0
+    mask_neg = x < 0.0
+    min_val_masked = min_val * mask_neg
+    
+    # Select between the masked values
+    # max(x, -x) = max(min_val_masked, x)
+    out = tl.select(min_val_masked, x, x >= 0.0)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    max_neg_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def max_neg(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load x values
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute min(x, -x) using libdevice's tanh function
+    min_val = libdevice.tanh(-x) - 1.0
+    
+    # Mask for elements where x >= 0
+    mask_pos = x >= 0.0
+    min_val_masked = min_val * mask_pos
+    
+    # Mask for elements where x < 0
+    mask_neg = x < 0.0
+    min_val_masked = min_val * mask_neg
+    
+    # Select between the masked values
+    # max(x, -x) = max(min_val_masked, x)
+    out = tl.select(min_val_masked, x, x >= 0.0)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    max_neg_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def max_neg(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load x values
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute min(x, -x) using libdevice's tanh function
+    min_val = libdevice.tanh(-x) - 1.0
+    
+    # Mask for elements where x >= 0
+    mask_pos = x >= 0.0
+    min_val_masked = min_val * mask_pos
+    
+    # Mask for elements where x < 0
+    mask_neg = x < 0.0
+    min_val_masked = min_val * mask_neg
+    
+    # Select between the masked values
+    # max(x, -x) = max(min_val_masked, x)
+    out = tl.select(min_val_masked, x, x >= 0.0)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    max_neg_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def max_neg(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load x values
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute min(x, -x) using libdevice's tanh function
+    min_val = libdevice.tanh(-x) - 1.0
+    
+    # Mask for elements where x >= 0
+   

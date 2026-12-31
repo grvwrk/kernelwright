@@ -1,0 +1,154 @@
+- Use `triton.cdiv` for integer division for the number of blocks in the grid.
+- Use `tl.load` and `tl.store` to load and store contiguous slices of the tensor; do not use `triton.ops.full`. ```python
+import torch 
+import triton 
+import triton.language as tl 
+from triton.language.extra.cuda import libdevice 
+
+@triton.jit 
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr): 
+    pid = tl.program_id(0) 
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE) 
+    mask = offsets < n_elements 
+    x = tl.load(x_ptr + offsets, mask=mask) 
+    abs_x = x.abs() 
+    sig_x = libdevice.sigmoid(abs_x) 
+    min1 = min2 = min3 = x 
+    min1 = min(min1, sig_x) 
+    min2 = min(min2, abs_x) 
+    min3 = min(min3, sig_x) 
+    minx = min(min1, min2, min3) 
+    tl.store(out_ptr + offsets, minx, mask=mask) 
+
+def solution(x): 
+    x = x.contiguous() 
+    out = torch.empty_like(x) 
+    n = x.numel() 
+    grid = (triton.cdiv(n, 1024),) 
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024) 
+    return out
+``` ```python
+``` ```python
+import torch 
+import triton 
+import triton.language as tl 
+from triton.language.extra.cuda import libdevice 
+
+@triton.jit 
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr): 
+    pid = tl.program_id(0) 
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE) 
+    mask = offsets < n_elements 
+    x = tl.load(x_ptr + offsets, mask=mask) 
+    abs_x = x.abs() 
+    sig_x = libdevice.sigmoid(abs_x) 
+    min1 = min2 = min3 = x 
+    min1 = min(min1, sig_x) 
+    min2 = min(min2, abs_x) 
+    min3 = min(min3, sig_x) 
+    minx = min(min1, min2, min3) 
+    tl.store(out_ptr + offsets, minx, mask=mask) 
+
+def solution(x): 
+    x = x.contiguous() 
+    out = torch.empty_like(x) 
+    n = x.numel() 
+    grid = (triton.cdiv(n, 1024),) 
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024) 
+    return out
+``` ``` ```python
+import torch 
+import triton 
+import triton.language as tl 
+from triton.language.extra.cuda import libdevice 
+
+@triton.jit 
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr): 
+    pid = tl.program_id(0) 
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE) 
+    mask = offsets < n_elements 
+    x = tl.load(x_ptr + offsets, mask=mask) 
+    abs_x = x.abs() 
+    sig_x = libdevice.sigmoid(abs_x) 
+    min1 = min2 = min3 = x 
+    min1 = min(min1, sig_x) 
+    min2 = min(min2, abs_x) 
+    min3 = min(min3, sig_x) 
+    minx = min(min1, min2, min3) 
+    tl.store(out_ptr + offsets, minx, mask=mask) 
+
+def solution(x): 
+    x = x.contiguous() 
+    out = torch.empty_like(x) 
+    n = x.numel() 
+    grid = (triton.cdiv(n, 1024),) 
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024) 
+    return out
+``` ``` ```python
+import torch 
+import triton 
+import triton.language as tl 
+from triton.language.extra.cuda import libdevice 
+
+@triton.jit 
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr): 
+    pid = tl.program_id(0) 
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE) 
+    mask = offsets < n_elements 
+    x = tl.load(x_ptr + offsets, mask=mask) 
+    abs_x = x.abs() 
+    sig_x = libdevice.sigmoid(abs_x) 
+    min1 = min2 = min3 = x 
+    min1 = min(min1, sig_x) 
+    min2 = min(min2, abs_x) 
+    min3 = min(min3, sig_x) 
+    minx = min(min1, min2, min3) 
+    tl.store(out_ptr + offsets, minx, mask=mask) 
+
+def solution(x): 
+    x = x.contiguous() 
+    out = torch.empty_like(x) 
+    n = x.numel() 
+    grid = (triton.cdiv(n, 1024),) 
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024) 
+    return out
+``` ``` ```python
+import torch 
+import triton 
+import triton.language as tl 
+from triton.language.extra.cuda import libdevice 
+
+@triton.jit 
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr): 
+    pid = tl.program_id(0) 
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE) 
+    mask = offsets < n_elements 
+    x = tl.load(x_ptr + offsets, mask=mask) 
+    abs_x = x.abs() 
+    sig_x = libdevice.sigmoid(abs_x) 
+    min1 = min2 = min3 = x 
+    min1 = min(min1, sig_x) 
+    min2 = min(min2, abs_x) 
+    min3 = min(min3, sig_x) 
+    minx = min(min1, min2, min3) 
+    tl.store(out_ptr + offsets, minx, mask=mask) 
+
+def solution(x): 
+    x = x.contiguous() 
+    out = torch.empty_like(x) 
+    n = x.numel() 
+    grid = (triton.cdiv(n, 1024),) 
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024) 
+    return out
+``` ``` ```python
+import torch 
+import triton 
+import triton.language as tl 
+from triton.language.extra.cuda import libdevice 
+
+@triton.jit 
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr): 
+    pid = tl.program_id(0) 
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE) 
+    mask = offsets < n_elements 
+    x = tl.load(x_ptr + offsets, mask=mask) 

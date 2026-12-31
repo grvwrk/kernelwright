@@ -1,0 +1,94 @@
+- Use `tl.load` and `tl.store` to load from and store to device memory,
+  respectively.
+- Use `tl.constexpr` for compile-time constants.
+- Use `triton.cdiv(dividend, divisor)` for ceiling division.
+- Use `tl.arange` to generate indices.
+- Use `tl.masked_fill` to put zero (or another value) into out_ptr where mask is false.
+- You need to take care of boundary conditions (e.g., when the value is exactly -1.0
+  for tanh, or exactly 0.0 for ReLU).
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Implement (torch.minimum(torch.sigmoid(x), torch.sigmoid(y)) - z)
+    sig_x = libdevice.tanh(2.0 * libdevice.log((1.0 + x) / (1.0 - x))) / (1.0 + (libdevice.tanh(2.0 * libdevice.log((1.0 + x) / (1.0 - x))) / (1.0 + libdevice.tanh(2.0 * libdevice.log((1.0 + x) / (1.0 - x)))))
+    sig_y = libdevice.tanh(2.0 * libdevice.log((1.0 + y) / (1.0 - y))) / (1.0 + (libdevice.tanh(2.0 * libdevice.log((1.0 + y) / (1.0 - y))) / (1.0 + libdevice.tanh(2.0 * libdevice.log((1.0 + y) / (1.0 - y)))))
+    result = (tl.minimum(sig_x, sig_y) - z)
+
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation of the `ref` function using Triton should match the behavior of the original PyTorch function. The kernel uses `tl.load` and `tl.store` to access device memory and performs the necessary calculations using the `libdevice` library for tanh and sigmoid operations. The boundary conditions are handled implicitly by the `tl.minimum` operation. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Implement (torch.minimum(torch.sigmoid(x), torch.sigmoid(y)) - z)
+    sig_x = libdevice.tanh(2.0 * libdevice.log((1.0 + x) / (1.0 - x))) / (1.0 + (libdevice.tanh(2.0 * libdevice.log((1.0 + x) / (1.0 - x))) / (1.0 + libdevice.tanh(2.0 * libdevice.log((1.0 + x) / (1.0 - x)))))
+    sig_y = libdevice.tanh(2.0 * libdevice.log((1.0 + y) / (1.0 - y))) / (1.0 + (libdevice.tanh(2.0 * libdevice.log((1.0 + y) / (1.0 - y))) / (1.0 + libdevice.tanh(2.0 * libdevice.log((1.0 + y) / (1.0 - y)))))
+    result = (tl.minimum(sig_x, sig_y) - z)
+
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation of the `ref` function using Triton should match the behavior of the original PyTorch function. The kernel uses `tl.load` and `tl.store` to access device memory and performs the necessary calculations using the `libdevice` library for tanh and sigmoid operations. The boundary conditions are handled implicitly by the `tl.minimum` operation. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Implement (torch.minimum(torch.sigmoid(x), torch.sigmoid(y)) - z)
+    sig_x = libdevice.tanh(2.0 * libdevice.log((1.0 + x) / (1.0 - x))) / (1.0 + (libdevice.tanh(2.0 * libdevice.log((1.0 + x) / (1.0 - x))) / (1.0 + libdevice.tanh(2.0 * libdevice.log((1.0 + x) / (1.0 - x)))))
+    sig_y = libdevice.tanh(2.0 * libdevice.log((1.0 + y) / (1.0 - y))) / (1.0 + (libdevice.tanh(2.0 * libdevice.log((1.0 + y) / (1.0 - y))) / (1.0 + libdevice.tanh(2.0 *

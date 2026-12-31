@@ -1,0 +1,81 @@
+- For tensor indexing, use `ptr[offset]`.
+- For tensor loading, use `tl.load(ptr + offsets, mask=mask)`.
+- For tensor storing, use `tl.store(ptr + offsets, value, mask=mask)`.
+- For memory arithmetic, use `a + b`, `a * b`, `a - b`, `a / b`.
+- For memory comparison, use `a == b`, `a != b`, `a < b`, `a > b`.
+- For memory bitwise operations, use `a & b`, `a | b`, `a ^ b`.
+
+Triton API guidance for the python function:
+- Use `triton.cdiv(n, BLOCK_SIZE)` to compute the grid size for launching the kernel with `BLOCK_SIZE` size.
+- Use `triton.empty_like()` to create output tensors of the same shape as the input tensors.
+- Use `triton.launch.grid()` to compute the grid size for launching the kernel with `BLOCK_SIZE` size.
+- Use `triton.launch.grid.x` to get the grid size along the x-axis for launching the kernel with `BLOCK_SIZE` size.
+- Use `triton.launch.grid.y` to get the grid size along the y-axis for launching the kernel with `BLOCK_SIZE` size.
+- Use `triton.launch.grid.z` to get the grid size along the z-axis for launching the kernel with `BLOCK_SIZE` size.
+- Use `triton.as_float32()` to cast the input tensors to float32.
+- Use `triton.as_int32()` to cast the input tensors to int32.
+- Use `triton.as_uint32()` to cast the input tensors to uint32.
+- Use `triton.as_half()` to cast the input tensors to half.
+- Use `triton.as_bfloat16()` to cast the input tensors to bfloat16.
+- Use `triton.as_bool()` to cast the input tensors to bool.
+- Use `triton.as_int8()` to cast the input tensors to int8.
+- Use `triton.as_int16()` to cast the input tensors to int16.
+- Use `triton.as_int64()` to cast the input tensors to int64.
+- Use `triton.as_uint8()` to cast the input tensors to uint8.
+- Use `triton.as_uint16()` to cast the input tensors to uint16.
+- Use `triton.as_uint64()` to cast the input tensors to uint64.
+- Use `triton.as_bool()` to cast the input tensors to bool.
+- Use `triton.as_half()` to cast the input tensors to half.
+- Use `triton.as_bfloat16()` to cast the input tensors to bfloat16.
+- Use `triton.as_bool()` to cast the input tensors to bool.
+- Use `triton.as_int8()` to cast the input tensors to int8.
+- Use `triton.as_int16()` to cast the input tensors to int16.
+- Use `triton.as_int64()` to cast the input tensors to int64.
+- Use `triton.as_uint8()` to cast the input tensors to uint8.
+- Use `triton.as_uint16()` to cast the input tensors to uint16.
+- Use `triton.as_uint64()` to cast the input tensors to uint64.
+- Use `triton.as_bool()` to cast the input tensors to bool.
+- Use `triton.as_half()` to cast the input tensors to half.
+- Use `triton.as_bfloat16()` to cast the input tensors to bfloat16.
+- Use `triton.as_bool()` to cast the input tensors to bool.
+- Use `triton.as_int8()` to cast the input tensors to int8.
+- Use `triton.as_int16()` to cast the input tensors to int16.
+- Use `triton.as_int64()` to cast the input tensors to int64.
+- Use `triton.as_uint8()` to cast the input tensors to uint8.
+- Use `triton.as_uint16()` to cast the input tensors to uint16.
+- Use `triton.as_uint64()` to cast the input tensors to uint64.
+- Use `triton.as_bool()` to cast the input tensors to bool.
+- Use `triton.as_half()` to cast the input tensors to half.
+- Use `triton.as_bfloat16()` to cast the input tensors to bfloat16.
+- Use `triton.as_bool()` to cast the input tensors to bool.
+- Use `triton.as_int8()` to cast the input tensors to int8.
+- Use `triton.as_int16()` to cast the input tensors to int16.
+- Use `triton.as_int64()` to cast the input tensors to int64.
+- Use `triton.as_uint8()` to cast the input tensors to uint8.
+- Use `triton.as_uint16()` to cast the input tensors to uint16.
+- Use `triton.as_uint64()` to cast the input tensors to uint64.
+- Use `triton.as_bool()` to cast the input tensors to bool.
+- Use `triton.as_half()` to cast the input tensors to half.
+- Use `triton.as_bfloat16()` to cast the input tensors to bfloat16.
+- Use `triton.as_bool()` to cast the input tensors to bool.
+- Use `triton.as_int8()` to cast the input tensors to int8.
+- Use `triton.as_int16()` to cast the input tensors to int16.
+- Use `triton.as_int64()` to cast the input tensors to int64.
+- Use `triton.as_uint8()` to cast the input tensors to uint8.
+- Use `triton.as_uint16()` to cast the input tensors to uint16.
+- Use `triton.as_uint64()` to cast the input tensors to uint64.
+- Use `triton.as_bool()` to cast the input tensors to bool.
+- Use `triton.as_half()` to cast the input tensors to half.
+- Use `triton.as_bfloat16()` to cast the input tensors to bfloat16.
+- Use `triton.as_bool()` to cast the input tensors to bool.
+- Use `triton.as_int8()` to cast the input tensors to int8.
+- Use `triton.as_int16()` to cast the input tensors to int16.
+- Use `triton.as_int64()` to cast the input tensors to int64.
+- Use `triton.as_uint8()` to cast the input tensors to uint8.
+- Use `triton.as_uint16()` to cast the input tensors to uint16.
+- Use `triton.as_uint64()` to cast the input tensors to uint64.
+- Use `triton.as_bool()` to cast the input tensors to bool.
+- Use `triton.as_half()` to cast the input tensors to half.
+- Use `triton.as_bfloat16()` to cast the input tensors to bfloat16.
+- Use `triton.as_bool()` to cast the input tensors to bool.
+- Use `triton.as_int8()` to cast the input

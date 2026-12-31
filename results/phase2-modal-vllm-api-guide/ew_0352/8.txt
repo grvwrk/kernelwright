@@ -1,0 +1,57 @@
+- Do not use `torch.empty`, `torch.full`, `torch.zeros`, `torch.ones`,
+  `torch.randn`, `torch.randn_like`, `torch.tensor`.
+  Use only `torch.cuda.empty_cache`, `torch.cuda.synchronize`, `torch.cuda.stream.cuda.current_stream()`,
+  and PyTorch's `contiguous()` method for memory management.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+import numpy as np
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    neg_min_sigmoid = -libdevice.sigmoid(x)
+    max_x = tl.maximum(x, 0.0)
+    out = neg_min_sigmoid * max_x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+import numpy as np
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    neg_min_sigmoid = -libdevice.sigmoid(x)
+    max_x = tl.maximum(x, 0.0)
+    out = neg_min_sigmoid * max_x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

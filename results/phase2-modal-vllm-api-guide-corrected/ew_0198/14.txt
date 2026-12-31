@@ -1,0 +1,28 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Use tanh as a reference implementation for sigmoid
+    tanh_val = cuda_libdevice.tanh(x)
+    # Sigmoid mapping: tanh(x) -> 0.5 * (1 + tanh(x))
+    sigmoid_val = 0.5 * (1 + tanh_val)
+    tl.store(out_ptr + offsets, sigmoid_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel that implements the sigmoid function using the tanh function as a reference implementation. The `solution` function launches the kernel and returns the output tensor. ```

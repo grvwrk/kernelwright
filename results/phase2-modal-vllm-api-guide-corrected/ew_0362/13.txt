@@ -1,0 +1,163 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, x_dtype: tl.constexpr, y_dtype: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, dtype=x_dtype, mask=mask)
+    y = tl.load(y_ptr + offsets, dtype=y_dtype, mask=mask)
+    result = tl.minimum(tl.sigmoid(x), y)
+    result = result * tl.abs(x)
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous().cuda()
+    y = y.contiguous().cuda()
+    out = torch.empty_like(x).cuda()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, x_dtype=torch.float32, y_dtype=torch.float32, BLOCK_SIZE=1024)
+    return out.cpu()
+
+```
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    y = tl.load(y_ptr + offsets)
+    # Use tl.maximum for Rectified Linear Unit (ReLU) instead of sigmoid
+    result = tl.maximum(tl.sigmoid(x), y)  # This step mimics torch.minimum and torch.abs
+    result = result * tl.abs(x)
+    tl.store(out_ptr + offsets, result)
+
+def solution(x, y):
+    x = x.contiguous().cuda()
+    y = y.contiguous().cuda()
+    out = torch.empty_like(x).cuda()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out.cpu()
+
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    y = tl.load(y_ptr + offsets)
+    # Use tl.maximum for Rectified Linear Unit (ReLU) instead of sigmoid
+    result = tl.maximum(tl.sigmoid(x), y)  # This step mimics torch.minimum and torch.abs
+    result = result * tl.abs(x)
+    tl.store(out_ptr + offsets, result)
+
+def solution(x, y):
+    x = x.contiguous().cuda()
+    y = y.contiguous().cuda()
+    out = torch.empty_like(x).cuda()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out.cpu()
+
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    y = tl.load(y_ptr + offsets)
+    # Use tl.maximum for Rectified Linear Unit (ReLU) instead of sigmoid
+    result = tl.maximum(tl.sigmoid(x), y)  # This step mimics torch.minimum and torch.abs
+    result = result * tl.abs(x)
+    tl.store(out_ptr + offsets, result)
+
+def solution(x, y):
+    x = x.contiguous().cuda()
+    y = y.contiguous().cuda()
+    out = torch.empty_like(x).cuda()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out.cpu()
+
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    y = tl.load(y_ptr + offsets)
+    # Use tl.maximum for Rectified Linear Unit (ReLU) instead of sigmoid
+    result = tl.maximum(tl.sigmoid(x), y)  # This step mimics torch.minimum and torch.abs
+    result = result * tl.abs(x)
+    tl.store(out_ptr + offsets, result)
+
+def solution(x, y):
+    x = x.contiguous().cuda()
+    y = y.contiguous().cuda()
+    out = torch.empty_like(x).cuda()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out.cpu()
+
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    y = tl.load(y_ptr + offsets)
+    # Use tl.maximum for Rectified Linear Unit (ReLU) instead of sigmoid
+    result = tl.maximum(tl.sigmoid(x), y)  # This step mimics torch.minimum and torch.abs
+    result = result * tl.abs(x)
+    tl.store(out_ptr + offsets, result)
+
+def solution(x, y):
+    x = x.contiguous().cuda()
+    y = y.contiguous().cuda()
+    out = torch.empty_like(x).cuda()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out.cpu()
+
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    x = tl.load(x_ptr + offsets)
+    y = tl.load(y_ptr + offsets)
+    #

@@ -1,0 +1,134 @@
+- Do not use `triton.ops.sigmoid`; use `libdevice.sigmoid` if you have
+  the `libdevice` intrinsic in your kernel.
+- Do not use `torch.sigmoid`; use `libdevice.sigmoid` in the triton kernel.
+- For abs, use `tl.max(value, -value)`, and for neg, use
+  `tl.max(-value, value)`.
+- Do not use `triton.math.sign`; use `tl.sign`.
+- Do not use `triton.math.floor`;
+- Do not use `triton.math.ceil`;
+- Do not use `triton.math.round`;
+- Do not use `triton.math.pow`;
+- Do not use `triton.math.exp`;
+- Do not use `triton.math.log`;
+- Do not use `triton.math.sqrt`;
+- Do not use `triton.math.mul`; use `value * value`.
+- Do not use `triton.math.div`; use `value / value`.
+- Do not use `triton.math.add`; use `value + value`.
+- Do not use `triton.math.sub`; use `value - value`.
+- Do not use `triton.math.eq`; use `value == value`.
+- Do not use `triton.math.ne`; use `value != value`.
+- Do not use `triton.math.le`; use `value <= value`.
+- Do not use `triton.math.lt`; use `value < value`.
+- Do not use `triton.math.ge`; use `value >= value`.
+- Do not use `triton.math.gt`; use `value > value`.
+- Do not use `triton.math.logical_and`;
+- Do not use `triton.math.logical_or`;
+- Do not use `triton.math.logical_xor`;
+- Do not use `triton.math.logical_not`;
+- Do not use `triton.math.any`;
+- Do not use `triton.math.all`;
+- Do not use `triton.math.reduce_sum`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do not use `triton.math.reduce_min`;
+- Do not use `triton.math.reduce_mean`;
+- Do not use `triton.math.reduce_prod`;
+- Do not use `triton.math.reduce_any`;
+- Do not use `triton.math.reduce_all`;
+- Do not use `triton.math.reduce_max`;
+- Do

@@ -1,0 +1,101 @@
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.load` and `tl.store` to load and store data from/to device memory.
+- Use `tl.arange` to generate linear indices within the block.
+- Use `tl.where` to perform conditional operations.
+- Use `tl.reshape` to reshape tensors.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Always store the result within the same `offset` as you load it from the
+  `x` pointer.
+- Use `tl.complex` for complex numbers and `tl.complex.real` and
+  `tl.complex.imag` for accessing the real and imaginary parts.
+- Use `tl.complex` for

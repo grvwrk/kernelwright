@@ -1,0 +1,33 @@
+- Arithmetic operations are +, -, *, /; do not use `triton.ops.mul`, `triton.ops.add`, `triton.ops.div`
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_and_max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement max(x, -x) using `tl.maximum` and `tl.negate`
+    x_negated = tl.negate(x, mask=mask)
+    max_value = tl.maximum(x, x_negated, mask=mask)
+    
+    # Implement silu(x) using max_value
+    silu_value = max_value * tl.sigmoid(max_value, mask=mask)
+    
+    tl.store(out_ptr + offsets, silu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_and_max_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+In this code, we use `tl.maximum` to compute the maximum of `x` and `-x`, which is equivalent to `torch.maximum(x, -(x))` in PyTorch. We then apply the SiLU function using the maximum value we computed. Note that we use `tl.sigmoid` to compute the sigmoid of the maximum value, which is the final result of the function. ```python
+```

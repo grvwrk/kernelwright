@@ -1,0 +1,171 @@
+- Use `tl.where(condition, value_if_true, value_if_false)`.
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def silu_and_max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Apply silu
+    # In torch silu is defined as sigmoid(x) * x
+    # tl.sigmoid is not available in triton
+    # We use the equivalent expression: x * (1 + 1/(1 + exp(-x)))
+    silu = x * (1 + 1/(1 + ext.libdevice.erf(x * 0.5)))
+    
+    # Apply maximum with -x
+    max_value = tl.maximum(silu, -x)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, max_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_and_max_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+ ```python
+python
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def silu_and_max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Apply silu
+    # In torch silu is defined as sigmoid(x) * x
+    # tl.sigmoid is not available in triton
+    # We use the equivalent expression: x * (1 + 1/(1 + exp(-x)))
+    silu = x * (1 + 1/(1 + ext.libdevice.erf(x * 0.5)))
+    
+    # Apply maximum with -x
+    max_value = tl.maximum(silu, -x)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, max_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_and_max_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ``` ```python
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def silu_and_max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Apply silu
+    # In torch silu is defined as sigmoid(x) * x
+    # tl.sigmoid is not available in triton
+    # We use the equivalent expression: x * (1 + 1/(1 + exp(-x)))
+    silu = x * (1 + 1/(1 + ext.libdevice.erf(x * 0.5)))
+    
+    # Apply maximum with -x
+    max_value = tl.maximum(silu, -x)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, max_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_and_max_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ``` ```python
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def silu_and_max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Apply silu
+    # In torch silu is defined as sigmoid(x) * x
+    # tl.sigmoid is not available in triton
+    # We use the equivalent expression: x * (1 + 1/(1 + exp(-x)))
+    silu = x * (1 + 1/(1 + ext.libdevice.erf(x * 0.5)))
+    
+    # Apply maximum with -x
+    max_value = tl.maximum(silu, -x)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, max_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_and_max_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ``` ```python
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as ext
+
+@triton.jit
+def silu_and_max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Apply silu
+    # In torch silu is defined as sigmoid(x) * x
+    # tl.sigmoid is not available in triton
+    # We use the equivalent expression: x * (1 + 1/(1 + exp(-x)))
+    silu = x * (1 + 1/(1 + ext.libdevice.erf(x * 0.5)))
+    
+    # Apply maximum with -x
+    max_value = tl.maximum(silu, -x)
+    
+    # Store the result
+    tl.store(out_ptr + offsets, max_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_and_max_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ``` ```python
+``` ```python
+import

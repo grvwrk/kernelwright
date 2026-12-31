@@ -1,0 +1,35 @@
+- The kernel should manage its own memory allocation. If you need more than
+  one buffer, use the `triton.allocation` extension to manage the memory.
+- Only use the `triton.log2` function for integer division (`n_elements / (2 ** log2(n_elements))`) and `triton.cdiv` for ceiling division (`(n_elements + 1) / BLOCK_SIZE`).
+
+Here's the implementation for the given PyTorch function `ref(x, y)`:
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    # Use libdevice.tanh for tanh
+    x_tanh = libdevice.tanh(x)
+    out = -((x_tanh + y))
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation defines a Triton kernel `ref_kernel` that computes the same operation as the given PyTorch function `ref`. The kernel uses `libdevice.tanh` for the hyperbolic tangent function and implements the rest of the math operations as per the requirements. The `solution` function launches the kernel and returns the output tensor. Note that the kernel assumes that the input tensors `x` and `y` are contiguous and have the same shape. If they are not, you might need to adjust the indexing accordingly.

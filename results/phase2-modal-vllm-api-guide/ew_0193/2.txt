@@ -1,0 +1,185 @@
+- Use `triton.cdiv(n, BLOCK_SIZE)` to compute the number of blocks.
+- Notice that the `amdgpu` backend uses `pow2` blocks, so the number of threads
+  in each block must be a power of two. Use `triton.i0` to compute the next
+  power of two, as shown in the example.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute the absolute value of x
+    abs_x = x.abs()
+    
+    # Compute the sigmoid of the absolute value
+    sigmoid_abs_x = cuda_libdevice.sigmoid(abs_x)
+    
+    # Compute the minimum value of x, abs(x), and sigmoid(abs(x))
+    min_value = x.min(abs_x)
+    min_value = min_value.min(sigmoid_abs_x)
+    
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute the absolute value of x
+    abs_x = x.abs()
+    
+    # Compute the sigmoid of the absolute value
+    sigmoid_abs_x = cuda_libdevice.sigmoid(abs_x)
+    
+    # Compute the minimum value of x, abs(x), and sigmoid(abs(x))
+    min_value = x.min(abs_x)
+    min_value = min_value.min(sigmoid_abs_x)
+    
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute the absolute value of x
+    abs_x = x.abs()
+    
+    # Compute the sigmoid of the absolute value
+    sigmoid_abs_x = cuda_libdevice.sigmoid(abs_x)
+    
+    # Compute the minimum value of x, abs(x), and sigmoid(abs(x))
+    min_value = x.min(abs_x)
+    min_value = min_value.min(sigmoid_abs_x)
+    
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute the absolute value of x
+    abs_x = x.abs()
+    
+    # Compute the sigmoid of the absolute value
+    sigmoid_abs_x = cuda_libdevice.sigmoid(abs_x)
+    
+    # Compute the minimum value of x, abs(x), and sigmoid(abs(x))
+    min_value = x.min(abs_x)
+    min_value = min_value.min(sigmoid_abs_x)
+    
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute the absolute value of x
+    abs_x = x.abs()
+    
+    # Compute the sigmoid of the absolute value
+    sigmoid_abs_x = cuda_libdevice.sigmoid(abs_x)
+    
+    # Compute the minimum value of x, abs(x), and sigmoid(abs(x))
+    min_value = x.min(abs_x)
+    min_value = min_value.min(sigmoid_abs_x)
+    
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as cuda_libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute the absolute value of x
+    abs_x = x.abs()
+    
+    # Compute the sigmoid of the absolute value
+    sigmoid_abs_x = cuda_libdevice.sigmoid(abs_x)
+    
+    # Compute the

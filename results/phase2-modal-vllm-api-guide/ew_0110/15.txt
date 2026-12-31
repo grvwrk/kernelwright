@@ -1,0 +1,43 @@
+- Use `tl.store` and `tl.load` to access memory. These are cuBLASGEMM
+  intrinsics and are not fused with other intrinsics, so use them with
+  their corresponding mask to prevent undefined behavior.
+
+To implement the `ref` function as a Triton kernel, you can follow the structure provided in the example. Here's how you can do it:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    relu_value = tl.maximum(x, 0.0)
+    squared_value = x * x
+    relu_squared = tl.maximum(relu_value, squared_value)
+    
+    ref_value = tl.maximum(relu_value, relu_squared)
+    
+    tl.store(out_ptr + offsets, ref_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+- **`ref_kernel`**: This is the Triton kernel that implements the logic of the `ref` function. It processes the input tensor `x` along with its offsets and stores the result in the output tensor `out`.
+- **`tl.maximum`**: This function is used to compute the maximum of two values. It is used twice in the kernel to compute `relu_value` and `relu_squared`.
+- **`tl.store`**: This function is used to store the result of the computation at the appropriate offset in the output tensor.
+- **`solution`**: This Python function initializes the input tensor `x`, creates an output tensor of the same shape, and launches the `ref_kernel` to compute the desired result.
+- **`triton.cdiv`**: This function is used to compute the number of blocks needed to cover the input tensor `x` with the given block size.
+
+This kernel should correctly compute the same result as the provided PyTorch function for the given test cases. Adjust the block size and grid size as needed to optimize performance for your specific use case.

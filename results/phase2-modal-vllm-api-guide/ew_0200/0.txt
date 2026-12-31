@@ -1,0 +1,31 @@
+- Do not use `triton.math.ops`.
+- Do not use `triton.graph`.
+- Do not use `triton.util`.
+- Do not use `triton.language.extra.cuda`.
+- Use `tl.load` and `tl.store` to access data from the `x_ptr` and `out_ptr` respectively.
+- Use `tl.program_id` to get the global program id (pid) and calculate offsets.
+- Use `tl.cdiv` to perform ceiling division.
+- Use `tl.arange` to generate a range of indices for the block. ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    row_id = tl.program_id(0) // n_cols
+    col_id = tl.program_id(0) % n_cols
+    offsets = row_id * n_cols + col_id
+    x = tl.load(x_ptr + offsets)
+    y = tl.load(y_ptr + offsets)
+    out = x * (y * (y > 0)) ** 2
+    tl.store(out_ptr + offsets, out)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, BLOCK_SIZE), triton.cdiv(n_cols, BLOCK_SIZE))
+    ref_kernel[grid](x.ctypes.data, y.ctypes.data, out.ctypes.data, n_rows, n_cols, BLOCK_SIZE=256)
+    return out
+``` ``` ```

@@ -1,0 +1,42 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+from libdevice import tanh
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    # Load values from x into registers
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute negative values
+    neg_x = -x
+
+    # Compute absolute values
+    abs_x = tl.abs(x)
+
+    # Compute maximum of neg_x and abs_x
+    result = tl.maximum(neg_x, abs_x)
+
+    # Store the result
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage:
+# x = torch.randn(10, 10)
+# result = solution(x)
+# print(result)
+```
+
+This Triton kernel `ref_kernel` implements the same logic as the PyTorch function `ref` by computing the maximum of `-x` and `|x|` element-wise. The kernel is designed to work with arbitrary-sized tensors and uses a block size of 1024 for efficient parallel execution. ```

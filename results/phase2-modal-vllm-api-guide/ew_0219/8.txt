@@ -1,0 +1,192 @@
+- For hyperbolic functions, call the corresponding functions and pass them values that
+  are checked for as positive or negative, as needed to ensure numerically stable results.
+  For example, the `cosh(x)` function should be used with `value > 0`, and the `asinh(x)` function should be
+  used with `value >= 0`. 
+- Do not use `triton.rand` or any tensor operations.
+- Do not use `torch.cuda` or any pytorch operations.
+- Do not use any code that raises exceptions or that uses `print`.
+- Do not use any code that calls a non-triton kernel from inside a triton kernel.
+- Do not use any other non-triton functionality.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # relu(x)
+    relu = x > 0
+    relu_value = x * relu
+
+    # tanh(relu_value/2.0)
+    tanh_result = libdevice.tanh(relu_value / 2.0)
+
+    # abs(tanh_result)
+    abs_tanh_result = tl.abs(tanh_result)
+
+    tl.store(out_ptr + offsets, abs_tanh_result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # relu(x)
+    relu = x > 0
+    relu_value = x * relu
+
+    # tanh(relu_value/2.0)
+    tanh_result = libdevice.tanh(relu_value / 2.0)
+
+    # abs(tanh_result)
+    abs_tanh_result = tl.abs(tanh_result)
+
+    tl.store(out_ptr + offsets, abs_tanh_result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # relu(x)
+    relu = x > 0
+    relu_value = x * relu
+
+    # tanh(relu_value/2.0)
+    tanh_result = libdevice.tanh(relu_value / 2.0)
+
+    # abs(tanh_result)
+    abs_tanh_result = tl.abs(tanh_result)
+
+    tl.store(out_ptr + offsets, abs_tanh_result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # relu(x)
+    relu = x > 0
+    relu_value = x * relu
+
+    # tanh(relu_value/2.0)
+    tanh_result = libdevice.tanh(relu_value / 2.0)
+
+    # abs(tanh_result)
+    abs_tanh_result = tl.abs(tanh_result)
+
+    tl.store(out_ptr + offsets, abs_tanh_result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # relu(x)
+    relu = x > 0
+    relu_value = x * relu
+
+    # tanh(relu_value/2.0)
+    tanh_result = libdevice.tanh(relu_value / 2.0)
+
+    # abs(tanh_result)
+    abs_tanh_result = tl.abs(tanh_result)
+
+    tl.store(out_ptr + offsets, abs_tanh_result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # relu(x)
+    relu = x > 0
+    relu_value = x * relu
+
+    # tanh(relu_value/2.0)
+    tanh_result = libdevice.tanh(relu_value / 2.0)
+
+    # abs

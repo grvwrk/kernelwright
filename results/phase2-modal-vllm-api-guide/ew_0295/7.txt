@@ -1,0 +1,178 @@
+- Do not use `triton.math`.
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute x * x
+    x_squared = x * x
+    
+    # Compute 0.5 * x_squared
+    half_x_squared = x_squared * 0.5
+    
+    # Compute tanh(0.5 * x_squared)
+    tanh_half_x_squared = libdevice.tanh(half_x_squared)
+    
+    # Compute tanh(0.5 * x_squared) * x
+    result = tanh_half_x_squared * x
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Your solution should closely follow the structure of this example but adapt it to the specific requirements of the `ref` function. ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute x * x
+    x_squared = x * x
+    
+    # Compute 0.5 * x_squared
+    half_x_squared = x_squared * 0.5
+    
+    # Compute tanh(0.5 * x_squared)
+    tanh_half_x_squared = libdevice.tanh(half_x_squared)
+    
+    # Compute x * tanh(0.5 * x_squared)
+    x_tanh = x * tanh_half_x_squared
+    
+    # Compute x * tanh(0.5 * x_squared) with min
+    min_x_tanh = tl.maximum(x_tanh, x)
+    
+    # Compute x * tanh(0.5 * x_squared) with max
+    max_min_x_tanh = tl.maximum(min_x_tanh, x)
+    
+    tl.store(out_ptr + offsets, max_min_x_tanh, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute x * x
+    x_squared = x * x
+    
+    # Compute 0.5 * x_squared
+    half_x_squared = x_squared * 0.5
+    
+    # Compute tanh(0.5 * x_squared)
+    tanh_half_x_squared = libdevice.tanh(half_x_squared)
+    
+    # Compute x * tanh(0.5 * x_squared)
+    x_tanh = x * tanh_half_x_squared
+    
+    # Compute x * tanh(0.5 * x_squared) with min
+    min_x_tanh = tl.maximum(x_tanh, x)
+    
+    # Compute x * tanh(0.5 * x_squared) with max
+    max_min_x_tanh = tl.maximum(min_x_tanh, x)
+    
+    tl.store(out_ptr + offsets, max_min_x_tanh, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute x * x
+    x_squared = x * x
+    
+    # Compute 0.5 * x_squared
+    half_x_squared = x_squared * 0.5
+    
+    # Compute tanh(0.5 * x_squared)
+    tanh_half_x_squared = libdevice.tanh(half_x_squared)
+    
+    # Compute x * tanh(0.5 * x_squared)
+    x_tanh = x * tanh_half_x_squared
+    
+    # Compute x * tanh(0.5 * x_squared) with min
+    min_x_tanh = tl.maximum(x_tanh, x)
+    
+    # Compute x * tanh(0.5 * x_squared) with max
+    max_min_x_tanh = tl.maximum(min_x_tanh, x)
+    
+    tl.store(out_ptr + offsets, max_min_x_tanh, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute x * x
+    x_squared = x * x
+    
+    # Compute 0.5 * x_squared
+    half_x_squared = x_squared * 0.5
+    
+    # Compute tanh(0.5 * x_squared)
+    tanh_half_x_squared = libdevice.tanh(half_x

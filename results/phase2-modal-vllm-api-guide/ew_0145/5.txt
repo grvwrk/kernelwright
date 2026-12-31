@@ -1,0 +1,71 @@
+- Use `tl.arange` to create an array of indices, e.g.,
+  `indices = tl.arange(0, n_elements)`; do not use `torch.arange`.
+- Use `tl.load` to load elements from a pointer+offset; do not use `x[pid]`.
+- Use `tl.store` to write elements from a pointer+offset; do not use
+  `x[pid] = value`.
+- Use `n_elements = tl.sum(mask)` to compute the total number of elements
+  in the mask.
+
+Triton API guidance for the solution function:
+- Use `triton.cdiv(n, BLOCK_SIZE)` to compute the number of blocks
+  needed for a tensor of size `n` and block size `BLOCK_SIZE`; do not
+  use `n // BLOCK_SIZE`.
+- Use `grid = (triton.cdiv(n, BLOCK_SIZE), ...)` to create a grid
+  for launching a kernel; do not use `grid = (n // BLOCK_SIZE, ...)`.
+- Launch the kernel with `kernel[grid](x, out, n, BLOCK_SIZE=BLOCK_SIZE)`.
+
+```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def sigmoid_abs_sigmoid_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_y = tl.abs(y)
+    sigmoid_y = libdevice.sigmoid(abs_y)
+    sigmoid_x = libdevice.sigmoid(x)
+    max_value = tl.maximum(sigmoid_x, sigmoid_y)
+    tl.store(out_ptr + offsets, max_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_abs_sigmoid_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+import triton.language.extra.cuda as libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_y = tl.abs(y)
+    sigmoid_y = libdevice.sigmoid(abs_y)
+    sigmoid_x = libdevice.sigmoid(x)
+    max_value = tl.maximum(sigmoid_x, sigmoid_y)
+    tl.store(out_ptr + offsets, max_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

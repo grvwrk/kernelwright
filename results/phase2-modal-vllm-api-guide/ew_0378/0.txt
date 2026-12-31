@@ -1,0 +1,130 @@
+- For softmax, use `tl.exp(log_weight)` and `tl.logsumexp(log_weight)`; do not
+  use `tl.softmax`.
+- For sigmoid, use `1.0 / (1.0 + 1.0 / (1.0 + value))` inside `@triton.jit`; do not
+  use `tl.sigmoid`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute the sign of x
+    sign_x = tl.sign(x)
+    # Compute the absolute value of x
+    abs_x = tl.abs(x)
+    # Compute x^3 * 0.044719
+    x3_times_0_044719 = abs_x * abs_x * abs_x * 0.044719
+    # Compute x^2 * 0.5
+    x2_times_0_5 = abs_x * abs_x * 0.5
+    # Compute x^2 * 2
+    x2_times_2 = abs_x * abs_x * 2.0
+    # Compute x * 0.5
+    x_times_0_5 = abs_x * 0.5
+    # Compute x * (1 / sqrt(3))
+    x_times_1_over_sqrt_3 = abs_x * (1.0 / tl.sqrt(3.0))
+    # Compute the GELU function
+    gelu_value = x * (x3_times_0_044719 + x2_times_0_5 + x_times_0_5 - x_times_1_over_sqrt_3) + 0.5
+    # Store the result
+    tl.store(out_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def min_gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute the sign of x
+    sign_x = tl.sign(x)
+    # Compute the absolute value of x
+    abs_x = tl.abs(x)
+    # Compute x^3 * 0.044719
+    x3_times_0_044719 = abs_x * abs_x * abs_x * 0.044719
+    # Compute x^2 * 0.5
+    x2_times_0_5 = abs_x * abs_x * 0.5
+    # Compute x^2 * 2
+    x2_times_2 = abs_x * abs_x * 2.0
+    # Compute x * 0.5
+    x_times_0_5 = abs_x * 0.5
+    # Compute x * (1 / sqrt(3))
+    x_times_1_over_sqrt_3 = abs_x * (1.0 / tl.sqrt(3.0))
+    # Compute the GELU function
+    gelu_value = x * (x3_times_0_044719 + x2_times_0_5 + x_times_0_5 - x_times_1_over_sqrt_3) + 0.5
+    # Compute the minimum of x and the GELU function
+    min_value = tl.minimum(x, gelu_value)
+    # Store the result
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    min_gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def minimum_gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute the sign of x
+    sign_x = tl.sign(x)
+    # Compute the absolute value of x
+    abs_x = tl.abs(x)
+    # Compute x^3 * 0.044719
+    x3_times_0_044719 = abs_x * abs_x * abs_x * 0.044719
+    # Compute x^2 * 0.5
+    x2_times_0_5 = abs_x * abs_x * 0.5
+    # Compute x^2 * 2
+    x2_times_2 = abs_x * abs_x * 2.0
+    # Compute x * 0.5
+    x_times_0_5 = abs_x * 0.5
+    # Compute x * (1 / sqrt(3))
+    x_times_1_over_sqrt_3 = abs_x * (1.0 / tl.sqrt(3.0))
+    # Compute the GELU function
+    gelu_value = x * (x3_times_0_044719 + x2_times_0_5 + x_times_0_5 - x_times_1_over_sqrt_3) + 0.5
+    # Compute the minimum of x and the GELU function
+    min_value = tl.minimum(x, gelu_value)
+    # Store the result
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    minimum_gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def minimum_gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0

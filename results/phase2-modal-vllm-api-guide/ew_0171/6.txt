@@ -1,0 +1,51 @@
+- Do not use `triton.nn`.
+- Use `tl.arange` for looping over ranges within each block.
+- Use `mask` to skip non-existing elements in the tensor, for example:
+  ```python
+  value = tl.load(x_ptr + offsets, mask=mask)
+  ```
+  Do not use `tl.where` to choose values.
+- For element-wise operations, do not use `tl.mul`, `tl.add`, `tl.min`,
+  and so on. Instead, the following work
+  ```python
+  value = value * other_value
+  value = value + other_value
+  value = value - other_value
+  value = value / other_value
+  value = np.maximum(value, other_value)
+  value = np.minimum(value, other_value)
+  value = libdevice.tanh(value)
+  ```
+- Do not use `tl.load` to load a whole tensor; instead, use block-wise
+  loading with `tl.load` inside the kernel.
+- For broadcasting, use `np.broadcast_to` or `np.expand_dims` to expand your
+  inputs to the same shape as the output tensor, for example:
+  ```python
+  x = np.broadcast_to(x, (num_rows, num_cols, 3))
+  ```
+  Do not use broadcasting operators inside the kernel.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // cols
+    col = pid % cols
+    offset = row * cols + col
+    x = tl.load(x_ptr + offset, mask=offset < rows * cols)
+    y = tl.load(y_ptr + offset, mask=offset < rows * cols)
+    result = min(x * y, y)
+    tl.store(out_ptr + offset, result, mask=offset < rows * cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x, y, out, rows=n_rows, cols=n_cols, BLOCK_SIZE=1024)
+    return out
+``` ```

@@ -1,0 +1,176 @@
+- Use `tl.math.min` for element-wise minimum; do not use `tl.minimum`.
+- Use `tl.math.sigmoid` for element-wise sigmoid; do not use `tl.sigmoid`.
+
+Below is a kernel for the provided function:
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_dim.x + tl.arange(0, tl.block_dim.x)
+    mask = offsets < N
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    sigmoid_y = tl.math.sigmoid(y)
+    min_xy = tl.math.min(x, sigmoid_y)
+
+    out = min_xy - z
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 8192),)
+    ref_kernel[grid](x, y, z, out, N=N, BLOCK_SIZE=8192)
+    return out
+```
+
+This kernel:
+- Uses `tl.math.min` for element-wise minimum.
+- Uses `tl.math.sigmoid` for element-wise sigmoid.
+- Applies the minimum and then the subtraction between the results and `z`.
+- Launches the kernel with block size 8192. You can adjust the block size based on your specific needs and hardware. ```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_dim.x + tl.arange(0, tl.block_dim.x)
+    mask = offsets < N
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    sigmoid_y = tl.math.sigmoid(y)
+    min_xy = tl.math.min(x, sigmoid_y)
+
+    out = min_xy - z
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 8192),)
+    ref_kernel[grid](x, y, z, out, N=N, BLOCK_SIZE=8192)
+    return out
+```
+
+This kernel:
+- Uses `tl.math.min` for element-wise minimum.
+- Uses `tl.math.sigmoid` for element-wise sigmoid.
+- Applies the minimum and then the subtraction between the results and `z`.
+- Launches the kernel with block size 8192. You can adjust the block size based on your specific needs and hardware. ```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_dim.x + tl.arange(0, tl.block_dim.x)
+    mask = offsets < N
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    sigmoid_y = tl.math.sigmoid(y)
+    min_xy = tl.math.min(x, sigmoid_y)
+
+    out = min_xy - z
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 8192),)
+    ref_kernel[grid](x, y, z, out, N=N, BLOCK_SIZE=8192)
+    return out
+```
+
+This kernel:
+- Uses `tl.math.min` for element-wise minimum.
+- Uses `tl.math.sigmoid` for element-wise sigmoid.
+- Applies the minimum and then the subtraction between the results and `z`.
+- Launches the kernel with block size 8192. You can adjust the block size based on your specific needs and hardware. ```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_dim.x + tl.arange(0, tl.block_dim.x)
+    mask = offsets < N
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    sigmoid_y = tl.math.sigmoid(y)
+    min_xy = tl.math.min(x, sigmoid_y)
+
+    out = min_xy - z
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, 8192),)
+    ref_kernel[grid](x, y, z, out, N=N, BLOCK_SIZE=8192)
+    return out
+```
+
+This kernel:
+- Uses `tl.math.min` for element-wise minimum.
+- Uses `tl.math.sigmoid` for element-wise sigmoid.
+- Applies the minimum and then the subtraction between the results and `z`.
+- Launches the kernel with block size 8192. You can adjust the block size based on your specific needs and hardware. ```python
+```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_dim.x + tl.arange(0, tl.block_dim.x)
+    mask = offsets < N
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    sigmoid_y = tl.math.sigmoid(y)
+    min_xy = tl.math.min(x, sigmoid_y)
+
+    out = min_xy - z
+    tl.store(out_ptr +

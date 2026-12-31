@@ -1,0 +1,43 @@
+To implement the `ref` function using Triton, we need to define a kernel that computes `(x - torch.sigmoid(y))`. The key steps are to:
+
+1. Load the input data into threads.
+2. Compute the sigmoid of the second input tensor `y`.
+3. Perform element-wise subtraction.
+
+Here's how you can implement the kernel:
+
+```python
+import torch
+import triton
+import triton.language as tl
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    sig_y = libdevice.tanh(y)  # Use libdevice for tanh
+    out = x - sig_y  # Element-wise subtraction
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+### Explanation:
+- **`ref_kernel`**: This is the Triton kernel that performs the computation. It loads the input tensors `x` and `y`, computes the sigmoid of `y` using `libdevice.tanh`, and then subtracts the sigmoid value from `x`.
+- **`BLOCK_SIZE`**: This is a compile-time constant that determines the number of threads per block.
+- **`offsets` and `mask`**: These are used to ensure that we only access valid elements of the input tensors.
+- **`tl.store`**: This is used to store the result back into the output tensor.
+- **`solution`**: This function is used to launch the kernel and return the result. It ensures that the input tensors are contiguous and converts them to PyTorch tensors.
+
+This kernel should work efficiently for tensors of arbitrary sizes, as long as the block size is chosen appropriately. You can adjust the `BLOCK_SIZE` to optimize performance for your specific use case.

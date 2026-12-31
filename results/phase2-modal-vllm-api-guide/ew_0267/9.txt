@@ -1,0 +1,65 @@
+- Do not use `triton.reduce`.
+- No assertion checks in the kernel.
+- Assume that `x` and `y` are `float32` tensors of shape (n_rows, n_cols).
+- Return the tensor `output` with the same shape as `x`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, output_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // n_cols
+    col_id = pid % n_cols
+    x = tl.load(x_ptr + row_id * n_cols + col_id, mask=tl.index < n_rows)
+    y = tl.load(y_ptr + row_id * n_cols + col_id, mask=tl.index < n_rows)
+    output = x - tl.maximum(y, 0.0)
+    tl.store(output_ptr + row_id * n_cols + col_id, output, mask=tl.index < n_rows)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    output = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 1024), n_cols // 1024)
+    ref_kernel[grid](x, y, output, n_rows, n_cols, BLOCK_SIZE=1024)
+    return output
+```
+
+## Explanation:
+The function `ref_kernel` is defined to implement the `ref` function from PyTorch. It takes three arguments: `x_ptr`, `y_ptr`, and `output_ptr`, which are pointers to the CPU data for `x`, `y`, and `output` respectively. The `n_rows` and `n_cols` arguments specify the number of rows and columns in the tensors `x` and `y`.
+The `ref_kernel` kernel processes the data in blocks of size `BLOCK_SIZE`. The program ID `pid` is used to determine the block and element IDs within the block. The row and column IDs are calculated using `pid // n_cols` and `pid % n_cols`, respectively.
+The kernel loads the data for the element `pid` from the `x` and `y` tensors using `tl.load` and stores the result in the `output` tensor using `tl.store`. The `mask` argument is used to ensure that only valid elements are processed.
+The `ref_kernel` kernel subtracts the maximum of `y` and 0.0 from `x` using `tl.maximum` and stores the result in the `output` tensor. This effectively implements the `ref` function from PyTorch. The result is returned as a PyTorch tensor of the same shape as the input tensors `x` and `y`. ```python ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, output_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // n_cols
+    col_id = pid % n_cols
+    x = tl.load(x_ptr + row_id * n_cols + col_id, mask=tl.index < n_rows)
+    y = tl.load(y_ptr + row_id * n_cols + col_id, mask=tl.index < n_rows)
+    output = x - tl.maximum(y, 0.0)
+    tl.store(output_ptr + row_id * n_cols + col_id, output, mask=tl.index < n_rows)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    output = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 1024), n_cols // 1024)
+    ref_kernel[grid](x, y, output, n_rows, n_cols, BLOCK_SIZE=1024)
+    return output
+```
+
+This implementation of the `ref` function from PyTorch using Triton is based on the following steps:
+1. The `ref_kernel` function is defined with three arguments: `x_ptr`, `y_ptr`, and `output_ptr`, which are pointers to the CPU data for `x`, `y`, and `output` respectively. The `n_rows` and `n_cols` arguments specify the number of rows and columns in the tensors `x` and `y`.
+2. The `ref_kernel` kernel processes the data in blocks of size `BLOCK_SIZE`. The program ID `pid` is used to determine the block and element IDs within the block. The row and column IDs are calculated using `pid // n_cols` and `pid % n_cols`, respectively.
+3. The kernel loads the data for the element `pid` from the `x` and `y` tensors using `tl.load` and stores the result in the `output` tensor using `tl.store`. The `mask` argument is used to ensure that only valid elements are processed.
+4. The `ref_kernel` kernel subtracts the maximum of `y` and 0.0 from `x` using `tl.maximum` and stores the result in the `output` tensor. This effectively implements the `ref` function from PyTorch. The result is returned as a PyTorch tensor of the same shape as the input tensors `x` and `y`.
+5. The `solution` function is defined to launch the `ref_kernel` kernel and return the output tensor. The `solution` function takes the same arguments as `ref`: float32 cuda tensors of shape (rows, cols), arbitrary sizes (not only powers of two). ```

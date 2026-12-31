@@ -1,0 +1,40 @@
+- Do not use other libraries aside from `triton`, `triton.language`, `triton.language.extra.cuda` (for tanh), `torch` (only for type casting).
+
+```python
+import torch
+import triton
+from triton.language.extra.cuda import libdevice
+import triton.language as tl
+
+# Define the triton kernel to implement the ref function
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate sigmoid using libdevice
+    sigmoid = libdevice.sigmoid(x)
+    
+    # Calculate (x * sigmoid)
+    out = x * sigmoid
+
+    # Store the result
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.rand(5, 5, device='cuda')
+result = solution(x)
+print(result)
+```
+
+This code defines a Triton kernel that computes the element-wise product of a tensor `x` and its sigmoid. It uses the `libdevice.sigmoid` function to compute the sigmoid values, as specified in the requirements. The `solution` function launches the kernel and returns the computed result. ```python

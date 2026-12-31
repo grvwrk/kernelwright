@@ -1,0 +1,78 @@
+- For any custom functions, create your own cuda kernel functions and call it
+  inside the @triton.jit kernel.
+```python
+python
+import torch
+import triton
+import triton.language as tl
+
+# Import libdevice for tanh
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load data with mask
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Implement ref(x) = min(torch.nn.functional.silu(x), x)
+    # Use libdevice.tanh for both silu(x) and x
+    # silu(x) = x * (1 + tanh(x)) = x * (1 + libdevice.tanh(x))
+    silu_x = x * (1.0 + libdevice.tanh(x))
+    
+    # Minimum with x
+    out = tl.minimum(silu_x, x)
+    
+    # Store result with mask
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Here's the triton kernel and the corresponding Python function to launch it for the given PyTorch function `ref`:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Import libdevice for tanh
+from triton.language.extra.cuda import libdevice
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load data with mask
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement ref(x) = min(torch.nn.functional.silu(x), x)
+    # Use libdevice.tanh for both silu(x) and x
+    # silu(x) = x * (1 + tanh(x)) = x * (1 + libdevice.tanh(x))
+    silu_x = x * (1.0 + libdevice.tanh(x))
+    
+    # Minimum with x
+    out = tl.minimum(silu_x, x)
+    
+    # Store result with mask
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```

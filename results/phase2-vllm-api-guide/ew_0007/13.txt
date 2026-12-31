@@ -1,0 +1,137 @@
+- For matrix multiplication, use `triton.matmul`.
+- For custom reductions, use `triton.reduce`.
+- All ops are "unordered; do not rely on the order of operations between ops".
+- For conditional operations (and, or, not), use `tl.select`, `tl.where`,
+  and `tl.eq`, `tl.ne`, etc., but do not use `if` statements or
+  `triton.where`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def my_kernel(x_float_ptr, y_float_ptr, output_float_ptr, x_rows, x_cols, y_rows, y_cols, BLOCK_SIZE: tl.constexpr):
+    x_block_idx = tl.program_id(1)
+    y_block_idx = tl.program_id(0)
+    x_block_offset = tl.program_id(2)
+    y_block_offset = tl.program_id(3)
+    
+    x_start = x_block_idx * BLOCK_SIZE
+    x_end = min(x_block_idx * BLOCK_SIZE + BLOCK_SIZE, x_rows)
+    y_start = y_block_idx * BLOCK_SIZE
+    y_end = min(y_block_idx * BLOCK_SIZE + BLOCK_SIZE, y_rows)
+    
+    for y in range(y_start, y_end):
+        y_offset = y * y_cols
+        y_ptr = y_float_ptr + y_offset
+        for x in range(x_start, x_end):
+            x_offset = x * x_cols
+            x_ptr = x_float_ptr + x_offset
+            x_val = tl.load(x_ptr)  # Load value from x
+            y_val = tl.load(y_ptr)  # Load value from y
+            out_val = tl.maximum(tl.abs(x_val), tl.abs(y_val))  # Compute maximum absolute value
+            tl.store(output_float_ptr + y_offset + x_offset, out_val)  # Store result
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    m = y.numel()
+    grid_x = (triton.cdiv(n, 1024),)
+    grid_y = (triton.cdiv(m, 1024),)
+    
+    my_kernel[grid_x, grid_y](x_float_ptr=x.data_ptr(), y_float_ptr=y.data_ptr(), output_float_ptr=output.data_ptr(), x_rows=x.shape[0], x_cols=x.shape[1], y_rows=y.shape[0], y_cols=y.shape[1], BLOCK_SIZE=1024)
+    
+    return output
+```
+
+Triton API guidance for the kernel:
+- For tanh, import `libdevice` from `triton.language.extra.cuda` and call
+  `libdevice.tanh(value)` inside the `@triton.jit` kernel. Do not use
+  `tl.tanh` or `tl.math.tanh`.
+- For ReLU, use `tl.maximum(value, 0.0)`; do not use `tl.relu`.
+- Square a value with `value * value`; do not use `value ** 2`.
+- Do not use `triton.ops`.
+- For matrix multiplication, use `triton.matmul`.
+- For custom reductions, use `triton.reduce`.
+- All ops are "unordered; do not rely on the order of operations between ops".
+- For conditional operations (and, or, not), use `tl.select`, `tl.where`,
+  and `tl.eq`, `tl.ne`, etc., but do not use `if` statements or
+  `triton.where`.
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def my_kernel(x_float_ptr, y_float_ptr, output_float_ptr, x_rows, x_cols, y_rows, y_cols, BLOCK_SIZE: tl.constexpr):
+    x_block_idx = tl.program_id(1)
+    y_block_idx = tl.program_id(0)
+    x_block_offset = tl.program_id(2)
+    y_block_offset = tl.program_id(3)
+    
+    x_start = x_block_idx * BLOCK_SIZE
+    x_end = min(x_block_idx * BLOCK_SIZE + BLOCK_SIZE, x_rows)
+    y_start = y_block_idx * BLOCK_SIZE
+    y_end = min(y_block_idx * BLOCK_SIZE + BLOCK_SIZE, y_rows)
+    
+    for y in range(y_start, y_end):
+        y_offset = y * y_cols
+        y_ptr = y_float_ptr + y_offset
+        for x in range(x_start, x_end):
+            x_offset = x * x_cols
+            x_ptr = x_float_ptr + x_offset
+            x_val = tl.load(x_ptr)  # Load value from x
+            y_val = tl.load(y_ptr)  # Load value from y
+            out_val = tl.maximum(tl.abs(x_val), tl.abs(y_val))  # Compute maximum absolute value
+            tl.store(output_float_ptr + y_offset + x_offset, out_val)  # Store result
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    m = y.numel()
+    grid_x = (triton.cdiv(n, 1024),)
+    grid_y = (triton.cdiv(m, 1024),)
+    
+    my_kernel[grid_x, grid_y](x_float_ptr=x.data_ptr(), y_float_ptr=y.data_ptr(), output_float_ptr=output.data_ptr(), x_rows=x.shape[0], x_cols=x.shape[1], y_rows=y.shape[0], y_cols=y.shape[1], BLOCK_SIZE=1024)
+    
+    return output
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def max_abs_kernel(x_ptr, y_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    out = tl.maximum(tl.abs(x), tl.abs(y))
+    tl.store(output_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    max_abs_kernel[grid](x.data_ptr(), y.data_ptr(), output.data_ptr(), n, BLOCK_SIZE=1024)
+    return output
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def max_abs_kernel(x_ptr, y_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    out = tl.maximum(tl.abs(x

@@ -1,0 +1,36 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_and_sigmoid_kernel(x_ptr, gelu_ptr, sigmoid_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # GELU
+    gelu = 0.5 * x * (1 + libdevice.tanh(0.797885 * x))
+    tl.store(gelu_ptr + offsets, gelu, mask=mask)
+    
+    # SIGMOID
+    sigmoid = 0.5 * (1 + libdevice.tanh(0.707107 * x + 3.141592 / 4))
+    tl.store(sigmoid_ptr + offsets, sigmoid, mask=mask)
+    
+    # SUM
+    out = gelu + sigmoid
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu = torch.empty((n,), dtype=x.dtype, device=x.device)
+    sigmoid = torch.empty((n,), dtype=x.dtype, device=x.device)
+    out = torch.empty_like(x)
+    gelu_and_sigmoid_kernel[grid](x, gelu_ptr=gelu, sigmoid_ptr=sigmoid, out_ptr=out, n_elements=n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note that in this implementation, the GELU and SIGMOID computations are separate because Triton does not support element-wise operations on two different tensors in a single kernel. Therefore, we need to store the results of each computation in separate tensors and then sum them up. Additionally, I used `libdevice.tanh` instead of `tl.tanh` for the GELU computation. ``` ``` ```
