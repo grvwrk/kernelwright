@@ -94,3 +94,9 @@ Generated tasks, samples, and bake-off results are ignored by Git.
 ```powershell
 uv run python -m unittest discover -s tests
 ```
+
+The evaluator's `--timing-margin` option sets the minimum speedup required for
+the `fast` stage; the default remains `1.0`. Evaluator tests cover poisoned
+outputs, incorrect math and masks, missing kernel launches, and wrapper calls
+to Torch math or the reference. CUDA-dependent evaluator tests skip when CUDA
+is unavailable.

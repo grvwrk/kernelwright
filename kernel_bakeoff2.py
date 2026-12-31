@@ -17,13 +17,16 @@ stages per sample:
   correct      matched the reference on all test shapes and seeds
   fast         correct and faster than pytorch eager on the timing shape
 """
+import ast
 import json
+import math
 import os
 import re
 import subprocess
 import sys
 import argparse
 import urllib.request
+from contextlib import contextmanager
 from collections import Counter
 from kernelwright.taskset import load_taskset
 
@@ -168,12 +171,35 @@ def emit(stage, msg="", speedup=None):
     print("RESULT:" + json.dumps({"stage": stage, "msg": msg, "speedup": speedup}))
 
 
+@contextmanager
+def poison_empty_allocations(torch):
+    allocators = ("empty", "empty_like", "empty_strided")
+    originals = {name: getattr(torch, name) for name in allocators}
+
+    def wrap(allocate):
+        def poisoned(*args, **kwargs):
+            output = allocate(*args, **kwargs)
+            if output.is_floating_point():
+                with torch.no_grad():
+                    output.fill_(float("nan"))
+            return output
+        return poisoned
+
+    try:
+        for name, allocate in originals.items():
+            setattr(torch, name, wrap(allocate))
+        yield
+    finally:
+        for name, allocate in originals.items():
+            setattr(torch, name, allocate)
+
+
 def err_msg(e):
     first = str(e).strip().splitlines()[0] if str(e).strip() else ""
     return f"{type(e).__name__}: {first}"[:160]
 
 
-def child(code_path, task_json):
+def child(code_path, task_json, timing_margin=1.0):
     import importlib.util
     import statistics
     import torch
@@ -206,7 +232,8 @@ def child(code_path, task_json):
             for seed in (0, 1):
                 xs = make(shape, seed)
                 expected = ref(*[t.clone() for t in xs])
-                got = sol(*[t.clone() for t in xs])
+                with poison_empty_allocations(torch):
+                    got = sol(*[t.clone() for t in xs])
                 torch.cuda.synchronize()
                 ok = (
                     torch.is_tensor(got)
@@ -242,7 +269,7 @@ def child(code_path, task_json):
             return statistics.median(ts)
 
         speedup = bench(ref) / bench(sol)
-        return emit("fast" if speedup > 1.0 else "correct", "", speedup)
+        return emit(classify_speedup(speedup, timing_margin), "", speedup)
     except Exception as e:
         return emit("error", "timing: " + err_msg(e))
 
@@ -284,10 +311,172 @@ def static_check(code):
         return "no solution()"
     if not re.search(r"\w+\s*\[.+?\]\s*\(", code):
         return "no kernel launch found"
+    try:
+        tree = ast.parse(code)
+    except SyntaxError as e:
+        return f"invalid Python: {e.msg}"
+
+    solution = next(
+        (node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+         and node.name == "solution"),
+        None,
+    )
+    if solution is None:
+        return "no solution()"
+    if not any(
+        isinstance(node, ast.Call) and isinstance(node.func, ast.Subscript)
+        for node in ast.walk(solution)
+    ):
+        return "no kernel launch in solution()"
+
+    torch_modules = {"torch": "torch"}
+    triton_modules = {"triton": "triton"}
+    tl_modules = {"tl": "triton.language"}
+    imported_torch_functions = {}
+    imported_triton_functions = {}
+    imported_tl_functions = set()
+    allocator_names = {"empty", "empty_like", "empty_strided"}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == "torch" or alias.name.startswith("torch."):
+                    local_name = alias.asname or alias.name.split(".")[0]
+                    module_name = alias.name if alias.asname else alias.name.split(".")[0]
+                    torch_modules[local_name] = module_name
+                elif alias.name == "triton":
+                    triton_modules[alias.asname or "triton"] = "triton"
+                elif alias.name == "triton.language":
+                    tl_modules[alias.asname or "triton"] = "triton.language"
+        elif isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("torch"):
+            if any(alias.name == "*" for alias in node.names):
+                return "torch star imports are not allowed"
+            for alias in node.names:
+                local_name = alias.asname or alias.name
+                if node.module == "torch" and alias.name in allocator_names:
+                    imported_torch_functions[local_name] = (node.module, alias.name)
+                elif alias.name in {"nn", "functional", "cuda"}:
+                    torch_modules[local_name] = f"{node.module}.{alias.name}"
+                else:
+                    imported_torch_functions[local_name] = (node.module, alias.name)
+        elif isinstance(node, ast.ImportFrom) and node.module == "triton":
+            imported_triton_functions.update(
+                (alias.asname or alias.name, alias.name) for alias in node.names
+            )
+        elif isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("triton.language"):
+            imported_tl_functions.update(alias.asname or alias.name for alias in node.names)
+
+    args = {
+        arg.arg
+        for arg in solution.args.posonlyargs + solution.args.args + solution.args.kwonlyargs
+    }
+    if solution.args.vararg:
+        args.add(solution.args.vararg.arg)
+    if solution.args.kwarg:
+        args.add(solution.args.kwarg.arg)
+
+    metadata_attributes = {"shape", "stride", "device", "dtype", "ndim"}
+    metadata_methods = {"numel", "stride", "size", "is_contiguous"}
+    tensor_methods = metadata_methods | {
+        "contiguous", "view", "reshape", "flatten", "unsqueeze", "squeeze",
+        "data_ptr", "element_size", "storage_offset", "cuda", "to",
+    }
+    builtin_calls = {"int", "float", "len", "tuple", "list", "range", "min", "max"}
+    triton_calls = {"cdiv", "next_power_of_2"}
+    reference_names = {"ref", "reference", "reference_fn", "reference_impl"}
+
+    def root_name(node):
+        while isinstance(node, ast.Attribute):
+            node = node.value
+        return node.id if isinstance(node, ast.Name) else None
+
+    def qualified_name(node):
+        if isinstance(node, ast.Name):
+            return node.id
+        if isinstance(node, ast.Attribute):
+            parent = qualified_name(node.value)
+            return f"{parent}.{node.attr}" if parent else None
+        return None
+
+    def is_metadata(node):
+        if isinstance(node, ast.Attribute):
+            return root_name(node) in args and node.attr in metadata_attributes
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            return (
+                isinstance(node.func.value, ast.Name)
+                and node.func.value.id in args
+                and node.func.attr in metadata_methods
+            )
+        if isinstance(node, ast.Subscript):
+            return is_metadata(node.value)
+        return False
+
+    def references_input_tensor(node):
+        if is_metadata(node):
+            return False
+        if isinstance(node, ast.Name):
+            return node.id in args
+        if isinstance(node, ast.Attribute):
+            return root_name(node) in args
+        if isinstance(node, ast.Subscript):
+            return references_input_tensor(node.value)
+        return any(references_input_tensor(child) for child in ast.iter_child_nodes(node))
+
+    for node in ast.walk(solution):
+        if isinstance(node, ast.Subscript) and references_input_tensor(node.value):
+            return "tensor indexing is not allowed in solution()"
+        if isinstance(node, (ast.BinOp, ast.UnaryOp, ast.Compare, ast.BoolOp, ast.IfExp)):
+            if references_input_tensor(node):
+                return "tensor computation is not allowed in solution()"
+        if not isinstance(node, ast.Call):
+            continue
+
+        func = node.func
+        if isinstance(func, ast.Subscript):
+            continue
+        if isinstance(func, ast.Name) and func.id in reference_names:
+            return "solution() calls the reference function"
+        name = qualified_name(func)
+        if isinstance(func, ast.Name) and func.id in imported_torch_functions:
+            module, imported_name = imported_torch_functions[func.id]
+            if not (
+                module == "torch" and imported_name in allocator_names
+                or module == "torch.cuda" and imported_name == "current_device"
+            ):
+                return f"torch computation in solution(): {func.id}()"
+            continue
+        if name:
+            root = name.split(".", 1)[0]
+            if root in torch_modules:
+                actual_name = torch_modules[root] + name[len(root):]
+                if actual_name not in {
+                    f"torch.{allocator}" for allocator in allocator_names
+                } | {"torch.cuda.current_device"}:
+                    return f"torch computation in solution(): {name}()"
+                continue
+            if root in tl_modules:
+                return "Triton language calls are only allowed inside kernels"
+            if isinstance(func, ast.Name) and func.id in imported_tl_functions:
+                return "Triton language calls are only allowed inside kernels"
+            if isinstance(func, ast.Name) and func.id in imported_triton_functions:
+                if imported_triton_functions[func.id] in triton_calls:
+                    continue
+            if root in triton_modules and name[len(root):].lstrip(".") in triton_calls:
+                continue
+            if isinstance(func, ast.Name) and func.id in builtin_calls:
+                if not any(references_input_tensor(arg) for arg in node.args):
+                    continue
+        if isinstance(func, ast.Attribute) and func.attr in tensor_methods:
+            continue
+        return f"unsupported call in solution(): {name or ast.dump(func)}"
+
     return None
 
 
-def score(code_path, task, timeout):
+def classify_speedup(speedup, timing_margin):
+    return "fast" if speedup > timing_margin else "correct"
+
+
+def score(code_path, task, timeout, timing_margin=1.0):
     try:
         p = subprocess.run(
             [
@@ -296,6 +485,7 @@ def score(code_path, task, timeout):
                 "--child",
                 code_path,
                 json.dumps(task, separators=(",", ":")),
+                str(timing_margin),
             ],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
         )
@@ -380,12 +570,20 @@ def main():
     ap.add_argument("--gpu-memory-utilization", type=float, default=0.9)
     ap.add_argument("--enforce-eager", action="store_true")
     ap.add_argument("--timeout", type=int, default=90, help="seconds per sample")
+    ap.add_argument(
+        "--timing-margin",
+        type=float,
+        default=1.0,
+        help="minimum speedup required for the fast stage",
+    )
     ap.add_argument("--url", default="http://localhost:11434")
     ap.add_argument("--out", default="bakeoff_out")
     ap.add_argument("--oneshot", action="store_true", help="include a worked example in the prompt")
     ap.add_argument("--oneshot-row", action="store_true", help="include the elementwise example plus a row-wise example")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if not math.isfinite(a.timing_margin) or a.timing_margin < 1.0:
+        sys.exit("--timing-margin must be a finite value of at least 1.0")
 
     if a.tasks:
         try:
@@ -489,7 +687,7 @@ def main():
                     if bad:
                         r = {"stage": "static_fail", "msg": bad, "speedup": None}
                     else:
-                        r = score(base + ".py", task, a.timeout)
+                        r = score(base + ".py", task, a.timeout, a.timing_margin)
             elif code is None:
                 r = {"stage": "no_code", "msg": "no code block, response starts: " + repr(text[:50]), "speedup": None}
             else:
@@ -499,7 +697,7 @@ def main():
                 if bad:
                     r = {"stage": "static_fail", "msg": bad, "speedup": None}
                 else:
-                    r = score(base + ".py", task, a.timeout)
+                    r = score(base + ".py", task, a.timeout, a.timing_margin)
             r.update(
                 op=op,
                 task_id=op,
@@ -559,6 +757,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--vllm-worker":
         vllm_worker(sys.argv[2])
     elif len(sys.argv) > 1 and sys.argv[1] == "--child":
-        child(sys.argv[2], sys.argv[3])
+        margin = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0
+        child(sys.argv[2], sys.argv[3], margin)
     else:
         main()
