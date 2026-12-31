@@ -428,10 +428,12 @@ this association alone does not establish that it will improve performance.
         new run metadata.
 \end{enumerate}
 
-\section{Reproduction Commands}
+\section{Historical Reproduction Commands}
 
-Run commands from the repository root. Generate the deterministic candidate
-taskset with:
+The following commands document the completed Phase 2 experiment for archival
+reproducibility. Do not repeat generation or scoring without explicit
+approval. Run commands from the repository root. Generate the deterministic
+candidate taskset with:
 \begin{verbatim}
 uv run python tasks\generate.py --pool-size 400 --seed 20261230
 \end{verbatim}
@@ -448,16 +450,13 @@ Then recreate the mixed taskset:
 uv run python tasks\select_mixed.py --tasks tasks\generated\candidate_tasks.json --results results\phase2-modal-a10\results.json --output tasks\generated\train_tasks.json --samples 16
 \end{verbatim}
 
-The corrected API-guidance prompt configuration and Modal generation/scoring
-commands are documented in \code{README.md}. The resulting 1,952 raw responses
-and score records are preserved in
+The corrected API-guidance prompt configuration is preserved in
+\code{results/phase2-vllm-api-guide-corrected/vllm_generation.json}. The
+resulting 1,952 raw responses and score records are preserved in
 \code{results/phase2-modal-vllm-api-guide-corrected} and
 \code{results/phase2-modal-api-guide-corrected}.
 
-Run the unit tests with:
-\begin{verbatim}
-uv run python -m unittest discover -s tests
-\end{verbatim}
+The current README documents safe config checks and the GRPO pilot status.
 
 \section{Project File Map}
 
