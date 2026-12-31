@@ -121,3 +121,58 @@ the `fast` stage; the default remains `1.0`. Evaluator tests cover poisoned
 outputs, incorrect math and masks, missing kernel launches, and wrapper calls
 to Torch math or the reference. CUDA-dependent evaluator tests skip when CUDA
 is unavailable.
+
+## Prepare the GRPO pilot
+
+The script-only GRPO pilot targets `Qwen/Qwen2.5-Coder-3B-Instruct`, uses TRL
+1.21.0 with LoRA, and starts from a deterministic 16-task subset of the 122
+mixed training tasks. It uses a separate 16-task validation subset from
+held-out structures; the four held-out-family tasks are reserved for the
+one-time final test. The pilot config uses the existing one-shot worked-example
+prompts and does not add an SFT warm-up.
+
+The reward starts with partial credit (`0.05` for a valid kernel that errors,
+`0.15` for a wrong result, `1.0` for correctness) and no speed bonus. Correct
+rate gates in a rolling 20-step window turn on the speed bonus after 30%;
+`partial_decay_steps` is a 50-step pilot default after the run rate reaches 90%.
+The timing margin is intentionally unset until eager timing noise is calibrated.
+One long-lived evaluator worker is the default; extra workers parallelize only
+correctness checks, while speed measurements remain serial.
+
+Install the Linux CUDA build of PyTorch first, then the pinned TRL dependency:
+
+```bash
+python -m pip install --index-url https://download.pytorch.org/whl/cu128 "torch==2.11.0"
+python -m pip install -r requirements-grpo.txt
+export PYTHONPATH="$PWD/src"
+```
+
+The config-only check is safe to run and does not generate, score, or train:
+
+```bash
+python src/kernelwright/grpo.py --mode check
+```
+
+The remaining commands are documented for a later approved run; none were run
+while preparing the script. Calibrate the eager timing noise first (this uses
+the GPU but does not generate model completions), then run the pilot:
+
+```bash
+python src/kernelwright/grpo.py --mode calibrate
+python src/kernelwright/grpo.py --mode train
+```
+
+The pilot writes every completion and stage to its run directory, evaluates
+validation only at the configured interval, and keeps the best validation
+adapter plus the most recent checkpoints. It does not evaluate the held-out
+families. The reward-schedule state is saved with each checkpoint; continue an
+interrupted run with `--resume-checkpoint runs/grpo-qwen2.5-coder-3b-pilot/checkpoint-N`.
+After selecting a final checkpoint, use the test exactly once:
+
+```bash
+python src/kernelwright/grpo.py --mode test
+```
+
+`requirements-grpo.txt` pins the TRL API to 1.21.0; the script rejects a
+different installed TRL version before training. vLLM is not used by this
+single-process pilot, and its presence or absence is recorded in run metadata.

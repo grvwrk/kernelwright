@@ -1,0 +1,56 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "trl_version": "1.21.0",
+  "taskset": "tasks/generated/train_tasks.json",
+  "output_dir": "runs/grpo-qwen2.5-coder-3b-pilot",
+  "run_name": "kernelwright-qwen2.5-coder-3b-grpo-pilot",
+  "seed": 20261230,
+  "train_task_count": 16,
+  "validation_task_count": 16,
+  "max_steps": 100,
+  "num_generations": 8,
+  "temperature": 0.8,
+  "max_completion_length": 1536,
+  "beta": 0.001,
+  "learning_rate": 0.00001,
+  "timing_margin": null,
+  "evaluator_workers": 1,
+  "evaluator_timeout_seconds": 90,
+  "timing_timeout_seconds": 300,
+  "calibration_repeats": 20,
+  "calibration_timeout_seconds": 1800,
+  "eval_steps": 25,
+  "save_steps": 25,
+  "save_total_limit": 3,
+  "review_every_steps": 25,
+  "review_top_count": 8,
+  "review_failure_count": 8,
+  "schedule": {
+    "rolling_steps": 20,
+    "speed_correct_threshold": 0.3,
+    "speed_ramp_steps": 50,
+    "ran_threshold": 0.9,
+    "partial_decay_steps": 50
+  },
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "stopping": {
+    "max_kl": 0.1,
+    "max_clipped_ratio": 0.1,
+    "max_zero_std_fraction": 0.95,
+    "max_evaluator_timeout_rate": 0.1,
+    "min_completion_length": 8
+  }
+}

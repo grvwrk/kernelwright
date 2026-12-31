@@ -1,6 +1,10 @@
+import io
+import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 import torch
 
@@ -9,6 +13,7 @@ from kernel_bakeoff2 import (
     ONESHOT_ROW,
     build_prompt,
     classify_speedup,
+    child,
     err_msg,
     extract_code,
     poison_empty_allocations,
@@ -50,6 +55,21 @@ TASK = {
 
 
 class EvaluatorStaticTests(unittest.TestCase):
+    def test_child_keeps_result_protocol_without_running_the_evaluator(self):
+        expected = {"stage": "correct", "msg": "", "speedup": 1.25}
+        output = io.StringIO()
+        with patch(
+            "kernel_bakeoff2.evaluate_candidate", return_value=expected
+        ) as evaluate:
+            with redirect_stdout(output):
+                child("candidate.py", json.dumps(TASK), timing_margin=1.1)
+
+        evaluate.assert_called_once_with("candidate.py", TASK, 1.1)
+        self.assertEqual(
+            json.loads(output.getvalue().removeprefix("RESULT:")),
+            expected,
+        )
+
     def test_static_check_accepts_triton_wrapper_and_allocator(self):
         self.assertIsNone(static_check(KERNEL))
 

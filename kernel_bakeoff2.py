@@ -224,14 +224,17 @@ def err_msg(e):
     return prefix + detail
 
 
-def child(code_path, task_json, timing_margin=1.0):
+def evaluate_candidate(code_path, task, timing_margin=1.0, mode="full"):
     import importlib.util
     import statistics
     import torch
 
-    task = legacy_task(task_json) if task_json in OPS else json.loads(task_json)
+    if mode not in ("full", "correctness", "timing"):
+        raise ValueError(f"unsupported evaluator mode: {mode}")
+    if isinstance(task, str):
+        task = legacy_task(task) if task in OPS else json.loads(task)
     if not torch.cuda.is_available():
-        return emit("error", f"torch {torch.__version__} cannot use cuda (cpu-only build or driver issue)")
+        return {"stage": "error", "msg": f"torch {torch.__version__} cannot use cuda (cpu-only build or driver issue)", "speedup": None}
 
     ns = {"torch": torch}
     exec(ref_src(task), ns)
@@ -250,30 +253,34 @@ def child(code_path, task_json, timing_margin=1.0):
         spec.loader.exec_module(mod)
         sol = mod.solution
     except Exception as e:
-        return emit("error", "load: " + err_msg(e))
+        return {"stage": "error", "msg": "load: " + err_msg(e), "speedup": None}
 
-    try:
-        for shape in task["shapes"]:
-            for seed in (0, 1):
-                xs = make(shape, seed)
-                expected = ref(*[t.clone() for t in xs])
-                with poison_empty_allocations(torch):
-                    got = sol(*[t.clone() for t in xs])
-                torch.cuda.synchronize()
-                ok = (
-                    torch.is_tensor(got)
-                    and got.shape == expected.shape
-                    and torch.allclose(
-                        got.float(),
-                        expected,
-                        rtol=task["rtol"],
-                        atol=task["atol"],
+    if mode in ("full", "correctness"):
+        try:
+            for shape in task["shapes"]:
+                for seed in (0, 1):
+                    xs = make(shape, seed)
+                    expected = ref(*[t.clone() for t in xs])
+                    with poison_empty_allocations(torch):
+                        got = sol(*[t.clone() for t in xs])
+                    torch.cuda.synchronize()
+                    ok = (
+                        torch.is_tensor(got)
+                        and got.shape == expected.shape
+                        and torch.allclose(
+                            got.float(),
+                            expected,
+                            rtol=task["rtol"],
+                            atol=task["atol"],
+                        )
                     )
-                )
-                if not ok:
-                    return emit("wrong", f"mismatch on shape {shape}")
-    except Exception as e:
-        return emit("error", err_msg(e))
+                    if not ok:
+                        return {"stage": "wrong", "msg": f"mismatch on shape {shape}", "speedup": None}
+        except Exception as e:
+            return {"stage": "error", "msg": err_msg(e), "speedup": None}
+
+    if mode == "correctness":
+        return {"stage": "correct", "msg": "", "speedup": None}
 
     try:
         xs = make(TIME_SHAPE, 123)
@@ -294,9 +301,15 @@ def child(code_path, task_json, timing_margin=1.0):
             return statistics.median(ts)
 
         speedup = bench(ref) / bench(sol)
-        return emit(classify_speedup(speedup, timing_margin), "", speedup)
+        return {"stage": classify_speedup(speedup, timing_margin), "msg": "", "speedup": speedup}
     except Exception as e:
-        return emit("error", "timing: " + err_msg(e))
+        return {"stage": "error", "msg": "timing: " + err_msg(e), "speedup": None}
+
+
+def child(code_path, task_json, timing_margin=1.0):
+    task = legacy_task(task_json) if task_json in OPS else json.loads(task_json)
+    result = evaluate_candidate(code_path, task, timing_margin)
+    emit(result["stage"], result["msg"], result["speedup"])
 
 
 # ---------------------------------------------------------------- parent: sample + orchestrate
@@ -499,6 +512,43 @@ def static_check(code):
 
 def classify_speedup(speedup, timing_margin):
     return "fast" if speedup > timing_margin else "correct"
+
+
+def calibrate_timing_margin(task, repeats=20):
+    import statistics
+    import torch
+
+    if repeats < 1:
+        raise ValueError("repeats must be positive")
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA is required to calibrate the timing margin")
+
+    namespace = {"torch": torch}
+    exec(ref_src(task), namespace)
+    ref = namespace["ref"]
+    generator = torch.Generator().manual_seed(123)
+    inputs = [
+        torch.randn(TIME_SHAPE, dtype=torch.float32, generator=generator).cuda()
+        for _ in range(task["num_inputs"])
+    ]
+
+    def bench():
+        samples = []
+        for _ in range(10):
+            ref(*inputs)
+        torch.cuda.synchronize()
+        for _ in range(50):
+            start = torch.cuda.Event(enable_timing=True)
+            end = torch.cuda.Event(enable_timing=True)
+            start.record()
+            ref(*inputs)
+            end.record()
+            torch.cuda.synchronize()
+            samples.append(start.elapsed_time(end))
+        return statistics.median(samples)
+
+    noise = [abs(math.log(bench() / bench())) for _ in range(repeats)]
+    return math.expm1(3 * statistics.median(noise))
 
 
 def score(code_path, task, timeout, timing_margin=1.0):

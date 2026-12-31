@@ -343,6 +343,46 @@ per-task success counts improved on 42 tasks, declined on 76, and were
 unchanged on four. This training-set result does not justify moving the prompt
 to held-out evaluation.
 
+\paragraph{Operation-level pattern.}
+The changes were not uniform across task expressions. The following
+fast-or-correct rates use overlapping task subsets: one task may contain
+multiple listed operations.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Expression subset & Tasks & A & B & Change \\
+\midrule
+Contains sigmoid & 31 & 54.4\% & 17.1\% & -37.3 pp \\
+No sigmoid & 91 & 37.4\% & 43.4\% & +6.0 pp \\
+Contains ReLU & 50 & 25.1\% & 49.0\% & +23.9 pp \\
+No ReLU & 72 & 53.2\% & 28.2\% & -25.0 pp \\
+Contains absolute value & 46 & 46.7\% & 30.8\% & -15.9 pp \\
+No absolute value & 76 & 38.7\% & 40.3\% & +1.6 pp \\
+Contains an explicit square & 26 & 22.4\% & 57.0\% & +34.6 pp \\
+No explicit square & 96 & 46.9\% & 31.2\% & -15.7 pp \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These are descriptive associations, not isolated causal effects: the groups
+overlap, and generation hardware differed between the arms. Saved responses
+show how the hints could be misapplied. For
+\code{ew_0008}, whose reference is
+\code{minimum(abs(x), sigmoid(y))}, an A sample used \code{tl.abs} and
+\code{tl.sigmoid} and was fast. A B sample replaced absolute value with
+\code{tl.minimum(x, 0.0)} and sigmoid with \code{libdevice.tanh(y)}, and was
+wrong; another B sample used \code{x * x} for absolute value. In contrast,
+for \code{ew_0200}, \code{x * relu(y) ** 2}, A sample 0 failed compilation
+on exponentiation while the corresponding B sample used
+\code{tl.maximum} and multiplication and was fast at 2.13x eager.
+
+The evidence suggests that the ReLU and square hints helped when directly
+relevant, but that globally supplying them alongside a tanh hint was harmful
+for some sigmoid and absolute-value tasks. A future prompt design should
+consider applying operation-specific guidance only when the task needs it;
+this association alone does not establish that it will improve performance.
+
 \section{Interpretation and Limitations}
 
 \begin{enumerate}
@@ -375,9 +415,9 @@ to held-out evaluation.
 
 \begin{enumerate}
   \item \textbf{Do not promote the current API-guidance prompt.} It reduced
-        fast-or-correct performance on the 122-task training comparison.
-        Inspect task-level diagnostics and test a narrower prompt change on
-        the training tasks before spending the held-out set.
+        fast-or-correct performance overall, despite improving the
+        ReLU/square subsets. Keep any follow-up prompt idea operation-specific
+        and assess the hardware confound before drawing causal conclusions.
   \item \textbf{Evaluate generalization once.} After selecting a variant using
         training tasks only, evaluate it on the 78 held-out-structure tasks
         and four held-out multi-pass row tasks. Do not use those scores to
