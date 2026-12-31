@@ -1,0 +1,40 @@
+ ```python
+
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Calculate negative of x
+    neg_x = -x
+
+    # Compute GELU of neg_x
+    gelu_value = 0.5 * neg_x * (1.0 + tl.erf(-neg_x * 0.70710678118654752))
+
+    # Apply GELU to neg_x
+    neg_x_gelu = neg_x * gelu_value
+
+    # Compute sigmoid of neg_x_gelu
+    sigmoid_value = 1.0 / (1.0 + tl.exp(-neg_x_gelu))
+    sigmoid_value *= 2.0
+
+    # Apply sigmoid to neg_x_gelu
+    neg_x_gelu_sigmoid = neg_x_gelu * sigmoid_value
+
+    # Store the result
+    tl.store(out_ptr + offsets, neg_x_gelu_sigmoid, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

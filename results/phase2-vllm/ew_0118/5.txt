@@ -1,0 +1,169 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    out = tl.load(out_ptr + offsets, mask=mask)
+    out = (-x - y - z) * mask
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class TritonFunction {
+
+    public static void main(String[] args) {
+        // Example usage
+        int width = 64;
+        int height = 64;
+        float[] inputX = new float[width * height];
+        float[] inputY = new float[width * height];
+        float[] inputZ = new float[width * height];
+        float[] output = new float[width * height];
+
+        // Initialize example input data
+        for (int i = 0; i < width * height; i++) {
+            inputX[i] = (float) i / (width * height);
+            inputY[i] = (float) i / (width * height);
+            inputZ[i] = (float) i / (width * height);
+        }
+
+        // Run Triton function
+        Map<String, Object> args = new HashMap<>();
+        args.put("inputX", inputX);
+        args.put("inputY", inputY);
+        args.put("inputZ", inputZ);
+        args.put("output", output);
+        solution(args);
+
+        // Print output
+        for (int i = 0; i < width * height; i++) {
+            System.out.printf("output[%d] = %.10f\n", i, output[i]);
+        }
+    }
+
+    public static void solution(Map<String, Object> args) {
+        float[] inputX = (float[]) args.get("inputX");
+        float[] inputY = (float[]) args.get("inputY");
+        float[] inputZ = (float[]) args.get("inputZ");
+        float[] output = (float[]) args.get("output");
+
+        int width = inputX.length;
+        int height = 1;
+
+        float[] x = new float[width * height];
+        float[] y = new float[width * height];
+        float[] z = new float[width * height];
+
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
+                x[i * height + j] = inputX[i];
+                y[i * height + j] = inputY[i];
+                z[i * height + j] = inputZ[i];
+            }
+        }
+
+        solution(x, y, z, output, width, height);
+    }
+
+    public static void solution(float[] x, float[] y, float[] z, float[] output, int width, int height) {
+        int n = width * height;
+
+        Map<String, Object> args = new HashMap<>();
+        args.put("x", x);
+        args.put("y", y);
+        args.put("z", z);
+        args.put("output", output);
+        solutionKernel(args, n);
+
+        for (int i = 0; i < width * height; i++) {
+            output[i] = solutionKernel(args, n);
+        }
+    }
+
+    public static float solutionKernel(Map<String, Object> args, int n) {
+        float[] x = (float[]) args.get("x");
+        float[] y = (float[]) args.get("y");
+        float[] z = (float[]) args.get("z");
+        float[] output = (float[]) args.get("output");
+
+        int width = x.length;
+        int height = 1;
+
+        float[] x1 = new float[width * height];
+        float[] y1 = new float[width * height];
+        float[] z1 = new float[width * height];
+        float[] out = new float[width * height];
+
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
+                x1[i * height + j] = x[i];
+                y1[i * height + j] = y[i];
+                z1[i * height + j] = z[i];
+            }
+        }
+
+        ref_kernel(x1, y1, z1, out, n, BLOCK_SIZE=1024);
+
+        return out[0];
+    }
+
+    @triton.jit
+    public static void ref_kernel(float[] x, float[] y, float[] z, float[] out, int n, int BLOCK_SIZE) {
+        int pid = tl.program_id(0);
+        int offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE);
+        bool mask = offsets < n;
+
+        float x1 = tl.load(x + offsets, mask);
+        float y1 = tl.load(y + offsets, mask);
+        float z1 = tl.load(z + offsets, mask);
+
+        float out1 = (-x1 - y1 - z1);
+        tl.store(out + offsets, out1, mask);
+    }
+}
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    out = tl.load(out_ptr + offsets, mask=mask)
+    out = (-x - y - z) * mask
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

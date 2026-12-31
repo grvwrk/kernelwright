@@ -1,0 +1,152 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def reduce_kernel(x_ptr, out_ptr, n_elements, acc_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    acc = tl.load(acc_ptr + pid, mask=mask)
+    acc = tl.reduce(x, acc, tl.min)
+    tl.store(acc_ptr + pid, acc)
+
+def solution(x):
+    x = x.contiguous()
+    n_elements = x.numel()
+    acc = torch.empty(1, dtype=x.dtype, device=x.device)
+    grid = (triton.cdiv(n_elements, 1024),)
+    reduce_kernel[grid](x, acc, n_elements, acc, BLOCK_SIZE=1024)
+    return x - acc[0]
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def reduce_kernel(x_ptr, out_ptr, n_elements, acc_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    acc = tl.load(acc_ptr + pid, mask=mask)
+    acc = tl.reductions.min(x, acc)
+    tl.store(acc_ptr + pid, acc)
+
+def solution(x):
+    x = x.contiguous()
+    n_elements = x.numel()
+    acc = torch.empty(1, dtype=x.dtype, device=x.device)
+    grid = (triton.cdiv(n_elements, 1024),)
+    reduce_kernel[grid](x, acc, n_elements, acc, BLOCK_SIZE=1024)
+    return x - acc[0]
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def reduce_kernel(x_ptr, out_ptr, n_elements, acc_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    acc = tl.load(acc_ptr + pid, mask=mask)
+    acc = tl.reductions.min(x, acc)
+    tl.store(acc_ptr + pid, acc)
+
+def solution(x):
+    x = x.contiguous()
+    n_elements = x.numel()
+    acc = torch.empty(1, dtype=x.dtype, device=x.device)
+    grid = (triton.cdiv(n_elements, 1024),)
+    reduce_kernel[grid](x, acc, n_elements, acc, BLOCK_SIZE=1024)
+    return x - acc[0]
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def reduce_kernel(x_ptr, out_ptr, n_elements, acc_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    acc = tl.load(acc_ptr + pid, mask=mask)
+    acc = tl.reductions.min(x, acc)
+    tl.store(acc_ptr + pid, acc)
+
+def solution(x):
+    x = x.contiguous()
+    n_elements = x.numel()
+    acc = torch.empty(1, dtype=x.dtype, device=x.device)
+    grid = (triton.cdiv(n_elements, 1024),)
+    reduce_kernel[grid](x, acc, n_elements, acc, BLOCK_SIZE=1024)
+    return x - acc[0]
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def reduce_kernel(x_ptr, out_ptr, n_elements, acc_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    acc = tl.load(acc_ptr + pid, mask=mask)
+    acc = tl.reductions.min(x, acc)
+    tl.store(acc_ptr + pid, acc)
+
+def solution(x):
+    x = x.contiguous()
+    n_elements = x.numel()
+    acc = torch.empty(1, dtype=x.dtype, device=x.device)
+    grid = (triton.cdiv(n_elements, 1024),)
+    reduce_kernel[grid](x, acc, n_elements, acc, BLOCK_SIZE=1024)
+    return x - acc[0]
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def reduce_kernel(x_ptr, out_ptr, n_elements, acc_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    acc = tl.load(acc_ptr + pid, mask=mask)
+    acc = tl.reductions.min(x, acc)
+    tl.store(acc_ptr + pid, acc)
+
+def solution(x):
+    x = x.contiguous()
+    n_elements = x.numel()
+    acc = torch.empty(1, dtype=x.dtype, device=x.device)
+    grid = (triton.cdiv(n_elements, 1024),)
+    reduce_kernel[grid](x, acc, n_elements, acc, BLOCK_SIZE=1024)
+    return x - acc[0]
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def reduce_kernel(x_ptr, out_ptr, n_elements, acc_ptr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    acc = tl.load(acc_ptr + pid, mask=mask)
+    acc = tl.reductions.min(x, acc)
+    tl.store(acc_ptr + pid, acc)
+
+def solution(x):
+    x = x.contiguous()
+    n_elements = x.numel()
+    acc = torch.empty(1, dtype=x.dtype, device=x.device)
+    grid = (triton.cdiv(n_elements, 1024

@@ -1,0 +1,28 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, rows, cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_idx = pid // cols
+    col_idx = pid % cols
+    row_offset = row_idx * cols
+    col_offset = col_idx
+    if row_idx < rows and col_idx < cols:
+        x = tl.load(x_ptr + row_offset + col_offset, mask=1)
+        gelu_value = 0.5 * x * (1.0 + torch.tanh(0.7013 * x + 0.04472 * x * x * x))
+        tl.store(out_ptr + row_offset + col_offset, gelu_value, mask=1)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    rows, cols = x.shape
+    n = rows * cols
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, rows, cols, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation defines a triton kernel `gelu_kernel` that computes the GEGLU activation function element-wise. The solution function `solution` launches this kernel and returns the output tensor. ```

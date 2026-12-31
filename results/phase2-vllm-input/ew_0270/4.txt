@@ -1,0 +1,42 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(y_ptr, sig_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    y = tl.load(y_ptr + offsets, mask=mask)
+    sig = tl.sigmoid(y)
+    tl.store(sig_ptr + offsets, sig, mask=mask)
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, ref_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sig_ptr = tl.allocate_ptr(sig_ptr)  # Allocate memory on device
+    sigmoid_kernel[grid](y_ptr, sig_ptr, n_elements, BLOCK_SIZE=1024)  # Launch sigmoid kernel
+    sig = tl.load(sig_ptr + offsets, mask=mask)  # Load the sigmoid values from device
+    tl.store(ref_ptr + offsets, x - sig, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    ref = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, ref, n, BLOCK_SIZE=1024)
+    return ref
+
+# Example usage
+x = torch.randn(1024, 1024, dtype=torch.float32, device='cuda')
+y = torch.randn(1024, 1024, dtype=torch.float32, device='cuda')
+output = solution(x, y)
+print(output)
+``` ```
+
+This code defines two Triton kernels: `sigmoid_kernel` to compute the sigmoid of a tensor and `ref_kernel` to apply the transformation `x - sigmoid(y)` using the precomputed sigmoid values. The `solution` function launches these kernels and returns the result. ``` ```

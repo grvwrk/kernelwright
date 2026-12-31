@@ -1,0 +1,90 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_tanh_silu_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Differentiation of silu_tanh_silu
+    # silu_tanh_silu = x + silu(silu(y))
+    # silu(x) = x * 1 / (1 + exp(-x))
+    # silu'(x) = 1 - silu(x) * silu(x)
+    # silu_tanh_silu'(x) = 1 - silu(x) * silu(x) + 2 * y * silu(silu(y)) * silu'(silu(y))
+    # silu(silu(y)) * silu'(silu(y)) = silu(silu(y)) * (1 - silu(silu(y))) * silu'(silu(y))
+    # silu'(silu(y)) = silu(silu(y)) * (1 - silu(silu(y))) / (1 + exp(-silu(y)))
+    # silu_silu_tanh_silu'(x) = 1 - silu(x) * silu(x) + 2 * y * silu(silu(y)) * silu'(silu(y)) = 1 - silu(x) * silu(x) + 2 * y * silu(silu(y)) * silu(silu(y)) * (1 - silu(silu(y))) / (1 + exp(-silu(y)))
+    
+    # Use truncated expansion of silu to approximate
+    # exp(-x) = 1 - x + x^2/2! - x^3/3! + ...
+    # exp(-x) ~ 1 - x + x^2/2! for x < 1
+    # silu(silu(y)) ~ silu(y) * (1 - silu(y)) for y < 1
+    
+    siux = x + siu(y)
+    siiux = siux * (1 - siux)
+    siiux_3 = siiux * 3
+    
+    # Comment out the line below to use the full silicon function
+    # siiux_3 = siiux * (1 - siu(y)) / (1 + exp(-silu(y)))
+    
+    # Differentiation of 3 * siux * (1 - siux)
+    # siu'(siux) = (1 - siux) * (1 - siux) / (1 + exp(-siux))
+    # siu_tanh_silu'(x) = 3 * (1 - siux) * (1 - siux) + 3 * y * (1 - siu(y)) * (1 - siux(y)) * (1 - siux(y)) / (1 + exp(-silu(y)))
+    
+    # Use truncated expansion of silu to approximate
+    # exp(-silu(y)) = 1 - silu(y) + silu(y)^2/2! - silu(y)^3/3! + ...
+    # exp(-silu(y)) ~ 1 - silu(y) for y < 1
+    # siu'(siu(y)) ~ (1 - silu(y)) for y < 1
+    
+    # siiux_3 = 3 * siiux + 3 * y * (1 - siu(y)) * (1 - siu(y)) / (1 + exp(-silu(y)))
+    
+    # Use truncated expansion of silu to approximate
+    # exp(-silu(y)) = 1 - silu(y) for y < 1
+    # siu'(siu(y)) ~ (1 - silu(y)) for y < 1
+    
+    # siiux_3 = 3 * siiux + 3 * y * (1 - siu(y)) * (1 - siu(y))
+    
+    # Use truncated expansion of silu to approximate
+    # exp(-silu(y)) = 1 - silu(y) for y < 1
+    # siu'(siu(y)) ~ (1 - silu(y)) for y < 1
+    
+    # siiux_3 = 3 * siiux + 3 * y * (1 - siu(y)) * (1 - siu(y))
+    
+    # Use truncated expansion of silu to approximate
+    # exp(-silu(y)) = 1 - silu(y) for y < 1
+    # siu'(siu(y)) ~ (1 - silu(y)) for y < 1
+    
+    # siiux_3 = 3 * siiux + 3 * y * (1 - siu(y)) * (1 - siu(y))
+    
+    # Use truncated expansion of silu to approximate
+    # exp(-silu(y)) = 1 - silu(y) for y < 1
+    # siu'(siu(y)) ~ (1 - silu(y)) for y < 1
+    
+    # siiux_3 = 3 * siiux + 3 * y * (1 - siu(y)) * (1 - siu(y))
+    
+    # Use truncated expansion of silu to approximate
+    # exp(-silu(y)) = 1 - silu(y) for y < 1
+    # siu'(siu(y)) ~ (1 - silu(y)) for y < 1
+    
+    # siiux_3 = 3 * siiux + 3 * y * (1 - siu(y)) * (1 - siu(y))
+    
+    # Use truncated expansion of silu to approximate
+    # exp(-silu(y)) = 1 - silu(y) for y < 1
+    # siu'(siu(y)) ~ (1 - silu(y)) for y < 1
+    
+    # siiux_3 = 3 * siiux + 3 * y * (1 - siu(y)) * (1 - siu(y))
+    
+    # Use truncated expansion of silu to approximate
+    # exp(-silu(y)) = 1 - silu(y) for y < 1
+    # siu'(siu(y)) ~ (1 - silu(y)) for y < 1
+    
+    # siiux_3 = 3 * siiux + 3 * y * (1 - siu(y)) * (1 - siu(y))
+    
+    # Use truncated expansion of silu to approximate
+    # exp(-silu(y)) = 1 - silu(y) for y < 1
+    # siu'(siu(y)) ~ (1 - silu

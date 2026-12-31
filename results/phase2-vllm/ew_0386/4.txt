@@ -1,0 +1,163 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_tanh_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # tanh activation
+    tanh_x = 0.5 * (1 + tl.tanh(1.7157288401432634 * x))
+    
+    # gelu activation
+    gelu_x = 0.5 * tanh_x * (1 + tl.tanh(0.5441273373295168 * tanh_x * tanh_x))
+    
+    # relu activation
+    relu_x = tl.maximum(0, gelu_x)
+    
+    # squaring the output
+    out = relu_x * relu_x
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 256),)
+    gelu_tanh_relu_kernel[grid](x, out, n, BLOCK_SIZE=256)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_tanh_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # tanh activation
+    tanh_x = 0.5 * (1 + tl.tanh(1.7157288401432634 * x))
+    
+    # gelu activation
+    gelu_x = 0.5 * tanh_x * (1 + tl.tanh(0.5441273373295168 * tanh_x * tanh_x))
+    
+    # relu activation
+    relu_x = tl.maximum(0, gelu_x)
+    
+    # squaring the output
+    out = relu_x * relu_x
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 256),)
+    gelu_tanh_relu_kernel[grid](x, out, n, BLOCK_SIZE=256)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_tanh_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # tanh activation
+    tanh_x = 0.5 * (1 + tl.tanh(1.7157288401432634 * x))
+    
+    # gelu activation
+    gelu_x = 0.5 * tanh_x * (1 + tl.tanh(0.5441273373295168 * tanh_x * tanh_x))
+    
+    # relu activation
+    relu_x = tl.maximum(0, gelu_x)
+    
+    # squaring the output
+    out = relu_x * relu_x
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 256),)
+    gelu_tanh_relu_kernel[grid](x, out, n, BLOCK_SIZE=256)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_tanh_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # tanh activation
+    tanh_x = 0.5 * (1 + tl.tanh(1.7157288401432634 * x))
+    
+    # gelu activation
+    gelu_x = 0.5 * tanh_x * (1 + tl.tanh(0.5441273373295168 * tanh_x * tanh_x))
+    
+    # relu activation
+    relu_x = tl.maximum(0, gelu_x)
+    
+    # squaring the output
+    out = relu_x * relu_x
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 256),)
+    gelu_tanh_relu_kernel[grid](x, out, n, BLOCK_SIZE=256)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_tanh_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # tanh activation
+    tanh_x = 0.5 * (1 + tl.tanh(1.7157288401432634 * x))
+    
+    # gelu activation
+    gelu_x = 0.5 * tanh_x * (1 + tl.tanh(0.5441273373295168 * tanh_x * tanh_x))
+    
+    # relu activation
+    relu_x = tl.maximum(0, gelu_x)
+    
+    # squaring the output
+    out = relu_x * relu_x
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 256),

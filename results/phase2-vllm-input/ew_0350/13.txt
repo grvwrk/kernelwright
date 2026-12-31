@@ -1,0 +1,45 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(
+    x_ptr,
+    y_ptr,
+    z_ptr,
+    out_ptr,
+    n_elements,
+    BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    # Implement the ref function inside the kernel
+    result = tl.minimum(x, tl.sigmoid(y)) * tl.relu(z) ** 2
+
+    # Store the result
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x, y, z = x.contiguous(), y.contiguous(), z.contiguous()
+    out = torch.empty_like(x, dtype=x.dtype)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(128, 128)
+y = torch.randn(128, 128)
+z = torch.randn(128, 128)
+result = solution(x, y, z)
+print(result)
+```
+
+This kernel `ref_kernel` computes the `ref` function defined in the Python code block, and `solution` launches it with the given input tensors. ```

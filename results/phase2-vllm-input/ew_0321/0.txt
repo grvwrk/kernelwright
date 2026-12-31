@@ -1,0 +1,139 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = x.relu()
+    gelu = 0.5 * relu * (1 + torch.sin(torch.pi * relu / 6.0))
+    tl.store(out_ptr + offsets, gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+### Output
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = x.relu()
+    gelu = 0.5 * relu * (1 + torch.sin(torch.pi * relu / 6.0))
+    tl.store(out_ptr + offsets, gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+### Explanation
+
+1. **GELU Function**: The `ref` function uses PyTorch's `torch.nn.functional.gelu` and `torch.relu`, which are not directly available in Triton. Therefore, we implement the GELU function manually in the Triton kernel.
+
+2. **Triton Kernel**: The `gelu_kernel` is defined using `@triton.jit` to specify it as a Triton kernel. It takes three arguments: `x_ptr` (pointer to the input tensor), `out_ptr` (pointer to the output tensor), and `n_elements` (number of elements to process).
+
+3. **Block Size**: The kernel uses a block size of 1024 to optimize performance on GPU.
+
+4. **Offset Calculation**: The `offsets` are calculated using the program ID and block size, ensuring that each thread processes a contiguous range of elements.
+
+5. **Masking**: A `mask` is used to ensure that only valid elements are processed, especially when dealing with tensors of arbitrary sizes.
+
+6. **Load and Store**: `tl.load` is used to load elements from the input tensor, and `tl.store` is used to store the results to the output tensor.
+
+7. **ReLU and GELU Calculation**: The kernel calculates the ReLU and GELU values using the provided formulas, and the results are stored back to the output tensor.
+
+8. **Python Function**: The `solution` function launches the Triton kernel by specifying the grid dimensions and the input and output tensors.
+
+This implementation should correctly compute the GELU function on tensors of arbitrary sizes using Triton. ``` ```markdown
+### Output
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = x.relu()
+    gelu = 0.5 * relu * (1 + torch.sin(torch.pi * relu / 6.0))
+    tl.store(out_ptr + offsets, gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+### Explanation
+
+1. **GELU Function**: The `ref` function uses PyTorch's `torch.nn.functional.gelu` and `torch.relu`, which are not directly available in Triton. Therefore, we implement the GELU function manually in the Triton kernel.
+
+2. **Triton Kernel**: The `gelu_kernel` is defined using `@triton.jit` to specify it as a Triton kernel. It takes three arguments: `x_ptr` (pointer to the input tensor), `out_ptr` (pointer to the output tensor), and `n_elements` (number of elements to process).
+
+3. **Block Size**: The kernel uses a block size of 1024 to optimize performance on GPU.
+
+4. **Offset Calculation**: The `offsets` are calculated using the program ID and block size, ensuring that each thread processes a contiguous range of elements.
+
+5. **Masking**: A `mask` is used to ensure that only valid elements are processed, especially when dealing with tensors of arbitrary sizes.
+
+6. **Load and Store**: `tl.load` is used to load elements from the input tensor, and `tl.store` is used to store the results to the output tensor.
+
+7. **ReLU and GELU Calculation**: The kernel calculates the ReLU and GELU values using the provided formulas, and the results are stored back to the output tensor.
+
+8. **Python Function**: The `solution` function launches the Triton kernel by specifying the grid dimensions and the input and output tensors.
+
+This implementation should correctly compute the GELU function on tensors of arbitrary sizes using Triton. ``` ```markdown
+### Output
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = x.relu()
+    gelu = 0.5 * relu * (1 + torch.sin(torch.pi * relu / 6.0))
+    tl.store(out_ptr + offsets, gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+### Explanation
+
+1. **GELU

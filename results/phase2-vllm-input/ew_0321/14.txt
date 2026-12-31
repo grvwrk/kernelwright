@@ -1,0 +1,32 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_relu_kernel(x_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # ReLU
+    relu_output = tl.where(x >= 0, x, 0.0)
+    
+    # gelu
+    # Using the polynomial approximation for tanh(x)
+    # tanh(x/2) ~= 1 - 4x^2 / (1 + x^2)^3
+    # gelu(x) = 0.5 * x * (1 + tanh(x/2))
+    tanh_approximation = 1 - 4 * relu_output**2 / (1 + relu_output**2)**3
+    gelu_output = 0.5 * relu_output * (1 + tanh_approximation)
+    
+    tl.store(output_ptr + offsets, gelu_output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    output = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_relu_kernel[grid](x, output, n, BLOCK_SIZE=1024)
+    return output
+``` ``` ```

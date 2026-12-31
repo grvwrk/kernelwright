@@ -1,0 +1,38 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_rows: tl.constexpr, n_cols: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // n_cols
+    col = pid % n_cols
+    offsets_x = row * n_cols + col
+    offsets_y = row * n_cols + col
+    offsets_z = row * n_cols + col
+
+    x = tl.load(x_ptr + offsets_x)
+    y = tl.load(y_ptr + offsets_y)
+    z = tl.load(z_ptr + offsets_z)
+
+    # Minimum of x and abs(y)
+    min_xy = tl.where(x < 0, x, (y < 0) * (-y) + (y >= 0) * y)
+
+    # Multiply min_xy by z
+    out = min_xy * z
+
+    tl.store(out_ptr + pid, out)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x, y, z, out, n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the `ref` function and a Python function `solution` that launches this kernel and returns the output tensor. The kernel is designed to handle matrices of arbitrary sizes. ``` ```

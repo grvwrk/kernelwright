@@ -1,0 +1,35 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the triton kernel
+@triton.jit
+def sigmoid_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute relu(x) ** 2
+    relu_x = tl.maximum(x, 0.0)
+    relu_x_squared = relu_x * relu_x
+    
+    # Compute x - relu(x) ** 2
+    difference = x - relu_x_squared
+    
+    # Compute sigmoid(difference)
+    sigmoid_value = 1.0 / (1.0 + tl.exp(-difference))
+    
+    # Store the result
+    tl.store(out_ptr + offsets, sigmoid_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+``` ```

@@ -1,0 +1,41 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    exp = tl.load(x_ptr + offsets + n_elements, mask=mask)
+    gam1 = tl.load(x_ptr + offsets + 2 * n_elements, mask=mask)
+    gam2 = tl.load(x_ptr + offsets + 3 * n_elements, mask=mask)
+    exp1 = -0.5 * exp * exp
+    exp2 = 0.75 * gam1 * gam1 / (exp1 + 1.0)
+    exp3 = 0.6875 * gam1 * gam2 / (exp1 + 1.0)
+    exp4 = (0.375 * gam2 * gam2) / (exp1 + 1.0)
+    t0 = exp1 + 1.0
+    t1 = 0.5 * exp1 - 1.44269504088897
+    t2 = tl.load(x_ptr + offsets + 4 * n_elements, mask=mask)  # tanh
+    t2 = tl.where(t1 < 0, t2 + 0.286602540378443, t2 + 0.452245036421576)  # tanh
+    t3 = tl.where(t1 < 0, -0.452245036421576, -0.286602540378443)  # tanh
+    t4 = exp3 + exp4
+    t5 = tl.where(t4 < 0, 1.0, t5 - 1.0)  # exp
+    t6 = exp1 + 0.5
+    t7 = tl.where(t6 < 0, 0, t7 - 0.5)
+    t2 = t2 * t3 * t5 + t4 * t6 * t1 + t7 * t4 * t6 * t0
+    t2 = 0.5 * x * (t2 + 1.0)
+    tl.store(out_ptr + offsets, t2, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation computes the GELU function for the input tensor `x` and stores the results in the output tensor `out`. The GELU function is defined as `torch.abs((x + torch.nn.functional.gelu(x)))`, where `torch.nn.functional.gelu` is the GELU activation function. The kernel uses the `tl.load` and `tl.store` functions to load and store data from/to the input and output arrays, respectively. The kernel also uses the `triton.cdiv` function to calculate the number of blocks needed to process the input array. ``` ```

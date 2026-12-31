@@ -1,0 +1,175 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the Triton kernel
+@triton.jit
+def gelu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    # Load the value from the input pointer
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Apply gelu function
+    gelu_value = 0.5 * x * (1 + tl.tanh(0.79788416595 * x))
+    tl.store(out_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+input_tensor = torch.randn(5, 5, device='cuda', dtype=torch.float32)
+output_tensor = solution(input_tensor)
+print(output_tensor)
+``` ```python
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the Triton kernel
+@triton.jit
+def gelu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    # Load the value from the input pointer
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Apply gelu function
+    gelu_value = 0.5 * x * (1 + tl.tanh(0.79788416595 * x))
+    tl.store(out_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+input_tensor = torch.randn(5, 5, device='cuda', dtype=torch.float32)
+output_tensor = solution(input_tensor)
+print(output_tensor)
+``` ```python
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the Triton kernel
+@triton.jit
+def gelu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    # Load the value from the input pointer
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Apply gelu function
+    gelu_value = 0.5 * x * (1 + tl.tanh(0.79788416595 * x))
+    tl.store(out_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+input_tensor = torch.randn(5, 5, device='cuda', dtype=torch.float32)
+output_tensor = solution(input_tensor)
+print(output_tensor)
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the Triton kernel
+@triton.jit
+def gelu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    # Load the value from the input pointer
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Apply gelu function
+    gelu_value = 0.5 * x * (1 + tl.tanh(0.79788416595 * x))
+    tl.store(out_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+input_tensor = torch.randn(5, 5, device='cuda', dtype=torch.float32)
+output_tensor = solution(input_tensor)
+print(output_tensor)
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the Triton kernel
+@triton.jit
+def gelu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    # Load the value from the input pointer
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Apply gelu function
+    gelu_value = 0.5 * x * (1 + tl.tanh(0.79788416595 * x))
+    tl.store(out_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+input_tensor = torch.randn(5, 5, device='cuda', dtype=torch.float32)
+output_tensor = solution(input_tensor)
+print(output_tensor)
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the Triton kernel
+@triton.jit
+def gelu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    # Load the value from the input pointer
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Apply gelu function
+    gelu_value = 0.5 * x * (1 + tl.tanh(0.79788416595 * x))
+    tl.store(out_ptr + offsets, gelu_value, mask=mask

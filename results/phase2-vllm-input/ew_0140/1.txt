@@ -1,0 +1,29 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # relu
+    relu = x.clamp(min=0.0)
+    
+    # silu
+    silu = relu / (1.0 + tl.sigmoid(relu))
+    
+    tl.store(out_ptr + offsets, silu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+Note: This implementation uses the `clamp` function to apply the ReLU activation, which is equivalent to `torch.relu`. The `silu` part is implemented using the formula `relu / (1.0 + sig(relu))`, where `sig` is the sigmoid function. Keep in mind that CUDA has a more efficient way to compute the sigmoid, so using built-in functions might improve performance. ``` ```python

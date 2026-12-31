@@ -1,0 +1,37 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement torch.nn.functional.gelu
+    def gelu(x):
+        return 0.5 * x * (1.0 + torch.tanh(x * 0.7071067811865476))
+    
+    t = tl.load(x_ptr + offsets, mask=mask)
+    x_gelu = gelu(t)
+    tl.store(out_ptr + offsets, x_gelu, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    out_gelu = out
+    
+    # Implement -(y)
+    y_neg = -tl.load(y_ptr + offsets, mask=mask)
+    
+    # Combine x_gelu and y_neg
+    out_final = out_gelu + y_neg
+    tl.store(out_ptr + offsets, out_final, mask=mask)
+
+```

@@ -1,0 +1,43 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the Triton kernel
+@triton.jit
+def gelu_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load x and y into registers
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Compute gelu(x) - -(y)
+    gelu_result = tl.sigmoid(x) * x * x + 0.5 * (1.0 - tl.cos(2.0 * x)) * x
+    final_result = gelu_result - y
+    
+    # Store the result
+    tl.store(out_ptr + offsets, final_result, mask=mask)
+
+# Define the Python function to launch the kernel
+def solution(x, y):
+    # Ensure x and y are on the GPU
+    x = x.contiguous().cuda()
+    y = y.contiguous().cuda()
+    
+    # Calculate the number of elements and launch the kernel
+    n_elements = x.numel()
+    grid = (triton.cdiv(n_elements, 1024),)
+    gelu_kernel[grid](x.cuda().contiguous(), y.cuda().contiguous(), out=x.cuda().contiguous(), n_elements=n_elements, BLOCK_SIZE=1024)
+    
+    # Return the result
+    return x
+
+# Example usage
+x = torch.randn(1024, 1024, device='cuda')
+y = torch.randn(1024, 1024, device='cuda')
+result = solution(x, y)
+print(result)
+``` ``` ```python

@@ -1,0 +1,30 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    # Use triton.math.maximum and triton.math.tanh
+    tanh_x = tl.maximum(tl.tanh(x), y)
+    out = tl.maximum(tanh_x - z, tl.zeros_like(out))
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x_ptr=x.data_ptr(), y_ptr=y.data_ptr(), z_ptr=z.data_ptr(), out_ptr=out.data_ptr(), n_elements=n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: This code assumes that the `triton` library version you are using supports the `tl.maximum` and `tl.tanh` operations. If your version does not support these, you will need to implement them yourself or update to a version that does. ``` ```

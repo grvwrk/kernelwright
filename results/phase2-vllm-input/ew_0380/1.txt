@@ -1,0 +1,60 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.sigmoid(x), mask=mask)
+
+@triton.jit
+def abs_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.abs(x), mask=mask)
+
+@triton.jit
+def neg_kernel(y_ptr, x_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    y = tl.load(y_ptr + offsets, mask=mask)
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(y_ptr + offsets, -y, mask=mask)
+    tl.store(x_ptr + offsets, x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+
+    # Get allocated memory for intermediate outputs
+    abs_values = torch.empty(n, device=x.device)
+    neg_values = torch.empty(n, device=x.device)
+
+    # Launch sigmoid kernel to compute sigmoid(x)
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+
+    # Launch abs kernel to compute abs(x)
+    grid = (triton.cdiv(n, 1024),)
+    abs_kernel[grid](out, abs_values, n, BLOCK_SIZE=1024)
+
+    # Launch neg kernel to compute -1 * abs(sigmoid(x))
+    grid = (triton.cdiv(n, 1024),)
+    neg_kernel[grid](x, neg_values, n, BLOCK_SIZE=1024)
+
+    # Combine results and store in out
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    neg_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+
+    return out
+``` ```

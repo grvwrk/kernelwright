@@ -1,0 +1,29 @@
+ Below is the triton kernel and solution function that implements the `ref` function with the same launch conventions as the example:
+
+```python
+import torch
+import triton
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    min_sig_x = tl.minimum(tl.sigmoid(x), y)
+    abs_x = tl.abs(x)
+    out = min_sig_x * abs_x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation of `ref_kernel` computes the element-wise minimum of the sigmoid of `x` and `y`, multiplied by the absolute value of `x`, and stores the result in `out`. The solution function `solution` launches this kernel with the appropriate grid dimensions and block sizes. The input tensors `x` and `y` are assumed to be contiguous and of the same size, and the output tensor `out` is created with the same shape and device as input `x`.

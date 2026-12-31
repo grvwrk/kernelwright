@@ -1,0 +1,39 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Compute minimum of y and z
+    min_y_z = tl.where(y < z, y, z)
+    
+    # Apply gelu function to min_y_z
+    gelu_result = 0.5 * tl.cosh(0.79788416 * min_y_z) + 0.5
+    
+    # Compute final result: x + gelu_result
+    result = x + gelu_result
+    
+    # Store the result
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```bash
+You have successfully created a Triton kernel that implements the `ref` function. The `solution` function launches this kernel and returns the output tensor for the given input tensors `x`, `y`, and `z`. The kernel uses Triton's programming model to efficiently compute the required operations on CUDA-enabled devices.
+```bash

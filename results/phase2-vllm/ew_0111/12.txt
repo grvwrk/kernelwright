@@ -1,0 +1,30 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Constants to define the workgroup size
+BLOCK_SIZE = 1024
+
+# Define the triton kernel for silu, sigmoid, and tanh
+@triton.jit
+def silu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    tanh = tl.tanh(x)
+    sigmoid = tl.sigmoid(tanh)
+    silu = tl.sigmoid(x) * tanh
+    
+    tl.store(out_ptr + offsets, silu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, BLOCK_SIZE),)
+    silu_kernel[grid](x, out, n, BLOCK_SIZE=BLOCK_SIZE)
+    return out
+``` ```

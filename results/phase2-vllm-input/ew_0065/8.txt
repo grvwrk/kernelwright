@@ -1,0 +1,48 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = x * (1.0 / (1.0 + tl.exp(-x)))
+    tl.store(out_ptr + offsets, silu, mask=mask)
+
+@triton.jit
+def min_kernel(a_ptr, b_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    a = tl.load(a_ptr + offsets, mask=mask)
+    b = tl.load(b_ptr + offsets, mask=mask)
+    out = tl.min(a, b)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    silu_out = torch.empty_like(x)
+    min_out = torch.empty_like(x)
+    
+    n = x.numel()
+    
+    # Launch SILU kernel
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, silu_out, n, BLOCK_SIZE=1024)
+    
+    # Launch MIN kernel
+    min_kernel[grid](x, silu_out, min_out, n, BLOCK_SIZE=1024)
+    
+    # Return the MIN output
+    return min_out
+
+# Example usage:
+x = torch.randn(3, 4, device='cuda')
+result = solution(x)
+print(result)
+```
+
+This code defines two Triton kernels: `silu_kernel` for the sigmoid function and `min_kernel` for performing element-wise minimum. The `solution` function launches these kernels on the input tensor `x`, computes the SILU operation, and then finds the minimum between the original tensor and the SILU result. ```

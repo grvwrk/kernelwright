@@ -1,0 +1,114 @@
+ ```python
+
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x2 = x * x
+    erf = (-0.70715362 / (x2 + 0.044715 * x2 + 1.0)) * \
+           (1.0 + (1.0 / (1.0 + (1.0 / (1.0 + (1.0 / (1.0 + (1.0 / (1.0 + (1.0 / (1.0 + (1.0 / (1.0 + (
+            (x2 + 0.34846612 / x2 + 0.18014047) + 0.06948445) * (
+            x2 + 0.20382392 / x2 + 0.10755186) + 0.03451994) * (
+            x2 + 0.08109529 / x2 + 0.04012333) + 0.01544126) * (
+            x2 + 0.03855935 / x2 + 0.01838274) + 0.00442056) * (
+            x2 + 0.00952115 / x2 + 0.0034846612))))))))))))))) * \
+           (x + 0.5)
+    sigmoid = 1.0 / (1.0 + tl.exp(-x))
+    out = erf + sigmoid
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, sig_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    exp = tl.exp(-x)
+    sig = 1.0 / (1.0 + exp)
+    tl.store(sig_ptr + offsets, sig, mask=mask)
+
+def sigmoid(x):
+    x = x.contiguous()
+    sig = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, sig, n, BLOCK_SIZE=1024)
+    return sig
+
+@triton.jit
+def tanh_kernel(x_ptr, tanh_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    sig = tl.load(x_ptr + offsets, mask=mask)
+    sig1 = tl.load(sig + offsets, mask=mask)
+    sig2 = tl.load(sig + offsets, mask=mask)
+    tanh = tl.tanh(sig)
+    tanh_ptr[offsets] = tanh
+
+def tanh(x):
+    x = x.contiguous()
+    tanh = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    tanh_kernel[grid](x, tanh, n, BLOCK_SIZE=1024)
+    return tanh
+
+@triton.jit
+def gelu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x2 = x * x
+    erf = (-0.70715362 / (x2 + 0.044715 * x2 + 1.0)) * \
+           (1.0 + (1.0 / (1.0 + (1.0 / (1.0 + (1.0 / (1.0 + (1.0 / (1.0 + (1.0 / (1.0 + (
+            (x2 + 0.34846612 / x2 + 0.18014047) + 0.06948445) * (
+            x2 + 0.20382392 / x2 + 0.10755186) + 0.03451994) * (
+            x2 + 0.08109529 / x2 + 0.04012333) + 0.01544126) * (
+            x2 + 0.03855935 / x2 + 0.01838274) + 0.00442056) * (
+            x2 + 0.00952115 / x2 + 0.0034846612))))))))))))))) * \
+           (x + 0.5)
+    sig = sigmoid(x)
+    out = erf + sig
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x2 = x

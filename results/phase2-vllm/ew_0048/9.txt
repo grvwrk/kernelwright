@@ -1,0 +1,51 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Calculate the first part of the gelu function
+    gelu1 = x * x
+    
+    # Calculate the second part of the gelu function
+    gelu2 = y * y
+    
+    # Calculate the sum of both parts
+    gelu_sum = gelu1 + gelu2
+    
+    # Apply the mask to avoid computing the gelu for non-positive elements
+    gelu_sum = gelu_sum * mask
+    
+    # Precompute constants for the gelu function
+    a = 0.045
+    b = 0.7
+    c = 0.1
+    d = 0.03
+    
+    # Calculate the gelu value
+    gelu_value = 0.5 * gelu_sum * (1 + torch.tanh(tl.float32(a) * gelu_sum * (b + c * torch.tanh(tl.float32(d) * gelu_sum))))
+    
+    # Store the result
+    tl.store(out_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    
+    # Create a grid for the kernel execution
+    grid = (triton.cdiv(n, 1024),)
+    
+    # Call the kernel with the appropriate arguments
+    gelu_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    
+    return out
+``` ```

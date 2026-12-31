@@ -1,0 +1,54 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the triton kernel
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    # Compute relu(z)
+    relu_z = tl.maximum(0.0, z * z)
+
+    # Compute gelu(y)
+    gelu_y = 0.5 * (1.0 + tl.erfc(2.0 * y / tl.sqrt(3.0)))
+
+    # Compute x + gelu(y) * relu(z)
+    out = x + gelu_y * relu_z
+
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+# Define the solution function
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+
+    # Create device buffers for input and output
+    x_ptr = x.cuda()
+    y_ptr = y.cuda()
+    z_ptr = z.cuda()
+    out_ptr = out.cuda()
+
+    # Launch the triton kernel
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x_ptr, y_ptr, z_ptr, out_ptr, n, BLOCK_SIZE=1024)
+
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024, dtype=torch.float32).cuda()
+y = torch.randn(1024, 1024, dtype=torch.float32).cuda()
+z = torch.randn(1024, 1024, dtype=torch.float32).cuda()
+
+result = solution(x, y, z)
+print(result)
+``` ```

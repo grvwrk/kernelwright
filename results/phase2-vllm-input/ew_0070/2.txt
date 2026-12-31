@@ -1,0 +1,53 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, tmp_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tmp = tl.sigmoid(x)
+    tl.store(tmp_ptr + offsets, tmp, mask=mask)
+
+@triton.jit
+def max_kernel(x_ptr, tmp_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tmp = tl.maximum(tmp_ptr + offsets, x, mask=mask)
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid = tl.load(tmp_ptr + offsets, mask=mask)
+    max_val = tl.load(tmp_ptr + offsets, mask=mask)
+    out = tl.maximum(sigmoid, x) + x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid_max = (triton.cdiv(n, 512),)
+    tmp = torch.empty_like(x)
+    grid_sigmoid = (triton.cdiv(n, 512),)
+    
+    # Launch max kernel
+    max_kernel[grid_max](x, tmp, n, BLOCK_SIZE=512)
+    
+    # Launch sigmoid kernel
+    sigmoid_kernel[grid_sigmoid](x, tmp, n, BLOCK_SIZE=512)
+    
+    # Launch ref kernel
+    grid_ref = (triton.cdiv(n, 512),)
+    ref_kernel[grid_ref](x, out, n, BLOCK_SIZE=512)
+    
+    return out
+``` ```

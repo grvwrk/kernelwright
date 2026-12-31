@@ -1,0 +1,39 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_squaring_kernel(
+    x_ptr,
+    out_ptr,
+    n_elements,
+    BLOCK_SIZE: tl.constexpr
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    # Load data from global memory
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute relu
+    relu_value = tl.maximum(x, 0)
+
+    # Compute square
+    squared_value = relu_value * relu_value
+
+    # Compute silu
+    silu_value = 1.0 / (1.0 + tl.exp(-squared_value))
+
+    # Store result back to global memory
+    tl.store(out_ptr + offsets, silu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_relu_squaring_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

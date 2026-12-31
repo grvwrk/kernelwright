@@ -1,0 +1,131 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_reference_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # SILU
+    silu_x = x + tl.load(x_ptr + offsets, mask=mask, cast=tl.float64)
+    silu_out = silu_x * (1 + tl.exp(-silu_x))
+
+    # GELU
+    gelu_out = silu_out * (0.5 * (1.0 + tl.erf(x / (2.0**0.51111111111111111111)) + 0.4472135954999579 * (1 - x**2.0)**0.5))
+
+    tl.store(out_ptr + offsets, gelu_out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 512), )
+    gelu_reference_kernel[grid](x, out, n, BLOCK_SIZE=512)
+    return out
+``` ```python
+Here is the implementation of the `gelu_reference_kernel` using triton for a custom PyTorch function that combines the silu activation with the GELU function. The kernel processes the input tensor in blocks of 512 elements and stores the result in the output tensor.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_reference_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # SILU
+    silu_x = x + tl.load(x_ptr + offsets, mask=mask, cast=tl.float64)
+    silu_out = silu_x * (1 + tl.exp(-silu_x))
+
+    # GELU
+    gelu_out = silu_out * (0.5 * (1.0 + tl.erf(x / (2.0**0.51111111111111111111)) + 0.4472135954999579 * (1 - x**2.0)**0.5))
+
+    tl.store(out_ptr + offsets, gelu_out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 512),)
+    gelu_reference_kernel[grid](x, out, n, BLOCK_SIZE=512)
+    return out
+``` ```python
+Here is the implementation of the `gelu_reference_kernel` using triton for a custom PyTorch function that combines the silu activation with the GELU function. The kernel processes the input tensor in blocks of 512 elements and stores the result in the output tensor.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_reference_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # SILU
+    silu_x = x + tl.load(x_ptr + offsets, mask=mask, cast=tl.float64)
+    silu_out = silu_x * (1 + tl.exp(-silu_x))
+
+    # GELU
+    gelu_out = silu_out * (0.5 * (1.0 + tl.erf(x / (2.0**0.51111111111111111111)) + 0.4472135954999579 * (1 - x**2.0)**0.5))
+
+    tl.store(out_ptr + offsets, gelu_out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 512),)
+    gelu_reference_kernel[grid](x, out, n, BLOCK_SIZE=512)
+    return out
+``` ```python
+Here is the implementation of the `gelu_reference_kernel` using triton for a custom PyTorch function that combines the silu activation with the GELU function. The kernel processes the input tensor in blocks of 512 elements and stores the result in the output tensor.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_reference_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # SILU
+    silu_x = x + tl.load(x_ptr + offsets, mask=mask, cast=tl.float64)
+    silu_out = silu_x * (1 + tl.exp(-silu_x))
+
+    # GELU
+    gelu_out = silu_out * (0.5 * (1.0 + tl.erf(x / (2.0**0.51111111111111111111)) + 0.4472135954999579 * (1 - x**2.0)**0.5))
+
+    tl.store(out_ptr + offsets, gelu_out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 512),)
+    gelu_reference_kernel[grid](x, out, n, BLOCK_SIZE=512)
+    return out
+``` ```python
+Here is the implementation of the `gelu_reference_kernel` using triton for a custom PyTorch function that combines the silu activation with the GELU function. The kernel processes the input tensor in blocks of 512 elements and stores the result in the output tensor.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_reference_kernel

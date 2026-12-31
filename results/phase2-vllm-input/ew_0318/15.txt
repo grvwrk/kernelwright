@@ -1,0 +1,158 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    silu = x * (1 + x * x) / (1 + x * x + x) * 0.15263157894736842
+    silu_fused = silu * (1 + silu * silu) / (1 + silu * silu + silu) * 0.15263157894736842
+    sigmoid = 1 / (1 + torch.exp(-y))
+    silu_max = tl.maximum(silu_fused, sigmoid)
+    tl.store(out_ptr + offsets, silu_max, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Compute SILU and sigmoid
+    silu = x * (1 + x * x) / (1 + x * x + x) * 0.15263157894736842
+    sigmoid = 1 / (1 + torch.exp(-y))
+    
+    # Compute maximum of SILU and sigmoid
+    silu_max = tl.maximum(silu, sigmoid)
+    
+    tl.store(out_ptr + offsets, silu_max, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Compute SILU
+    silu = x * (1 + x * x) / (1 + x * x + x) * 0.15263157894736842
+    
+    # Compute sigmoid
+    sigmoid = 1 / (1 + torch.exp(-y))
+    
+    # Compute maximum of SILU and sigmoid
+    silu_max = tl.maximum(silu, sigmoid)
+    
+    tl.store(out_ptr + offsets, silu_max, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Compute SILU
+    silu = x * (1 + x * x) / (1 + x * x + x) * 0.15263157894736842
+    
+    # Compute sigmoid
+    sigmoid = 1 / (1 + torch.exp(-y))
+    
+    # Compute maximum of SILU and sigmoid
+    silu_max = tl.maximum(silu, sigmoid)
+    
+    tl.store(out_ptr + offsets, silu_max, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Compute SILU
+    silu = x * (1 + x * x) / (1 + x * x + x) * 0.15263157894736842
+    
+    # Compute sigmoid
+    sigmoid = 1 / (1 + torch.exp(-y))
+    
+    # Compute maximum of SILU and sigmoid
+    silu_max = tl.maximum(silu, sigmoid)
+    
+    tl.store(out_ptr + offsets, silu_max, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit

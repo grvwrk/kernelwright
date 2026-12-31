@@ -1,0 +1,35 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # ReLU
+    x_reliable = tl.max(x, 0.0)
+    
+    # GeLU
+    # Using the math definition of GeLU: 0.5 * x * (1 + tanh(sqrt(2/pi) * (x + 0.044715 * x^3)))
+    sqrt_factor = 1.4142135623731 * 0.70710678118654  # sqrt(2/pi)
+    x_tanh = tl.tanh(x_reliable * sqrt_factor)  # tanh(sqrt(2/pi) * x)
+    x_reliable = x_reliable * (1.0 + x_tanh * 0.044715)  # GeLU computation
+    
+    # Absolute value
+    x_abs = tl.max(x_reliable, -x_reliable)
+    
+    tl.store(out_ptr + offsets, x_abs, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+```

@@ -1,0 +1,174 @@
+ python
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the kernel for the reduce function
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute relu squared
+    relu_squared = x * x
+    relu_squared = relu_squared.clip(0, None)
+
+    # Compute min with x and silu(x)
+    silu_x = x * 1.0 / (1.0 - 1.0 * tl.sigmoid(x))
+    silu_x = silu_x.clip(0, None)
+    min_val = tl.minimum(x, silu_x)
+    min_val = min_val.clip(0, None)
+
+    # Compute the final output as the minimum of the three
+    final_output = min_val.clip(0, None)
+
+    tl.store(out_ptr + offsets, final_output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024), )
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute relu squared
+    relu_squared = x * x
+    relu_squared = tl.maximum(relu_squared, 0.0)
+
+    # Compute min with x and silu(x)
+    silu_x = x * 1.0 / (1.0 - 1.0 * tl.sigmoid(x))
+    silu_x = tl.maximum(silu_x, 0.0)
+    min_val = tl.minimum(x, silu_x)
+    min_val = tl.maximum(min_val, 0.0)
+
+    # Compute the final output as the minimum of the three
+    final_output = min_val.clip(0.0, None)
+
+    tl.store(out_ptr + offsets, final_output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024), )
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute relu squared
+    relu_squared = x * x
+    relu_squared = tl.maximum(relu_squared, 0.0)
+
+    # Compute min with x and silu(x)
+    silu_x = x * 1.0 / (1.0 - 1.0 * tl.sigmoid(x))
+    silu_x = tl.maximum(silu_x, 0.0)
+    min_val = tl.minimum(x, silu_x)
+    min_val = tl.maximum(min_val, 0.0)
+
+    # Compute the final output as the minimum of the three
+    final_output = min_val.clip(0.0, None)
+
+    tl.store(out_ptr + offsets, final_output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024), )
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute relu squared
+    relu_squared = x * x
+    relu_squared = tl.maximum(relu_squared, 0.0)
+
+    # Compute min with x and silu(x)
+    silu_x = x * 1.0 / (1.0 - 1.0 * tl.sigmoid(x))
+    silu_x = tl.maximum(silu_x, 0.0)
+    min_val = tl.minimum(x, silu_x)
+    min_val = tl.maximum(min_val, 0.0)
+
+    # Compute the final output as the minimum of the three
+    final_output = min_val.clip(0.0, None)
+
+    tl.store(out_ptr + offsets, final_output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024), )
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Compute relu squared
+    relu_squared = x * x
+    relu_squared = tl.maximum(relu_squared, 0.0)
+
+    # Compute min with x and silu(x)
+    silu_x = x * 1.0 / (1.0 - 1.0 * tl.sigmoid(x))
+    silu_x = tl.maximum(silu_x, 0.0)
+    min_val = tl.minimum(x, silu_x)
+    min_val = tl.maximum(min_val, 0.0)
+
+    # Compute the final output as the minimum of the three
+    final_output = min_val.clip(0.0, None)
+
+    tl.store(out_ptr + offsets, final_output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024), )
+    ref_kernel[grid](x, out, n

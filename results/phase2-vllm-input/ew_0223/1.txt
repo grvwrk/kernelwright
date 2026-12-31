@@ -1,0 +1,28 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def tanh_relu_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    term1 = x - y
+    term2 = term1 * term1
+    tanh = tl.sigmoid(term2) - 0.5
+    relu = tl.max(term1, 0.0)
+    out = tl.where(tanh > 0.0, relu, tanh)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    tanh_relu_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

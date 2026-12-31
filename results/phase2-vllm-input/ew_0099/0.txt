@@ -1,0 +1,165 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x = tl.maximum(x, 0.0)
+    squared_relu_x = relu_x * relu_x
+    out = squared_relu_x - x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+Running `python solution.py` should produce the correct output tensor for the given input tensor `x`.
+
+The kernel `ref_kernel` computes the element-wise function `(relu(x) ^ 2 - x)` using Triton, and the Python function `solution` launches it and returns the output tensor.
+``` ```markdown
+Make sure to install Triton before running the code:
+
+```bash
+pip install triton
+```
+
+Now you can run the `solution.py` script to see the results.
+``` ```
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x = tl.maximum(x, 0.0)
+    squared_relu_x = relu_x * relu_x
+    out = squared_relu_x - x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+To run the solution and see the output, you can call the `solution` function with your input tensor `x`. Here's an example:
+
+```python
+x = torch.randn(1024, 1024, dtype=torch.float32, device=torch.cuda.current_device())
+result = solution(x)
+print(result)
+```
+
+This will execute the kernel on the GPU and return the modified tensor. If you encounter any errors or need further assistance, feel free to ask! ``` ```markdown
+If you have any questions or need additional modifications, feel free to ask. ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x = tl.maximum(x, 0.0)
+    squared_relu_x = relu_x * relu_x
+    out = squared_relu_x - x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024, dtype=torch.float32, device=torch.cuda.current_device())
+result = solution(x)
+print(result)
+``` ```markdown
+Running the above code will execute the kernel on the GPU and return the modified tensor. If you encounter any errors or need further assistance, feel free to ask! ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x = tl.maximum(x, 0.0)
+    squared_relu_x = relu_x * relu_x
+    out = squared_relu_x - x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024, dtype=torch.float32, device=torch.cuda.current_device())
+result = solution(x)
+print(result)
+``` ```markdown
+Running the above code will execute the kernel on the GPU and return the modified tensor. If you encounter any errors or need further assistance, feel free to ask! ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_x = tl.maximum(x, 0.0)
+    squared_relu_x = relu_x * relu_x
+    out = squared_relu_x - x
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024, dtype=torch.float32, device=torch.cuda.current_device())
+result = solution(x)
+print(result)
+``` ```markdown
+Running the above code will execute the kernel on the GPU and return the modified tensor. If you encounter any errors or need further assistance, feel free to ask! ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange

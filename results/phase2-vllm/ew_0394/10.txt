@@ -1,0 +1,41 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_silu_kernel(x_ptr, sigmoid_ptr, silu_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    silu = tl.load(silu_ptr + offsets, mask=mask)
+    sigmoid = tl.load(sigmoid_ptr + offsets, mask=mask)
+    
+    # Compute silu(x)
+    silu_x = silu * x
+    
+    # Compute sigmoid(x)
+    sigmoid_x = sigmoid * x
+    
+    # Compute (silu(x) + sigmoid(x)) / 2 (which is the sigmoid of (silu(x) * sigmoid(x)))
+    out = (silu_x + sigmoid_x) / 2.0
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    
+    x_ptr = x.data_ptr()
+    silu_ptr = x_ptr + x.numel()
+    sigmoid_ptr = silu_ptr + x.numel()
+    out_ptr = out.data_ptr()
+    
+    sigmoid_silu_kernel[grid](x_ptr, sigmoid_ptr, silu_ptr, out_ptr, n, BLOCK_SIZE=1024)
+    
+    return out
+``` ```

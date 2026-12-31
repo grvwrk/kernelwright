@@ -1,0 +1,39 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def add_mean_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask, other=float("inf"))
+    x_mean = tl.sum(x, axis=1) / x.shape[1]
+    tl.store(out_ptr + offsets, x + x_mean, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    add_mean_kernel[grid](x, x, n, BLOCK_SIZE=1024)
+    return x
+``` ```python
+```python
+@triton.jit
+def rowwise_add_mean_kernel(x_ptr, out_ptr, n_rows, n_cols, stride_row, BLOCK_SIZE: tl.constexpr):
+    row = tl.program_id(0)
+    cols = tl.arange(0, BLOCK_SIZE)
+    mask = cols < n_cols
+    x = tl.load(x_ptr + row * stride_row + cols, mask=mask, other=float("inf"))
+    x_mean = tl.sum(x, axis=0) / x.shape[0]
+    tl.store(out_ptr + row, x + x_mean, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n_rows, n_cols = x.shape
+    out = torch.empty(n_rows, device=x.device, dtype=x.dtype)
+    BLOCK_SIZE = triton.next_power_of_2(n_cols)
+    rowwise_add_mean_kernel[(n_rows,)](x, out, n_rows, n_cols, x.stride(0), BLOCK_SIZE=BLOCK_SIZE)
+    return out
+``` ```python

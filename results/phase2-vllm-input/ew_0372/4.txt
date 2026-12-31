@@ -1,0 +1,37 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_abs = tl.load(x_ptr + offsets, mask=mask, integer=True)
+    x_abs = x_abs - 1  # (torch.abs(x)) * torch.nn.functional.gelu(x)
+    x_abs = x_abs * x  # x * torch.nn.functional.gelu(x)
+    x_abs = x_abs.clamp(min=0)
+    x_abs = tl.load(x_ptr + offsets, mask=mask, integer=True)
+    x_abs = x_abs - (tl.constexpr(1 << 18) // 2)  # - (((1 << 18) // 2) - 1)
+    x_abs = tl.load(x_ptr + offsets, mask=mask, integer=True)
+    x_abs = x_abs * x_abs  # x_abs * x_abs
+    x_abs = tl.load(x_ptr + offsets, mask=mask, integer=True)
+    x_abs = x_abs * 2.0 * 1.0  # 2.0 * x_abs
+    x_abs = tl.load(x_ptr + offsets, mask=mask, integer=True)
+    x_abs = x_abs * 3.0  # 3.0 * x_abs
+    x_abs = tl.load(x_ptr + offsets, mask=mask, integer=True)
+    x_abs = x_abs * 0.5  # 0.5 * x_abs
+    x_abs = tl.load(x_ptr + offsets, mask=mask, integer=True)
+    x_abs = x_abs * x * 0.5  # 0.5 * x_abs * x
+    tl.store(out_ptr + offsets, x_abs, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

@@ -1,0 +1,29 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Compute -(x) ** 2
+    neg_x_squared = x * -x
+    # Compute relu(-(x) ** 2)
+    relu_neg_x_squared = tl.where(neg_x_squared > 0, neg_x_squared, 0.0)
+    # Compute gelu(relu_neg_x_squared)
+    gelu_relu = 0.5 * relu_neg_x_squared * (1.0 + tl.tanh(0.7978841651422437 * relu_neg_x_squared + 0.10533446716844732))
+    tl.store(out_ptr + offsets, gelu_relu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel `gelu_relu_kernel` computes the negative input squared, applies the ReLU function to it, and then applies the GELU function to the result. The GELU function is applied using the same formula as in the PyTorch implementation. ```

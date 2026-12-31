@@ -1,0 +1,44 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sum_last_dim_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + pid, tl.sum(x, axis=-1), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sum_last_dim_kernel[grid](x, x, n, BLOCK_SIZE=1024)
+    return x
+```
+
+Note: The above code will not give correct results because the `out_ptr` is being written to as if it were the input pointer, which is incorrect. The correct way to implement this would be to use a different pointer for the output, or else to modify the input tensor in-place. For the given problem, the correct implementation would be to modify the input tensor in-place, as follows:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sum_last_dim_kernel(x_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(x_ptr + offsets, tl.sum(x, axis=-1), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sum_last_dim_kernel[grid](x, n, BLOCK_SIZE=1024)
+```
+
+This will correctly modify the input tensor in-place to store the sum of each row. ``` ```

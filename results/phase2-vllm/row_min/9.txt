@@ -1,0 +1,24 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def min_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    min_value = x[0]
+    for i in range(1, x.shape[0]):
+        min_value = tl.min(min_value, x[i])
+    tl.store(out_ptr + pid, min_value)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    min_kernel[grid](x, x, n, BLOCK_SIZE=1024)
+    return x
+``` ```python
+```python

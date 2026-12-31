@@ -1,0 +1,38 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements):
+    pid = tl.program_id(0)
+    offsets = pid * 32 + tl.arange(0, 32)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    # Use custom implementation of gelu
+    gelu_x = x * (0.5 * (1 + tl.erf(x / 1.4142135623730951)))
+    # Use min function
+    min_gelu_y_z = tl.minimum(gelu_x, z)
+    tl.store(out_ptr + offsets, x + min_gelu_y_z, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 32),)
+    gelu_kernel[grid](x.cuda(), y.cuda(), z.cuda(), out.cuda(), n)
+    return out
+
+# Example usage
+x = torch.randn(128, 128, dtype=torch.float32)
+y = torch.randn(128, 128, dtype=torch.float32)
+z = torch.randn(128, 128, dtype=torch.float32)
+result = solution(x, y, z)
+print(result)
+```
+
+Note: The above code uses custom implementations for `erf` and `min` to ensure compatibility with Triton's CUDA environment. For a production-ready solution, consider using appropriate Triton language functions. ```

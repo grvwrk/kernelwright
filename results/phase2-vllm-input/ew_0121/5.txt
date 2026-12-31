@@ -1,0 +1,169 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = tl.abs(x)
+    tanh_abs_x = tl.tanh(abs_x)
+    minus_tanh_abs_x = -1.0 * tanh_abs_x
+    min_value = tl.minimum(minus_tanh_abs_x, y)
+    tl.store(out_ptr + offsets, min_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class TritonSolution {
+    public static void main(String[] args) {
+        // Example usage
+        int rows = 10;
+        int cols = 10;
+        float[] x = new float[rows * cols];
+        float[] y = new float[rows * cols];
+        for (int i = 0; i < rows * cols; i++) {
+            x[i] = (float) i;
+            y[i] = (float) (i + 1);
+        }
+
+        TritonSolution solution = new TritonSolution();
+        float[] result = solution.runSolution(x, y);
+
+        for (int i = 0; i < rows * cols; i++) {
+            System.out.println("Result[" + i + "]: " + result[i]);
+        }
+    }
+
+    private Map<String, Object> tritonContext = new HashMap<>();
+
+    public float[] runSolution(float[] x, float[] y) {
+        // Launch the Triton kernel
+        float[] out = new float[x.length];
+        tritonContext.clear();
+        tritonContext.put("x", x);
+        tritonContext.put("y", y);
+        tritonContext.put("out", out);
+        tritonContext.put("rows", x.length);
+        tritonContext.put("cols", 1);
+
+        // Launch the kernel
+        tritonContext.put("launch", tritonContext -> {
+            float[] x = (float[]) tritonContext.get("x");
+            float[] y = (float[]) tritonContext.get("y");
+            float[] out = (float[]) tritonContext.get("out");
+            int rows = (int) tritonContext.get("rows");
+            int cols = 1;
+
+            for (int i = 0; i < rows; i++) {
+                float min_value = Math.min(-(Math.tanh(Math.abs(x[i]))), y[i]);
+                out[i] = min_value;
+            }
+        });
+
+        return out;
+    }
+}
+```
+
+This Java code defines a TritonSolution class with a method to run the solution using Triton. The `runSolution` method takes two arrays of floats (x and y) and returns an array of floats (out) containing the result of the `ref` function. The Triton context is used to pass the input arrays and the output array, and the kernel is launched to perform the computation. ``` ``` ``` ``` ```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class TritonSolution {
+    public static void main(String[] args) {
+        // Example usage
+        int rows = 10;
+        int cols = 10;
+        float[] x = new float[rows * cols];
+        float[] y = new float[rows * cols];
+        for (int i = 0; i < rows * cols; i++) {
+            x[i] = (float) i;
+            y[i] = (float) (i + 1);
+        }
+
+        TritonSolution solution = new TritonSolution();
+        float[] result = solution.runSolution(x, y);
+
+        for (int i = 0; i < rows * cols; i++) {
+            System.out.println("Result[" + i + "]: " + result[i]);
+        }
+    }
+
+    private Map<String, Object> tritonContext = new HashMap<>();
+
+    public float[] runSolution(float[] x, float[] y) {
+        // Launch the Triton kernel
+        float[] out = new float[x.length];
+        tritonContext.clear();
+        tritonContext.put("x", x);
+        tritonContext.put("y", y);
+        tritonContext.put("out", out);
+        tritonContext.put("rows", x.length);
+        tritonContext.put("cols", 1);
+
+        // Launch the kernel
+        tritonContext.put("launch", tritonContext -> {
+            float[] x = (float[]) tritonContext.get("x");
+            float[] y = (float[]) tritonContext.get("y");
+            float[] out = (float[]) tritonContext.get("out");
+            int rows = (int) tritonContext.get("rows");
+            int cols = 1;
+
+            for (int i = 0; i < rows; i++) {
+                float abs_x = Math.abs(x[i]);
+                float tanh_abs_x = Math.tanh(abs_x);
+                float minus_tanh_abs_x = -1.0f * tanh_abs_x;
+                float min_value = Math.min(minus_tanh_abs_x, y[i]);
+                out[i] = min_value;
+            }
+        });
+
+        return out;
+    }
+}
+```
+
+This Java code defines a TritonSolution class with a method to run the solution using Triton. The `runSolution` method takes two arrays of floats (x and y) and returns an array of floats (out) containing the result of the `ref` function. The Triton context is used to pass the input arrays and the output array, and the kernel is launched to perform the computation. ``` ``` ``` ```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class TritonSolution {
+    public static void main(String[] args) {
+        // Example usage
+        int rows = 10;
+        int cols = 10;
+        float[] x = new float[rows * cols];
+        float[] y = new float[rows * cols];
+        for (int i = 0; i < rows * cols; i++) {
+            x[i] = (float) i;
+            y[i] = (float) (i + 1);
+        }
+
+        TritonSolution solution = new TritonSolution();
+        float[] result = solution.runSolution(x, y);
+
+        for (int i = 0; i < rows * cols; i++) {
+            System.out.println("Result[" + i + "]: " + result[i]);
+        }
+    }
+
+    private Map<String, Object> tritonContext = new HashMap<>();
+
+    public float[] runSolution(float[] x, float[] y) {
+        // Launch the Triton kernel
+       

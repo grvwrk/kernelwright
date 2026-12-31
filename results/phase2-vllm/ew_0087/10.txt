@@ -1,0 +1,54 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = x * triton.sigmoid(x)
+    tl.store(out_ptr + offsets, silu, mask=mask)
+
+@triton.jit
+def abs_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_val = tl.where(x < 0, -x, x)
+    tl.store(out_ptr + offsets, abs_val, mask=mask)
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_val = 1 / (1 + tl.exp(-x))
+    tl.store(out_ptr + offsets, sigmoid_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    silu_out = torch.empty_like(x)
+    abs_out = torch.empty_like(x)
+    sigmoid_out = torch.empty_like(x)
+
+    n_silu = triton.cdiv(n, 1024)
+    grid_silu = (n_silu,)
+    silu_kernel[grid_silu](x, silu_out, n, BLOCK_SIZE=1024)
+
+    n_abs = triton.cdiv(n, 1024)
+    grid_abs = (n_abs,)
+    abs_kernel[grid_abs](silu_out, abs_out, n, BLOCK_SIZE=1024)
+
+    n_sigmoid = triton.cdiv(n, 1024)
+    grid_sigmoid = (n_sigmoid,)
+    sigmoid_kernel[grid_sigmoid](abs_out, sigmoid_out, n, BLOCK_SIZE=1024)
+
+    return sigmoid_out
+
+``` ```

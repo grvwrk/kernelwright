@@ -1,0 +1,38 @@
+ Let's apply the same pattern to the `ref` function you provided. We'll implement the `torch.relu`, `torch.minimum`, `torch.nn.functional.gelu`, and `torch.abs` operations inside the Triton kernel.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    # Load input data
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Calculate gelu(x)
+    gelu = 0.5 * x * (1 + tl.hardtanh(x / 2.0, -1.0, 1.0))
+
+    # Calculate minimum(x, abs(x))
+    min_abs = tl.minimum(x, tl.abs(x))
+
+    # Apply relu to the minimum
+    result = tl.max(0.0, min_abs)
+
+    # Store the result
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation should work for any input tensor of shape `(rows, cols)` with arbitrary sizes, not just powers of two. The `ref_kernel` computes the required operations for each element of the input tensor and stores the result in the output tensor. The `solution` function launches the kernel with the appropriate grid dimensions and returns the output tensor.

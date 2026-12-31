@@ -1,0 +1,36 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_and_multiply_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_x = 1.0 / (1.0 + tl.exp(-x))
+    tl.store(out_ptr + offsets, sigmoid_x * x, mask=mask)
+
+def ref(x):
+    return torch.relu((x * 2.0 + 1.0)) ** 2
+
+def solution(x):
+    # Ensure x is contiguous in memory to avoid bounds issues
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    
+    # Call the sigmoid_and_multiply kernel
+    sigmoid_and_multiply_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    
+    # After sigmoid_and_multiply_kernel, apply the relu
+    relu_output = tl.relu(out)
+    
+    # Apply the square operation
+    tl.store(out, relu_output ** 2, mask=True)
+    
+    return out
+``` ```python
+```python

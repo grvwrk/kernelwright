@@ -1,0 +1,115 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_squared = tl.mul(x, x)  # Implement x²
+    x_squared_relaxed = tl.where(x_squared >= 0.0, x_squared, -x_squared)  # Implement max(x², 0)
+    x_squared_abs = tl.where(x_squared < 0.0, -x_squared, x_squared)  # Implement min(abs(|x²|), 1)
+    x_squared_relu = tl.where(x_squared_abs < 1.0, x_squared_abs, 1.0)  # Implement min(x²_relu, 1)
+    x_relu = x_squared_relu  # Implement x²_relu as x_relu
+    x_relu_silu = tl.where(x_relu <= 2.30302, x_relu, 2.30302 * (x_relu - 2.30302))  # Implement x_relu_silu
+    tl.store(out_ptr + offsets, x_relu_silu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_squared = tl.mul(x, x)  # Implement x²
+    x_squared_relaxed = tl.where(x_squared >= 0.0, x_squared, -x_squared)  # Implement max(x², 0)
+    x_squared_abs = tl.where(x_squared < 0.0, -x_squared, x_squared)  # Implement min(abs(|x²|), 1)
+    x_squared_relu = tl.where(x_squared_abs < 1.0, x_squared_abs, 1.0)  # Implement min(x²_relu, 1)
+    x_relu = x_squared_relu  # Implement x²_relu as x_relu
+    x_relu_silu = tl.where(x_relu <= 2.30302, x_relu, 2.30302 * (x_relu - 2.30302))  # Implement x_relu_silu
+    tl.store(out_ptr + offsets, x_relu_silu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_squared = tl.mul(x, x)  # Implement x²
+    x_squared_relaxed = tl.where(x_squared >= 0.0, x_squared, -x_squared)  # Implement max(x², 0)
+    x_squared_abs = tl.where(x_squared < 0.0, -x_squared, x_squared)  # Implement min(abs(|x²|), 1)
+    x_squared_relu = tl.where(x_squared_abs < 1.0, x_squared_abs, 1.0)  # Implement min(x²_relu, 1)
+    x_relu = x_squared_relu  # Implement x²_relu as x_relu
+    x_relu_silu = tl.where(x_relu <= 2.30302, x_relu, 2.30302 * (x_relu - 2.30302))  # Implement x_relu_silu
+    tl.store(out_ptr + offsets, x_relu_silu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_squared = tl.mul(x, x)  # Implement x²
+    x_squared_relaxed = tl.where(x_squared >= 0.0, x_squared, -x_squared)  # Implement max(x², 0)
+    x_squared_abs = tl.where(x_squared < 0.0, -x_squared, x_squared)  # Implement min(abs(|x²|), 1)
+    x_squared_relu = tl.where(x_squared_abs < 1.0, x_squared_abs, 1.0)  # Implement min(x²_relu, 1)
+    x_relu = x_squared_relu  # Implement x²_relu as x_relu
+    x_relu_silu = tl.where(x_relu <= 2.30302, x_relu, 2.30302 * (x_relu - 2.30302))  # Implement x_relu_silu
+    tl.store(out_ptr + offsets, x_relu_silu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_relu_kernel(x_ptr, out_ptr, n_elements

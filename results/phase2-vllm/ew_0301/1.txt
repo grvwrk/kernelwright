@@ -1,0 +1,44 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the triton kernel for the ref function
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Compute the intermediate steps
+    first_relu = tl.relu(x - tl.silu(y))
+    squared_relu = first_relu ** 2.0
+    
+    # Final compute
+    out = squared_relu ** 2.0
+    
+    # Store the result
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    
+    # Launch grid based on the number of elements
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x.data_ptr(), y.data_ptr(), out.data_ptr(), n, BLOCK_SIZE=1024)
+    
+    return out
+
+# Test
+x = torch.randn(1024, 1024, dtype=torch.float32, device=torch.cuda.current_device())
+y = torch.randn(1024, 1024, dtype=torch.float32, device=torch.cuda.current_device())
+result = solution(x, y)
+print(result)
+```
+
+This code defines the `ref_kernel` triton kernel to perform the same operations as the `ref` function. The `solution` function launches this kernel on the GPU and returns the result. Note that the function uses `data_ptr` to access the GPU memory directly. ``` ```

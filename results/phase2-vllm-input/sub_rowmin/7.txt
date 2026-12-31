@@ -1,0 +1,31 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    min_value = tl.inf(tl.float32)
+    min_indices = tl.zeros(tl.int32, (BLOCK_SIZE,), dtype=tl.int32)
+    for i in range(BLOCK_SIZE):
+        if x[i] < min_value:
+            min_value = x[i]
+            min_indices[i] = i
+    out = tl.load(out_ptr, mask=mask, other=tl.inf(tl.float32))
+    for i in range(BLOCK_SIZE):
+        if min_indices[i] < n_elements:
+            out[mask][min_indices[i]] = x[mask][i] - min_value
+    tl.store(out_ptr, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

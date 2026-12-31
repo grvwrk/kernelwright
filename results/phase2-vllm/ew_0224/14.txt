@@ -1,0 +1,33 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_silu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute silu
+    silu = 1.0 / (1.0 + tl.exp(-x))
+    
+    # Compute relu
+    relu = tl.where(x > 0, x, 0.0)
+    
+    # Combine silu and relu
+    combined = tl.where(silu > relu, silu, relu)
+    
+    tl.store(out_ptr + offsets, combined, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_silu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation defines a Triton kernel `relu_silu_kernel` that computes the ReLU followed by the SiLU activation for each element in the input tensor `x`. The kernel is launched with the `solution` function, which also reshapes and prepares the input and output tensors for efficient computation. ```

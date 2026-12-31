@@ -1,0 +1,50 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+def check(x, y):
+    ref_result = ref(x, y)
+    triton_result = solution(x, y)
+    return torch.allclose(ref_result, triton_result, atol=1e-7)
+
+def ref(x, y):
+    return torch.minimum(torch.nn.functional.silu(x), torch.abs(torch.nn.functional.gelu(y)))
+
+@triton.jit
+def silu_gelu_kernel(
+    x_ptr, y_ptr, out_ptr, n_elements,
+    BLOCK_SIZE: tl.constexpr,
+):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+
+    silu = tl.sigmoid(x)
+    gelu = 0.5 * x * (1 + tl.tanh(0.7978841655222542 * x))
+    
+    # Using the definition of ref(x, y) = min(silu(x), torch.abs(gelu(y)))
+    result = tl.minimum(silu, tl.abs(gelu))
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_gelu_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage:
+x = torch.randn(1024, 512, device='cuda')
+y = torch.randn(1024, 512, device='cuda')
+result = solution(x, y)
+print(result)
+
+# Check if the Triton solution is correct
+print("Check passed:", check(x, y))
+``` ```

@@ -1,0 +1,158 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    min_func = tl.minimum(sigmoid(x), x)
+    out = x * -(min_func)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+@triton.jit
+def sigmoid_kernel(x_ptr, res_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    tmp = x_ptr + offsets
+    res = 1.0 / (1.0 + tl.exp(-tl.load(tmp, mask=mask)))
+    tl.store(res_ptr + offsets, res, mask=mask)
+
+def sigmoid(x):
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    res = torch.empty(n, dtype=torch.float32, device=x.device)
+    sigmoid_kernel[grid](x, res, n, BLOCK_SIZE=1024)
+    return res
+
+# Helper function to compute sigmoid in Triton
+def sigmoid_t(n, x):
+    res = torch.empty(n, dtype=torch.float32, device=x.device)
+    sigmoid_kernel[(triton.cdiv(n, 1024),)](x, res, n, BLOCK_SIZE=1024)
+    return res
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    min_value = tl.minimum(sigmoid_t(n_elements, x), x)
+    out = x * -(min_value)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+@triton.jit
+def sigmoid_kernel(x_ptr, res_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    tmp = x_ptr + offsets
+    res = 1.0 / (1.0 + tl.exp(-tl.load(tmp, mask=mask)))
+    tl.store(res_ptr + offsets, res, mask=mask)
+
+def sigmoid(x):
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    res = torch.empty(n, dtype=torch.float32, device=x.device)
+    sigmoid_kernel[grid](x, res, n, BLOCK_SIZE=1024)
+    return res
+
+# Helper function to compute sigmoid in Triton
+def sigmoid_t(n, x):
+    res = torch.empty(n, dtype=torch.float32, device=x.device)
+    sigmoid_kernel[(triton.cdiv(n, 1024),)](x, res, n, BLOCK_SIZE=1024)
+    return res
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    min_value = tl.minimum(sigmoid_t(n_elements, x), x)
+    out = x * -(min_value)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+@triton.jit
+def sigmoid_kernel(x_ptr, res_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    tmp = x_ptr + offsets
+    res = 1.0 / (1.0 + tl.exp(-tl.load(tmp, mask=mask)))
+    tl.store(res_ptr + offsets, res, mask=mask)
+
+def sigmoid(x):
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    res = torch.empty(n, dtype=torch.float32, device=x.device)
+    sigmoid_kernel[grid](x, res, n, BLOCK_SIZE=1024)
+    return res
+
+# Helper function to compute sigmoid in Triton
+def sigmoid_t(n, x):
+    res = torch.empty(n, dtype=torch.float32, device=x.device)
+    sigmoid_kernel[(triton.cdiv(n, 1024),)](x, res, n, BLOCK_SIZE=1024)
+    return res
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    min_value = tl.minimum(sigmoid_t(n_elements, x), x)
+    out = x * -(min_value)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+@triton.jit
+def sigmoid_kernel(x_ptr, res_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid =

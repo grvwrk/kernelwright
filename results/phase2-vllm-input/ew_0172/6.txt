@@ -1,0 +1,146 @@
+ ```python
+
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Implement GELU function directly in hardware
+    # Use precomputed constants and operations to avoid using torch ops
+    a = 1.702
+    b = 0.0447
+
+    alpha = 0.5 * a * x + 0.0447 * x ** 3
+    exp_alpha = tl.exp(alpha)
+    exp_x = tl.exp(x)
+    exp_x_plus_alpha = exp_x + alpha
+    exp_alpha_plus_x = exp_alpha + x
+
+    # Compute GELU(x) = x * 0.5 * (1 + sign(x) * erf(alpha * x + 0.0447 * x^3))
+    # Use precomputed values for sign(x) and erf(alpha * x + 0.0447 * x^3)
+    sign_x = tl.sign(x)
+    erf_alpha_x_plus_0_0447_x_pow_3 = tl.erf(alpha * x + 0.0447 * x ** 3)
+
+    g = x * 0.5 * (1 + sign_x * erf_alpha_x_plus_0_0447_x_pow_3)
+
+    tl.store(out_ptr + offsets, g, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Implement GELU function directly in hardware
+    # Use precomputed constants and operations to avoid using torch ops
+    a = 1.702
+    b = 0.0447
+
+    alpha = 0.5 * a * x + 0.0447 * x ** 3
+    exp_alpha = tl.exp(alpha)
+    exp_x = tl.exp(x)
+    exp_x_plus_alpha = exp_x + alpha
+    exp_alpha_plus_x = exp_alpha + x
+
+    # Compute GELU(x) = x * 0.5 * (1 + sign(x) * erf(alpha * x + 0.0447 * x^3))
+    # Use precomputed values for sign(x) and erf(alpha * x + 0.0447 * x^3)
+    sign_x = tl.sign(x)
+    erf_alpha_x_plus_0_0447_x_pow_3 = tl.erf(alpha * x + 0.0447 * x ** 3)
+
+    g = x * 0.5 * (1 + sign_x * erf_alpha_x_plus_0_0447_x_pow_3)
+
+    tl.store(out_ptr + offsets, g, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Implement GELU function directly in hardware
+    # Use precomputed constants and operations to avoid using torch ops
+    a = 1.702
+    b = 0.0447
+
+    alpha = 0.5 * a * x + 0.0447 * x ** 3
+    exp_alpha = tl.exp(alpha)
+    exp_x = tl.exp(x)
+    exp_x_plus_alpha = exp_x + alpha
+    exp_alpha_plus_x = exp_alpha + x
+
+    # Compute GELU(x) = x * 0.5 * (1 + sign(x) * erf(alpha * x + 0.0447 * x^3))
+    # Use precomputed values for sign(x) and erf(alpha * x + 0.0447 * x^3)
+    sign_x = tl.sign(x)
+    erf_alpha_x_plus_0_0447_x_pow_3 = tl.erf(alpha * x + 0.0447 * x ** 3)
+
+    g = x * 0.5 * (1 + sign_x * erf_alpha_x_plus_0_0447_x_pow_3)
+
+    tl.store(out_ptr + offsets, g, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Implement GELU function directly in hardware
+    # Use precomputed constants and operations to avoid using torch ops
+    a = 1.702
+    b = 0.0447
+
+    alpha = 0.5 * a * x + 0.0447 * x ** 3
+    exp_alpha = tl.exp(alpha)
+    exp_x = tl.exp(x)
+    exp_x_plus_alpha = exp_x + alpha
+    exp_alpha_plus_x = exp_alpha + x
+
+    # Compute GELU(x) = x * 0.5 * (1 + sign(x) * erf(alpha * x + 0.0447 * x^3))
+    # Use precomputed values for sign(x) and erf(alpha * x +

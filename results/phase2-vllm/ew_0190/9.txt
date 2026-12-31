@@ -1,0 +1,47 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid = tl.sigmoid(x)
+    tl.store(out_ptr + offsets, sigmoid, mask=mask)
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.maximum(x, 0.0)
+    tl.store(out_ptr + offsets, relu, mask=mask)
+
+@triton.jit
+def relu_sigmoid_square_kernel(x_ptr, out_ptr, y_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid = tl.sigmoid(x)
+    relu = tl.maximum(x, 0.0)
+    relu_sigmoid = tl.sigmoid(relu)
+    relu_sigmoid_square = relu_sigmoid ** 2
+    y = tl.load(y_ptr + offsets, mask=mask)
+    result = relu_sigmoid_square - y
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_sigmoid_square_kernel[grid](x, out, y, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+```

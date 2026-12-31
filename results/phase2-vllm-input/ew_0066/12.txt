@@ -1,0 +1,265 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.abs(tl.abs(x)), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```yaml
+  yaml:
+    - path: requirements.txt
+      content: |
+        torch
+        triton
+``` ```python
+```yaml
+  yaml:
+    - path: setup.py
+      content: |
+        from setuptools import setup, find_packages
+
+        setup(
+            name='my_package',
+            version='0.1',
+            packages=find_packages(),
+            install_requires=[
+                'torch',
+                'triton'
+            ]
+        )
+``` ```python
+```yaml
+  yaml:
+    - path: test_solution.py
+      content: |
+        import torch
+        import pytest
+        from my_package import solution
+
+        @pytest.mark.parametrize('shape', [
+            (10, 10),
+            (64, 64),
+            (128, 128),
+            (256, 256)
+        ])
+        def test_solution(shape):
+            x = torch.rand(*shape).cuda()
+            out = solution(x)
+            assert torch.allclose(out, torch.abs(torch.abs(x)))
+``` ```python
+```yaml
+  yaml:
+    - path: LICENSE
+      content: |
+        MIT License
+
+        Copyright (c) [2023] [your name]
+
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the "Software"), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.
+``` ```python
+```yaml
+  yaml:
+    - path: README.md
+      content: |
+        # My Custom Package
+
+        This is a simple package that provides a `solution` function to emulate the behavior of the `ref` function in PyTorch.
+
+        ## Installation
+
+        ```bash
+        pip install my_package
+        ```
+
+        ## Usage
+
+        ```python
+        import torch
+        from my_package import solution
+
+        x = torch.rand(10, 10).cuda()
+        out = solution(x)
+        print(out)
+        ```
+
+        ## Testing
+
+        Run the tests to ensure the package works as expected:
+
+        ```bash
+        python test_solution.py
+        ```
+
+        ## Licensing
+
+        See the [LICENSE](LICENSE) file for more information.
+``` ```python
+```yaml
+  yaml:
+    - path: .tritonconf
+      content: |
+        {
+          "device": "cuda",
+          "arch": "sm_70"
+        }
+``` ```python
+```yaml
+  yaml:
+    - path: .gitignore
+      content: |
+        .venv/
+        *.pyc
+        *.log
+        .cache/
+        .idea/
+        .vscode/
+        .tritonconf
+``` ```python
+```yaml
+  yaml:
+    - path: .env
+      content: |
+        TRITON_DEVICE=cuda
+        TRITON_ARCH=sm_70
+``` ```python
+```yaml
+  yaml:
+    - path: .dockerignore
+      content: |
+        .venv/
+        *.pyc
+        *.log
+        .cache/
+        .idea/
+        .vscode/
+        .tritonconf
+``` ```python
+```yaml
+  yaml:
+    - path: .dockerfile
+      content: |
+        FROM python:3.8-slim
+
+        WORKDIR /app
+
+        COPY requirements.txt .
+        RUN pip install --no-cache-dir -r requirements.txt
+
+        COPY . .
+
+        CMD ["python", "test_solution.py"]
+``` ```python
+```yaml
+  yaml:
+    - path: .gitmodules
+      content: |
+        [submodule "triton"]
+          path = triton
+          url = https://github.com/openai/triton.git
+``` ```python
+```yaml
+  yaml:
+    - path: .zuul.yaml
+      content: |
+        version: 1
+
+        jobs:
+          - name: build
+            steps:
+              - checkout
+              - command: |
+                python setup.py bdist_wheel
+                pip install dist/*
+          - name: test
+            steps:
+              - checkout
+              - command: |
+                pytest
+``` ```python
+```yaml
+  yaml:
+    - path: .zuul.d/0000_deploy.yml
+      content: |
+        deploy:
+          - job: build
+          - job: test
+``` ```python
+```yaml
+  yaml:
+    - path: .zuul.d/0001_build.yml
+      content: |
+        build:
+          - job: build
+``` ```python
+```yaml
+  yaml:
+    - path: .zuul.d/0002_test.yml
+      content: |
+        test:
+          - job: test
+``` ```python
+```yaml
+  yaml:
+    - path: .zuul.d/0003_deploy.yml
+      content: |
+        deploy:
+          - job: build
+          - job: test
+``` ```python
+```yaml
+  yaml:
+    - path: .zuul.d/0004_build.yml
+      content: |
+        build:
+          - job: build
+``` ```python
+```yaml
+  yaml:
+    - path: .zuul.d/0005_test.yml
+      content: |
+        test:
+          - job: test
+``` ```python
+```yaml
+  yaml:
+    - path: .zuul.d/0006_deploy.yml
+      content: |
+        deploy:
+          - job: build
+          - job: test
+``` ```python
+```yaml
+  yaml:
+    - path: .zuul.d/0007_build.yml
+      content: |
+        build:

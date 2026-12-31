@@ -1,0 +1,63 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the SILU function inside the kernel
+@triton.jit
+def silu_kernel(x_ptr, silu_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = 1.0 / (1 + tl.exp(-x))
+    tl.store(silu_ptr + offsets, silu, mask=mask)
+
+# Define the absolute value function inside the kernel
+@triton.jit
+def abs_kernel(silu_ptr, abs_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    silu = tl.load(silu_ptr + offsets, mask=mask)
+    abs_val = silu
+    if silu < 0:
+        abs_val = -silu
+    tl.store(abs_ptr + offsets, abs_val, mask=mask)
+
+# Define the ReLU function inside the kernel
+@triton.jit
+def relu_kernel(abs_ptr, relu_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    abs_val = tl.load(abs_ptr + offsets, mask=mask)
+    relu = tl.maximum(abs_val, 0)
+    tl.store(relu_ptr + offsets, relu, mask=mask)
+
+# Define the main kernel that implements the ref function
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu_ptr = tl.zeros(n_elements, dtype=tl.int32)
+    silu_kernel[x_ptr, silu_ptr, n_elements, BLOCK_SIZE]
+    abs_ptr = tl.zeros(n_elements, dtype=tl.int32)
+    abs_kernel[silu_ptr, abs_ptr, n_elements, BLOCK_SIZE]
+    relu_ptr = tl.zeros(n_elements, dtype=tl.int32)
+    relu_kernel[abs_ptr, relu_ptr, n_elements, BLOCK_SIZE]
+    result = -(tl.load(relu_ptr + offsets, mask=mask))
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+# Python function to launch the kernel
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 256),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=256)
+    return out
+
+``` ```

@@ -1,0 +1,139 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    relu_y = tl.relu(y)
+    relu_y_squared = relu_y ** 2
+    result = x + (relu_y_squared * z + y)
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+### Explanation
+- The `ref_kernel` is defined to compute the same expression as `ref(x, y, z)` using Triton's JIT compiler.
+- It takes three pointers to input tensors (`x`, `y`, `z`) and one pointer to the output tensor.
+- The kernel loads data from these tensors using `tl.load`, applies the ReLU and squaring, combines them with `x`, and stores the result back.
+- The `solution` function initializes the input tensors, allocates an output tensor, and launches the kernel with appropriate grid dimensions and block size.
+- The output tensor is returned after execution.
+```markdown
+**Note:** Ensure that the input tensors `x`, `y`, and `z` are contiguous for the kernel to work correctly. This is handled by the `contiguous()` method in the `solution` function. ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    relu_y = tl.relu(y)
+    relu_y_squared = relu_y ** 2
+    result = x + (relu_y_squared * z + y)
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+### Explanation
+- The `ref_kernel` is defined to compute the same expression as `ref(x, y, z)` using Triton's JIT compiler.
+- It takes three pointers to input tensors (`x`, `y`, `z`) and one pointer to the output tensor.
+- The kernel loads data from these tensors using `tl.load`, applies the ReLU and squaring, combines them with `x`, and stores the result back.
+- The `solution` function initializes the input tensors, allocates an output tensor, and launches the kernel with appropriate grid dimensions and block size.
+- The output tensor is returned after execution.
+```markdown
+**Note:** Ensure that the input tensors `x`, `y`, and `z` are contiguous for the kernel to work correctly. This is handled by the `contiguous()` method in the `solution` function. ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    relu_y = tl.relu(y)
+    relu_y_squared = relu_y ** 2
+    result = x + (relu_y_squared * z + y)
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+### Explanation
+- The `ref_kernel` is defined to compute the same expression as `ref(x, y, z)` using Triton's JIT compiler.
+- It takes three pointers to input tensors (`x`, `y`, `z`) and one pointer to the output tensor.
+- The kernel loads data from these tensors using `tl.load`, applies the ReLU and squaring, combines them with `x`, and stores the result back.
+- The `solution` function initializes the input tensors, allocates an output tensor, and launches the kernel with appropriate grid dimensions and block size.
+- The output tensor is returned after execution.
+```markdown
+**Note:** Ensure that the input tensors `x`, `y`, and `z` are contiguous for the kernel to work correctly. This is handled by the `contiguous()` method in the `solution` function. ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    relu_y = tl.relu(y)
+    relu_y_squared = relu_y ** 2
+    result = x + (relu_y_squared * z + y)
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out =

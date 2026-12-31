@@ -1,0 +1,43 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the Triton kernel for the ref function
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+
+    # Load data into shared memory
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+
+    # Calculate tanh(y)
+    tanh_y = tl.tanh(y)
+
+    # Apply min operation
+    min_result = tl.min(x, tl.min(tanh_y, z))
+
+    # Store the result
+    tl.store(out_ptr + offsets, min_result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+input_x = torch.randn(4, 4, dtype=torch.float32)
+input_y = torch.randn(4, 4, dtype=torch.float32)
+input_z = torch.randn(4, 4, dtype=torch.float32)
+result = solution(input_x, input_y, input_z)
+print(result)
+``` ```

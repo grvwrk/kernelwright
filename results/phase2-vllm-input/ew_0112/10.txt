@@ -1,0 +1,33 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sig_x = 1.0 / (1.0 + tl.exp(-1.0 * x))
+    sig_x = sig_x * (1.0 + 0.7 * sig_x * x * x)
+    tl.store(out_ptr + offsets, sig_x, mask=mask)
+
+def ref(x):
+    return torch.nn.functional.gelu(torch.nn.functional.gelu(torch.sigmoid(x)))
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage:
+# x = torch.randn(4, 4)
+# result = solution(x)
+# print(result)
+```
+
+This code defines a triton kernel `gelu_kernel` that computes the GELU (Gaussian Error Linear Unit) function element-wise, which is the same as the PyTorch `torch.nn.functional.gelu` function with two consecutive application of `torch.nn.functional.gelu` and `torch.nn.functional.sigmoid`. The `solution` function launches the kernel and returns the output tensor. ``` ```

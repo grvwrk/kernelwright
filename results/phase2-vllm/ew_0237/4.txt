@@ -1,0 +1,50 @@
+ python
+```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the Triton kernel
+@triton.jit
+def ref_kernel(input1_ptr, input2_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    block_offset = pid * BLOCK_SIZE
+    mask = block_offset < n_elements
+
+    # Load input values from global memory
+    x = tl.load(input1_ptr + block_offset, mask=mask)
+    y = tl.load(input2_ptr + block_offset, mask=mask)
+
+    # Compute the minimum of sigmoid(x) and sigmoid(y)
+    min_sigmoid = tl.minimum(tl.sigmoid(x), tl.sigmoid(y))
+
+    # Subtract z from the result
+    z = tl.load(input2_ptr + block_offset, mask=mask)
+    result = min_sigmoid - z
+
+    # Store the result back to global memory
+    tl.store(output_ptr + block_offset, result, mask=mask)
+
+# Define the solution function
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, n, BLOCK_SIZE=1024)
+
+    return z
+
+# Test the solution
+x = torch.randn(4, 4, dtype=torch.float32, device='cuda')
+y = torch.randn(4, 4, dtype=torch.float32, device='cuda')
+z = torch.randn(4, 4, dtype=torch.float32, device='cuda')
+
+output = solution(x, y, z)
+print(output)
+```
+
+This code defines a Triton kernel `ref_kernel` that computes the element-wise result of `(torch.minimum(torch.sigmoid(x), torch.sigmoid(y)) - z)` using `tl.minimum`, `tl.sigmoid`, and `tl.load`. The `solution` function launches this kernel and returns the output tensor. The kernel uses a block size of 1024, as specified in the example for the `scale_shift_kernel`. The test demonstrates the usage of the `solution` function with random inputs. ```python
+```

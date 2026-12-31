@@ -1,0 +1,32 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute x - relu(x)
+    neg_relu_x = tl.load(x_ptr + offsets, mask=mask) - tl.max(tl.relu(x), 0)
+    
+    # Compute 0.5 * x * (x - relu(x)) * (1 + 0.5 * (x - relu(x))^2)
+    x_minus_relu_x = tl.load(neg_relu_x, mask=mask)
+    x_squared = tl.load(neg_relu_x, mask=mask) ** 2
+    result = 0.5 * x * x_minus_relu_x * (1 + 0.5 * x_squared)
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel `gelu_kernel` that computes the GELU function on the input tensor `x`. The `solution` function initializes the input tensor, calls the kernel, and returns the result. ```

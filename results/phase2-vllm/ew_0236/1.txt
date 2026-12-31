@@ -1,0 +1,48 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute -x
+    neg_x = x * -1.0
+    
+    # Compute the SILU function: silu(x) = 1 / (1 + exp(-x))
+    # Approximate exp(-x) with a Taylor series expansion for simplicity
+    # exp(-x) ~ 1 - x + 0.5 * x^2
+    exp_neg_x = 1.0 - neg_x + 0.5 * neg_x * neg_x
+    
+    # Compute the SILU output
+    silu_output = 1.0 / (1.0 + exp_neg_x)
+    
+    # Add y
+    y = tl.load(out_ptr + offsets, mask=mask)
+    silu_output += y
+    
+    # Store the result
+    tl.store(out_ptr + offsets, silu_output, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    
+    # Ensure y is contiguous
+    if not y.is_contiguous():
+        y = y.contiguous()
+    
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    
+    # Perform element-wise addition with y
+    out.add_(y)
+    
+    return out
+``` ```

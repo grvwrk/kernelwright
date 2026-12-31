@@ -1,0 +1,36 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    # Using a custom operator to emulate -(z) without negating all bits.
+    # tl.bitwise_not not implemented as a macro in triton.
+    # We will use a bitwise operation to achieve the same effect.
+    z_negated = (z >> 63) ^ z  # This works because z is in 32-bit format.
+    
+    # Now we can compute the final result.
+    result = x + (y - z_negated)
+    
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a custom Triton kernel `ref_kernel` that implements the desired mathematical operation. It launches the kernel using the `solution` function, which handles memory allocation and dispatches the kernel. The kernel processes the input tensors `x`, `y`, and `z` in parallel, computing the result according to the expression `(x + (y - -(z)))`. Note that the negation of `z` is achieved using a bitwise approach, as Triton does not support negation as a macro operation. ``` ```

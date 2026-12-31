@@ -1,0 +1,26 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.MAX_VECTOR_WIDTH
+    x = tl.load(x_ptr + offsets, mask=offsets < N)
+    sig_x = x.sigmoid()
+    relu_sig_x = sig_x.relu()
+    max_vec = tl.max(x, relu_sig_x)
+    out = max_vec
+    tl.store(out_ptr + offsets, out, mask=offsets < N)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 256),)
+    ref_kernel[grid](x, out, N=n)
+    return out
+```
+
+This implementation includes a custom `ref_kernel` that computes the same logic as the `ref` function in PyTorch, using Triton's vectorized operations. The `solution` function launches this kernel on the input tensor and returns the result. ``` ```

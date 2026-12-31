@@ -1,0 +1,143 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = tl.max(x, tl.negate(x))
+    max_abs_x_and_y = tl.max(abs_x, y)
+    silu_out = 1.0 / (1.0 + tl.exp(-max_abs_x_and_y))
+    tl.store(out_ptr + offsets, silu_out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```markdown
+Note: The Silu function is mathematically equivalent to ReLU, but it's often referred to as the "SiLU activation function" in the context of neural networks. The implementation here is based on the same logic as the PyTorch implementation, focusing on computing the maximum of absolute values and applying the SiLU function to them.
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = tl.max(x, tl.negate(x))
+    max_abs_x_and_y = tl.max(abs_x, y)
+    silu_out = 1.0 / (1.0 + tl.exp(-max_abs_x_and_y))
+    tl.store(out_ptr + offsets, silu_out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```markdown
+Note: The Silu function is mathematically equivalent to ReLU, but it's often referred to as the "SiLU activation function" in the context of neural networks. The implementation here is based on the same logic as the PyTorch implementation, focusing on computing the maximum of absolute values and applying the SiLU function to them.
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = tl.max(x, tl.negate(x))
+    max_abs_x_and_y = tl.max(abs_x, y)
+    silu_out = 1.0 / (1.0 + tl.exp(-max_abs_x_and_y))
+    tl.store(out_ptr + offsets, silu_out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```markdown
+Note: The Silu function is mathematically equivalent to ReLU, but it's often referred to as the "SiLU activation function" in the context of neural networks. The implementation here is based on the same logic as the PyTorch implementation, focusing on computing the maximum of absolute values and applying the SiLU function to them.
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = tl.max(x, tl.negate(x))
+    max_abs_x_and_y = tl.max(abs_x, y)
+    silu_out = 1.0 / (1.0 + tl.exp(-max_abs_x_and_y))
+    tl.store(out_ptr + offsets, silu_out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+```markdown
+Note: The Silu function is mathematically equivalent to ReLU, but it's often referred to as the "SiLU activation function" in the context of neural networks. The implementation here is based on the same logic as the PyTorch implementation, focusing on computing the maximum of absolute values and applying the SiLU function to them.
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = tl.max(x, tl.negate(x))
+    max_abs_x_and_y = tl.max(abs_x, y)
+    silu_out = 1.0 / (1.0 + tl.exp(-max_abs_x_and_y))
+    tl.store(out_ptr + offsets, silu_out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1

@@ -1,0 +1,29 @@
+ ```python
+
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    alpha = 0.044715
+    x1 = x * (1 + alpha * x * x)
+    x2 = 1 / (1 + alpha * x * x) * tl.math.erfc(x * alpha * 1.732050808)
+    x_sum = x1 + x2
+    x_sum = x_sum - x
+    tl.store(out_ptr + offsets, x_sum, mask=mask)
+
+def ref(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: The `tl.math.erfc` function is used here to compute the complementary error function, which is necessary for the GELU function. This might require additional imports or specific versions of Triton to work. If you encounter issues, you might need to implement the GELU calculation manually within the kernel. ``` ```python

@@ -1,0 +1,140 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_tanh_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = tl.abs(x)
+    tanh_x = tl.tanh(abs_x)
+    gelu_x = 0.5 * x * (1.0 + tanh_x)
+    tl.store(out_ptr + offsets, gelu_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_tanh_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+The provided Python code defines a Triton kernel `gelu_tanh_kernel` to implement the `ref` function, which applies a modified version of the GELU activation function using the Tanh function. The `solution` function launches this kernel and returns the output tensor.
+
+Here's a summary of the key components:
+
+1. **Kernel Definition (`gelu_tanh_kernel`)**:
+   - Takes the input pointer `x_ptr`, the output pointer `out_ptr`, and the number of elements `n_elements`.
+   - Uses `tl.program_id(0)` to get the program ID.
+   - Calculates the block size and offset for each program ID to parallelize execution.
+   - Loads the input data into a mask-protected region.
+   - Computes the absolute value, Tanh, and GELU for each element.
+   - Stores the result back to the output pointer.
+
+2. **Solution Function**:
+   - Converts the input tensor to contiguous format.
+   - Allocates an output tensor of the same shape.
+   - Determines the grid size for parallel execution using `triton.cdiv`.
+   - Calls the kernel with the appropriate grid and block size.
+   - Returns the computed output tensor.
+
+This implementation should work for any input tensor of shape `(rows, cols)` and should be efficient for CUDA execution. ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_tanh_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = tl.abs(x)
+    tanh_x = tl.tanh(abs_x)
+    gelu_x = 0.5 * x * (1.0 + tanh_x)
+    tl.store(out_ptr + offsets, gelu_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_tanh_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+The provided Python code defines a Triton kernel `gelu_tanh_kernel` to implement the `ref` function, which applies a modified version of the GELU activation function using the Tanh function. The `solution` function launches this kernel and returns the output tensor.
+
+Here's a summary of the key components:
+
+1. **Kernel Definition (`gelu_tanh_kernel`)**:
+   - Takes the input pointer `x_ptr`, the output pointer `out_ptr`, and the number of elements `n_elements`.
+   - Uses `tl.program_id(0)` to get the program ID.
+   - Calculates the block size and offset for each program ID to parallelize execution.
+   - Loads the input data into a mask-protected region.
+   - Computes the absolute value, Tanh, and GELU for each element.
+   - Stores the result back to the output pointer.
+
+2. **Solution Function**:
+   - Converts the input tensor to contiguous format.
+   - Allocates an output tensor of the same shape.
+   - Determines the grid size for parallel execution using `triton.cdiv`.
+   - Calls the kernel with the appropriate grid and block size.
+   - Returns the computed output tensor.
+
+This implementation should work for any input tensor of shape `(rows, cols)` and should be efficient for CUDA execution. ``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_tanh_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = tl.abs(x)
+    tanh_x = tl.tanh(abs_x)
+    gelu_x = 0.5 * x * (1.0 + tanh_x)
+    tl.store(out_ptr + offsets, gelu_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_tanh_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+The provided Python code defines a Triton kernel `gelu_tanh_kernel` to implement the `ref` function, which applies a modified version of the GELU activation function using the Tanh function. The `solution` function launches this kernel and returns the output tensor.
+
+Here's a summary of the key components:
+
+1. **Kernel Definition (`gelu_tanh_kernel`)**:
+   - Takes the input pointer `x_ptr`, the output pointer `out_ptr`, and the number of elements `n_elements`.
+   - Uses `tl.program_id(0)` to get the program ID.
+   - Calculates the block size and offset for each program ID to parallelize execution.
+   - Loads the input data into a mask-protected region.
+   - Computes the absolute value, Tanh, and GELU for each element.
+   - Stores the result back to the output pointer.
+
+2. **Solution Function**:
+   - Converts the input tensor to contiguous format.
+   - Allocates an output tensor of the same shape.
+   - Determines the grid size for parallel execution using `triton.cdiv`.
+   - Calls the kernel with the appropriate grid and block size.
+   - Returns the computed output tensor.
+
+This implementation should work for any input tensor of shape `(rows, cols)` and should be efficient for CUDA execution. ``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_tanh_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+   

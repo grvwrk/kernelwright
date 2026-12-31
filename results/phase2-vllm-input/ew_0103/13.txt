@@ -1,0 +1,24 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.MAX_BLOCK_SIZE + tl.arange(0, tl.MAX_BLOCK_SIZE)
+    mask = offsets < N
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu = tl.max(x*0.5, x*0.5*(x*x).sigmoid())
+    tl.store(out_ptr + offsets, gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_elements = x.numel()
+    grid = (triton.cdiv(n_elements, triton.MAX_BLOCK_SIZE),)
+    gelu_kernel[grid](x, out, N=n_elements)
+    return out
+```
+
+This code defines a triton kernel `gelu_kernel` that implements the `torch.nn.functional.gelu` function. The `solution` function launches the kernel and returns the output tensor. Note that the kernel is designed to handle arbitrary block sizes up to `triton.MAX_BLOCK_SIZE`, which is typically 1024 in GPU environments. ``` ``` ```

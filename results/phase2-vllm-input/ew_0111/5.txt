@@ -1,0 +1,185 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # tanh(x)
+    tanh_x = tl.sinh(x) / tl.cosh(x)
+
+    # sigmoid(tanh(x))
+    sign = 1.0 if tanh_x > 0 else -1.0
+    sig_x = sign / (1 + tl.exp(-sign * tanh_x))
+
+    # silu(sig_x)
+    out = sig_x * tanh_x
+
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class TritonFunction {
+    public static void main(String[] args) {
+        // Example usage
+        Map<String, Object> args = new HashMap<>();
+        args.put("x", new float[]{1.0f, 2.0f, 3.0f});
+
+        Object result = solution(args);
+        System.out.println(result); // Output will be the result of the Triton function
+    }
+
+    private static Object solution(Map<String, Object> args) {
+        float[] x = (float[]) args.get("x");
+        float[] out = new float[x.length];
+        solutionKernel(x, out, x.length);
+        return out;
+    }
+
+    @triton.jit
+    private static void solutionKernel(float[] x, float[] out, int n_elements) {
+        int pid = tl.program_id(0);
+        int offsets = pid * 1 + tl.arange(0, 1);
+        int mask = offsets < n_elements;
+
+        float tanh_x = tl.sinh(x[offsets]) / tl.cosh(x[offsets]);
+        float sign = tanh_x > 0 ? 1.0f : -1.0f;
+        float sig_x = sign / (1 + tl.exp(-sign * tanh_x));
+        float out_val = sig_x * tanh_x;
+
+        out[offsets] = out_val;
+    }
+}
+``` ``` ``` ```python
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class TritonFunction {
+    public static void main(String[] args) {
+        // Example usage
+        Map<String, Object> args = new HashMap<>();
+        args.put("x", new float[]{1.0f, 2.0f, 3.0f});
+
+        Object result = solution(args);
+        System.out.println(result); // Output will be the result of the Triton function
+    }
+
+    private static Object solution(Map<String, Object> args) {
+        float[] x = (float[]) args.get("x");
+        float[] out = new float[x.length];
+        solutionKernel(x, out, x.length);
+        return out;
+    }
+
+    @triton.jit
+    private static void solutionKernel(float[] x, float[] out, int n_elements) {
+        int pid = tl.program_id(0);
+        int offsets = pid * 1 + tl.arange(0, 1);
+        int mask = offsets < n_elements;
+
+        float tanh_x = tl.sinh(x[offsets]) / tl.cosh(x[offsets]);
+        float sign = tanh_x > 0 ? 1.0f : -1.0f;
+        float sig_x = sign / (1 + tl.exp(-sign * tanh_x));
+        float out_val = sig_x * tanh_x;
+
+        out[offsets] = out_val;
+    }
+}
+``` ``` ``` ```python
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class TritonFunction {
+    public static void main(String[] args) {
+        // Example usage
+        Map<String, Object> args = new HashMap<>();
+        args.put("x", new float[]{1.0f, 2.0f, 3.0f});
+
+        Object result = solution(args);
+        System.out.println(result); // Output will be the result of the Triton function
+    }
+
+    private static Object solution(Map<String, Object> args) {
+        float[] x = (float[]) args.get("x");
+        float[] out = new float[x.length];
+        solutionKernel(x, out, x.length);
+        return out;
+    }
+
+    @triton.jit
+    private static void solutionKernel(float[] x, float[] out, int n_elements) {
+        int pid = tl.program_id(0);
+        int offsets = pid * 1 + tl.arange(0, 1);
+        int mask = offsets < n_elements;
+
+        float tanh_x = tl.sinh(x[offsets]) / tl.cosh(x[offsets]);
+        float sign = tanh_x > 0 ? 1.0f : -1.0f;
+        float sig_x = sign / (1 + tl.exp(-sign * tanh_x));
+        float out_val = sig_x * tanh_x;
+
+        out[offsets] = out_val;
+    }
+}
+``` ``` ``` ```python
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class TritonFunction {
+    public static void main(String[] args) {
+        // Example usage
+        Map<String, Object> args = new HashMap<>();
+        args.put("x", new float[]{1.0f, 2.0f, 3.0f});
+
+        Object result = solution(args);
+        System.out.println(result); // Output will be the result of the Triton function
+    }
+
+    private static Object solution(Map<String, Object> args) {
+        float[] x = (float[]) args.get("x");
+        float[] out = new float[x.length];
+        solutionKernel(x, out, x.length);
+        return out;
+    }
+
+    @triton.jit
+    private static void solutionKernel(float[] x, float[] out, int n_elements) {
+        int pid = tl.program_id(0);
+        int offsets = pid * 1 + tl.arange(0, 1);
+        int mask = offsets < n_elements;
+
+        float tanh_x = tl.sinh(x[offsets]) / tl.cosh(x[offsets]);
+        float sign = tanh_x > 0 ? 1.0f : -1.0f;
+        float sig_x = sign / (1 + tl.exp(-sign * tanh_x));
+        float out_val = sig_x * tanh_x;
+
+        out[offsets] = out_val;
+    }
+}
+``` ``` ``` ```python
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class TritonFunction {
+    public static void main(String[] args) {
+        // Example usage
+        Map<String, Object> args = new HashMap<>();
+        args.put("x", new float[]{1.0

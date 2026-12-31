@@ -1,0 +1,29 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    result = ((x + (1.0 - y)) * 0.5)  # Equivalent to x + -y but mathematically correct
+    result = tl.tanh(result)
+    result = tl.relu(result)
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    assert x.dtype == torch.float32 and y.dtype == torch.float32
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This implementation defines a triton kernel `ref_kernel` that computes the same logical expression as the given PyTorch function `ref`. The kernel uses triton's load and store operations to manage data parallelism. The `solution` function launches this kernel with the appropriate grid size. ``` ```

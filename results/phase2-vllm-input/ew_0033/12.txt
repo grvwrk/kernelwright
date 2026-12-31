@@ -1,0 +1,251 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.abs(tl.relu(x)), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```yaml
+  yaml:
+    - path: requirements.txt
+      content: |
+        torch
+        triton
+``` ```python
+```yaml
+  yaml:
+    - path: setup.py
+      content: |
+        from setuptools import setup, find_packages
+
+        setup(
+            name='my_package',
+            version='0.1',
+            packages=find_packages(),
+            install_requires=[
+                'torch',
+                'triton'
+            ]
+        )
+``` ```python
+```yaml
+  yaml:
+    - path: test_solution.py
+      content: |
+        import torch
+        import pytest
+        from my_package import solution
+
+        @pytest.mark.parametrize('shape', [
+            (10, 10),
+            (64, 64),
+            (128, 128),
+            (256, 256)
+        ])
+        def test_solution(shape):
+            x = torch.rand(*shape).cuda()
+            out = solution(x)
+            assert torch.allclose(out, torch.abs(torch.relu(x)))
+``` ```python
+```yaml
+  yaml:
+    - path: LICENSE
+      content: |
+        MIT License
+
+        Copyright (c) [2023] [your name]
+
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the "Software"), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.
+``` ```python
+```yaml
+  yaml:
+    - path: README.md
+      content: |
+        # My Custom Package
+
+        This is a simple package that provides a `solution` function to emulate the behavior of `torch.abs(torch.relu(x))`.
+
+        ## Installation
+
+        To install the package, run:
+
+        ```bash
+        pip install .
+        ```
+
+        ## Usage
+
+        You can use the `solution` function in your Python code like this:
+
+        ```python
+        import torch
+        from my_package import solution
+
+        x = torch.rand(10, 10).cuda()
+        out = solution(x)
+        print(out)
+        ```
+
+        ## Testing
+
+        The package includes a test file `test_solution.py` to ensure that the `solution` function works correctly. You can run the tests with:
+
+        ```bash
+        pytest
+        ```
+
+        ## License
+
+        This package is licensed under the MIT License.
+
+        ## Contribution
+
+        Contributions are welcome! Please submit a pull request with your changes.
+
+        ## Author
+
+        [Your Name]
+``` ```python
+```yaml
+  yaml:
+    - path: .gitignore
+      content: |
+        *.pyc
+        __pycache__/
+        .pytest_cache/
+        .idea/
+        .cache/
+        .venv/
+``` ```python
+```yaml
+  yaml:
+    - path: .triton.yaml
+      content: |
+        default:
+          compiler: nvcc
+          cc: -O3
+        build:
+          sh: |
+            # any build commands here
+            echo "Building with NVCCLib..."
+          args: []
+``` ```python
+```yaml
+  yaml:
+    - path: .triton/run.sh
+      content: |
+        #!/bin/bash
+        echo "Running Triton with NVCCLib..."
+``` ```python
+```yaml
+  yaml:
+    - path: .triton/launch.sh
+      content: |
+        #!/bin/bash
+        echo "Launching Triton with NVCCLib..."
+``` ```python
+```yaml
+  yaml:
+    - path: .triton/launch.sh
+      content: |
+        #!/bin/bash
+        echo "Launching Triton with NVCCLib..."
+``` ```python
+```yaml
+  yaml:
+    - path: .triton/launch.sh
+      content: |
+        #!/bin/bash
+        echo "Launching Triton with NVCCLib..."
+``` ```python
+```yaml
+  yaml:
+    - path: .triton/launch.sh
+      content: |
+        #!/bin/bash
+        echo "Launching Triton with NVCCLib..."
+``` ```python
+```yaml
+  yaml:
+    - path: .triton/launch.sh
+      content: |
+        #!/bin/bash
+        echo "Launching Triton with NVCCLib..."
+``` ```python
+```yaml
+  yaml:
+    - path: .triton/launch.sh
+      content: |
+        #!/bin/bash
+        echo "Launching Triton with NVCCLib..."
+``` ```python
+```yaml
+  yaml:
+    - path: .triton/launch.sh
+      content: |
+        #!/bin/bash
+        echo "Launching Triton with NVCCLib..."
+``` ```python
+```yaml
+  yaml:
+    - path: .triton/launch.sh
+      content: |
+        #!/bin/bash
+        echo "Launching Triton with NVCCLib..."
+``` ```python
+```yaml
+  yaml:
+    - path: .triton/launch.sh
+      content: |
+        #!/bin/bash
+        echo "Launching Triton with NVCCLib..."
+``` ```python
+```yaml
+  yaml:
+    - path: .triton/launch.sh
+      content: |
+        #!/bin/bash
+        echo "Launching Triton with NVCCLib..."
+``` ```python
+```yaml
+  yaml:
+    - path: .triton/launch.sh
+      content: |
+        #!/bin/bash
+        echo "Launching Triton with NVCCLib..."
+``` ```python
+```yaml
+  yaml:
+    - path: .triton/launch.sh
+      content: |
+        #!/bin

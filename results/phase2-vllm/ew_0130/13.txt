@@ -1,0 +1,26 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu_func = lambda x: x * (0.5 * (1 + tl.erfc((x - 0.044715) / 0.707107)))
+    x_gelu = gelu_func(x)
+    x_gelu_sqrt = x_gelu * tl.sqrt(1 + x_gelu * x_gelu)
+    out_ptr[pid] = tl.minimum(x_gelu_sqrt, x)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This solution defines a triton kernel that performs the desired operations, including the two GELU (Gaussian Error Linear Unit) functions, and uses the triton language to perform the calculations. The python function `solution` launches the triton kernel and returns the output tensor. ```

@@ -1,0 +1,367 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+\title{Kernelwright: Project and Phase 2 Evaluation Report}
+\author{Project write-up}
+\date{December 31, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Kernelwright builds a reproducible benchmark for evaluating language-model
+generation of GPU kernels written with Triton. It generates PyTorch reference
+tasks, prompts a model for candidate Triton implementations, applies static
+policy checks, tests numerical correctness on CUDA, measures speed against
+PyTorch eager, and stores per-sample results. This report describes the
+implemented workflow and the completed phase 2 run using
+Qwen/Qwen2.5-Coder-3B-Instruct. The run scored 5,280 saved responses across
+330 training tasks. Of these, 953 passed correctness and exceeded the
+performance threshold. The principal observed bottleneck was Triton
+compilation failure, which affected 2,814 samples. A mixed-difficulty
+taskset has been selected for the next controlled experiment.
+\end{abstract}
+
+\section{Executive Summary}
+
+The project has a working end-to-end pipeline:
+\begin{enumerate}
+  \item Deterministically generate a taskset of elementwise compositions,
+        row reductions, and held-out multi-pass row operations.
+  \item Generate 16 model responses per selected training task.
+  \item Check candidate code statically, then run CUDA correctness and timing
+        evaluation.
+  \item Select training tasks with a non-trivial baseline success rate while
+        retaining held-out tasks for later evaluation.
+\end{enumerate}
+
+The completed baseline used a 3B Qwen Coder model with BitsAndBytes
+quantization. The saved responses were scored on Modal A10 workers. The
+overall fast-or-correct rate was 18.05\%. Compilation errors were the largest
+single failure class, and the evaluator currently stores only their first
+diagnostic line. The most useful next engineering step is to preserve more
+diagnostic detail and use it to guide a small, controlled prompt experiment.
+
+\section{Project Goals and Evaluation Contract}
+
+Kernelwright evaluates whether a model can translate a PyTorch function into a
+valid Triton implementation. A candidate is not considered successful merely
+because it contains Triton syntax or runs without raising an exception. It
+must:
+\begin{itemize}
+  \item expose a Python \code{solution(...)} function with the expected inputs;
+  \item launch a Triton JIT kernel rather than compute the result with Torch;
+  \item match the reference output on every configured correctness shape and
+        random seed; and
+  \item exceed the configured speed threshold to receive the \code{fast}
+        label.
+\end{itemize}
+
+The default timing margin is 1.0, so a candidate must be faster than PyTorch
+eager to be labeled \code{fast}. A candidate that passes correctness but does
+not exceed this threshold is labeled \code{correct}. The evaluator also
+distinguishes malformed or disallowed candidates, incorrect outputs, runtime
+or compilation errors, and timeouts.
+
+\section{System Overview}
+
+\subsection{Task generation}
+
+\code{tasks/generate.py} calls the shared taskset implementation in
+\code{src/kernelwright/taskset.py}. With the documented parameters, the
+generator uses seed 20261230 and creates 400 unique elementwise expressions.
+Each expression has two to four operations, one to three inputs, and a
+primitive signature. The expressions are divided into training and
+\code{heldout_structure} splits by primitive signature, so a signature is not
+shared across those splits.
+
+The 400 elementwise candidates are supplemented by eight row-reduction
+training tasks and four held-out multi-pass row tasks. Thus the generated
+candidate taskset contains 412 tasks:
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Family and split & Count & Role \\
+\midrule
+Elementwise composed, train & 322 & Prompt development and baseline \\
+Elementwise composed, held-out structure & 78 & Generalization check \\
+Row reduction, train & 8 & Training-distribution tasks \\
+Multi-pass row, held-out & 4 & Held-out operation family \\
+\midrule
+Total & 412 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each task specifies a reference expression, input count, output tolerance, and
+three correctness shapes: \(128 \times 1024\), \(7 \times 333\), and
+\(256 \times 2048\). The non-power-of-two shape tests handling of partial
+blocks. The configured tolerances are \(\texttt{rtol}=10^{-3}\) and
+\(\texttt{atol}=10^{-3}\).
+
+\subsection{Generation}
+
+The phase 2 generation run used:
+\begin{itemize}
+  \item Model and tokenizer: Qwen/Qwen2.5-Coder-3B-Instruct.
+  \item Backend: vLLM with BitsAndBytes quantization and bfloat16 dtype.
+  \item Sampling temperature: 0.8; responses per task: 16.
+  \item Maximum model length: 2048; maximum concurrent sequences: 16.
+  \item GPU memory utilization target: 0.90.
+  \item Prompt: one-shot Triton prompt with a worked elementwise example.
+\end{itemize}
+
+The generation run covers the 322 training elementwise tasks and eight
+training row-reduction tasks: 330 task groups and 5,280 text responses.
+Generation runs in WSL, with the project README documenting an RTX 4050 with
+6 GB of memory as the local test environment. The full phase 2 responses are
+preserved under \code{results/phase2-vllm}.
+
+\subsection{Static and dynamic evaluation}
+
+Before execution, \code{static_check} verifies required Triton and solution
+structure, confirms that the solution itself launches a kernel, and rejects
+Torch-side math, reference calls, and other disallowed wrapper computations.
+This keeps the benchmark focused on kernel implementations rather than
+delegating the computation to a high-level library.
+
+The dynamic evaluator runs each candidate in a child process with a timeout.
+It imports the candidate, evaluates the reference and solution on CUDA inputs,
+and compares output tensor shape and values over all configured correctness
+shapes and two random seeds. Before invoking the candidate, it temporarily
+wraps \code{torch.empty}, \code{torch.empty_like}, and
+\code{torch.empty_strided} to fill floating-point allocations with NaNs.
+This helps reveal kernels that fail to write all output elements, including
+masked edge elements.
+
+For candidates that pass correctness, the evaluator benchmarks the reference
+and solution using CUDA events on a fixed timing shape and compares their
+median latency. The evaluator's exception formatter currently retains only
+the first line of an exception message, which limits diagnosis of Triton
+compilation failures.
+
+\subsection{Issues found and resolutions}
+
+\textbf{Unwritten output elements could escape correctness detection.}
+Triton kernels often allocate output with \code{torch.empty_like}; that
+allocation is intentionally uninitialized. A kernel with an incomplete
+masked store could therefore leave some output elements unwritten, making
+correctness checks nondeterministic and potentially allowing a bad mask to
+pass by chance. The evaluator now temporarily poisons floating-point outputs
+from \code{torch.empty}, \code{torch.empty_like}, and
+\code{torch.empty_strided} with NaNs while invoking the candidate, then
+restores the original allocator functions in a \code{finally} block. This
+makes unwritten elements fail the reference comparison. Focused tests verify
+allocator restoration and rejection of a kernel with a deliberately
+incorrect mask.
+
+\textbf{The large Modal scoring run lost its client connection.} During the
+5,280-sample run, the local Modal client lost DNS/control-plane connectivity
+after 260 of 330 task groups had completed (4,160 samples). The scorer had
+already saved those results in its \code{.partial} checkpoint. Rerunning the
+same command resumed from that checkpoint, skipped completed task groups,
+scored the remaining 70 groups, and produced the complete 5,280-record JSON.
+No generation or scoring results had to be discarded.
+
+\section{Completed Phase 2 Baseline}
+
+\subsection{Scoring configuration}
+
+The saved responses were scored by \code{modal_score.py} using up to eight
+Modal A10 workers, a 90-second per-kernel timeout, and a 2.75-hour budget
+window. The scorer writes resumable checkpoints and can continue a partially
+completed run. It scored all 330 task groups and saved 5,280 result records to
+\code{results/phase2-modal-a10/results.json}.
+
+The Modal scoring image currently specifies PyTorch 2.14.0 and Triton 3.8.0.
+The local Windows lockfile specifies PyTorch 2.11.0+cu128 and
+triton-windows 3.6.0. This environment difference should be kept in mind when
+interpreting portability and reproducibility.
+
+\subsection{Aggregate results}
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Stage & Samples & Share of all samples \\
+\midrule
+\code{fast} & 945 & 17.90\% \\
+\code{correct} & 8 & 0.15\% \\
+\code{wrong} & 881 & 16.69\% \\
+\code{static_fail} & 146 & 2.77\% \\
+\code{error} & 3,298 & 62.46\% \\
+\code{timeout} & 2 & 0.04\% \\
+\midrule
+Total & 5,280 & 100.00\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The benchmark's correctness-and-performance success count is
+945 \code{fast} plus 8 \code{correct}, or 953/5,280 (18.05\%). There were 159
+tasks with at least one fast or correct sample and 171 tasks with no fast or
+correct samples.
+
+Of the 3,298 error-stage results, the first-line error categories were:
+\begin{itemize}
+  \item 2,814 \code{CompilationError};
+  \item 292 \code{RuntimeError};
+  \item 105 load failures; and
+  \item 87 errors across unsupported-language-construct and other Python
+        exception categories.
+\end{itemize}
+
+The 2,814 compilation failures account for 53.30\% of all generated samples.
+Since only the exception's first line is retained, the current result records
+often provide an error location without the compiler explanation needed to
+identify the root cause.
+
+\subsection{Mixed task selection}
+
+\code{tasks/select_mixed.py} marks a training task as mixed when between
+10\% and 90\% of its 16 samples are fast or correct. This excludes tasks that
+are currently too difficult for the baseline or nearly saturated.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Training-task category & Count \\
+\midrule
+Selected mixed tasks & 122 \\
+Zero fast/correct samples & 171 \\
+Below the 10\% band & 30 \\
+Above the 90\% band & 3 \\
+Fully saturated & 4 \\
+\midrule
+Total training tasks & 330 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The output \code{tasks/generated/train_tasks.json} contains 204 tasks:
+122 selected training tasks, 78 held-out elementwise structures, and four
+held-out multi-pass row tasks. The held-out tasks are retained for evaluation
+but must not be used to tune the prompt or select examples.
+
+\section{Interpretation and Limitations}
+
+\begin{enumerate}
+  \item \textbf{The main failure mode is compilation.} Compilation errors
+        dominate the result set, but the current terse error messages are not
+        sufficient to distinguish unsupported Triton operations, invalid
+        syntax, and other compiler problems. Improving diagnostics should
+        precede broad prompt or model changes.
+  \item \textbf{The aggregate success rate hides task variation.} There are
+        122 tasks in the mixed band and 171 with no fast or correct samples.
+        A single aggregate rate does not explain which primitive combinations
+        or structures cause failures.
+  \item \textbf{The selected set is an experiment taskset, not a trained
+        model.} It filters tasks by baseline difficulty. It does not itself
+        fine-tune the language model or provide a validated training recipe.
+  \item \textbf{Performance is measured against eager PyTorch.} A
+        \code{fast} result means it beats the configured eager reference on
+        the evaluator's timing shape; it is not a claim about all GPUs,
+        workloads, or production performance.
+  \item \textbf{The runtime environments differ.} Modal uses a different
+        PyTorch and Triton version from the local Windows environment.
+        Evaluator-version differences may change compilation behavior.
+  \item \textbf{Generated artifacts are ignored by Git.} The large sample and
+        result directories are local artifacts, not tracked source. They need
+        an explicit backup or archival strategy to avoid losing experiment
+        data.
+\end{enumerate}
+
+\section{Recommended Next Work}
+
+\begin{enumerate}
+  \item \textbf{Make compilation errors actionable.} Preserve a bounded,
+        useful portion of compiler diagnostics in result records. Add focused
+        tests for truncation and encoding so logs remain readable and JSON
+        remains bounded.
+  \item \textbf{Build an error taxonomy.} Re-score a representative,
+        stratified subset of existing generated samples with the improved
+        diagnostics. Group failures by cause and primitive signature rather
+        than launching another full generation run.
+  \item \textbf{Run a controlled prompt A/B.} Change one prompt feature at a
+        time on the 122 mixed training tasks. Hold model, sampling
+        configuration, sample count, evaluator, and scoring environment
+        constant. Compare fast-or-correct rate, compilation rate, and
+        task-level coverage to the baseline.
+  \item \textbf{Evaluate generalization once.} After selecting a prompt
+        variant using training tasks only, evaluate it on the 78
+        held-out-structure tasks and four held-out multi-pass row tasks.
+        Do not use those scores to tune the same prompt.
+  \item \textbf{Scale only after evidence of improvement.} If the controlled
+        experiment improves the training metrics without degrading held-out
+        results, expand to the full 330-task training scope and record the
+        new run metadata.
+\end{enumerate}
+
+\section{Reproduction Commands}
+
+Run commands from the repository root. Generate the deterministic candidate
+taskset with:
+\begin{verbatim}
+uv run python tasks\generate.py --pool-size 400 --seed 20261230
+\end{verbatim}
+
+The saved vLLM response files can be scored without generating them again.
+After copying the per-task sample directories into
+\code{results/phase2-vllm-input}, run:
+\begin{verbatim}
+uv run modal run modal_score.py --tasks tasks\generated\candidate_tasks.json --samples results\phase2-vllm-input --out results\phase2-modal-a10\results.json --budget-hours 2.75
+\end{verbatim}
+
+Then recreate the mixed taskset:
+\begin{verbatim}
+uv run python tasks\select_mixed.py --tasks tasks\generated\candidate_tasks.json --results results\phase2-modal-a10\results.json --output tasks\generated\train_tasks.json --samples 16
+\end{verbatim}
+
+Run the unit tests with:
+\begin{verbatim}
+uv run python -m unittest discover -s tests
+\end{verbatim}
+
+\section{Project File Map}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.36\linewidth}
+                  >{\raggedright\arraybackslash}p{0.57\linewidth}}
+\toprule
+File & Responsibility \\
+\midrule
+\endhead
+\code{kernel_bakeoff2.py} & Prompting, vLLM/Ollama generation, static candidate
+checks, isolated CUDA correctness evaluation, and timing. \\
+\code{src/kernelwright/taskset.py} & Task schema, deterministic generation,
+validation, and mixed-task selection. \\
+\code{tasks/generate.py} & Command-line entry point for task generation. \\
+\code{tasks/select_mixed.py} & Command-line entry point for mixed-task
+selection. \\
+\code{modal_score.py} & Resumable parallel scoring of saved responses on
+Modal GPUs. \\
+\code{tests/test_evaluator.py} & Focused evaluator tests, including static
+checks, poisoned allocations, timing thresholds, and CUDA-conditional
+correctness cases. \\
+\code{README.md} & Operational commands and environment notes. \\
+\code{results/phase2-vllm} & Raw generated responses and generation metadata. \\
+\code{results/phase2-modal-a10/results.json} & Completed phase 2 score records. \\
+\code{tasks/generated/train_tasks.json} & Selected 122-task training subset
+plus retained held-out tasks. \\
+\bottomrule
+\end{longtable}
+
+\end{document}

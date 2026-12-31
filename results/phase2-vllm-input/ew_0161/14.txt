@@ -1,0 +1,30 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_replacement_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    exp_x = 2.0 * x + 1.0
+    exp_x_square = exp_x * exp_x
+    neg_exp_x_square = -1.0 * exp_x_square
+    exp_x_third = neg_exp_x_square * exp_x
+    exp_x_fourth = 4.0 * neg_exp_x_square * neg_exp_x_square
+    y_exp_x_third = y * exp_x_third
+    final_value = tl.maximum(y_exp_x_third, exp_x + 0.045 * exp_x_fourth)
+    tl.store(out_ptr + offsets, final_value, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_replacement_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

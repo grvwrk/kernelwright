@@ -1,0 +1,42 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, tanh_ptr, gelu_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute tanh(x)
+    tanh_value = tl.tanh(x)
+    
+    # Compute gelu(x)
+    gelu_value = tanh_value * x
+    
+    # Store results
+    tl.store(tanh_ptr + offsets, tanh_value, mask=mask)
+    tl.store(gelu_ptr + offsets, gelu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    
+    # Allocate memory for intermediate results
+    tanh_result_ptr = tl.zeros(n, dtype=tl.float32, device=x.device)
+    gelu_result_ptr = tl.zeros(n, dtype=tl.float32, device=x.device)
+    
+    gelu_kernel[grid](x, tanh_result_ptr, gelu_result_ptr, n, BLOCK_SIZE=1024)
+    
+    # Compute final result
+    result = tl.maximum(gelu_result_ptr, tanh_result_ptr)
+    
+    # Copy result back to output tensor
+    x.copy_(tl.load(tanh_result_ptr, mask=None))
+    
+    return x
+``` ```

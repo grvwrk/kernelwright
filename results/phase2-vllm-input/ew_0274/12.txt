@@ -1,0 +1,26 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the triton kernel for the function ref
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu = tl.max(x, tl.constant(0.0))
+    squared = relu ** 2.0
+    abs_squared = tl.abs(squared)
+    tanh_abs_squared = tl.tanh(abs_squared)
+    tl.store(out_ptr + offsets, tanh_abs_squared, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python

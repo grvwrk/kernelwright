@@ -1,0 +1,95 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sqrt2 = tl.cfloat(1.41421356237309504880)
+    coeff = tl.cfloat(0.044715)
+    alpha = tl.cfloat(0.06666666666666666)
+    beta = tl.cfloat(-0.013888888888888888)
+    exp_x = tl.cfloat(1.0) + x
+    exp_neg_x = tl.cfloat(1.0) - x
+    exp_x_2 = exp_x * exp_x
+    exp_neg_x_2 = exp_neg_x * exp_neg_x
+    exp_x_3 = exp_x * exp_x_2
+    exp_neg_x_3 = exp_neg_x * exp_neg_x_2
+    exp_x_4 = exp_x * exp_x_3
+    exp_neg_x_4 = exp_neg_x * exp_neg_x_3
+    exp_x_5 = exp_x * exp_x_4
+    exp_neg_x_5 = exp_neg_x * exp_neg_x_4
+    exp_x_6 = exp_x * exp_x_5
+    exp_neg_x_6 = exp_neg_x * exp_neg_x_5
+    exp_x_7 = exp_x * exp_x_6
+    exp_neg_x_7 = exp_neg_x * exp_neg_x_6
+    exp_x_8 = exp_x * exp_x_7
+    exp_neg_x_8 = exp_neg_x * exp_neg_x_7
+    exp_x_9 = exp_x * exp_x_8
+    exp_neg_x_9 = exp_neg_x * exp_neg_x_8
+    exp_x_10 = exp_x * exp_x_9
+    exp_neg_x_10 = exp_neg_x * exp_neg_x_9
+    exp_x_11 = exp_x * exp_x_10
+    exp_neg_x_11 = exp_neg_x * exp_neg_x_10
+    exp_x_12 = exp_x * exp_x_11
+    exp_neg_x_12 = exp_neg_x * exp_neg_x_11
+    exp_x_13 = exp_x * exp_x_12
+    exp_neg_x_13 = exp_neg_x * exp_neg_x_12
+    exp_x_14 = exp_x * exp_x_13
+    exp_neg_x_14 = exp_neg_x * exp_neg_x_13
+    exp_x_15 = exp_x * exp_x_14
+    exp_neg_x_15 = exp_neg_x * exp_neg_x_14
+    exp_x_16 = exp_x * exp_x_15
+    exp_neg_x_16 = exp_neg_x * exp_neg_x_15
+    exp_x_17 = exp_x * exp_x_16
+    exp_neg_x_17 = exp_neg_x * exp_neg_x_16
+    exp_x_18 = exp_x * exp_x_17
+    exp_neg_x_18 = exp_neg_x * exp_neg_x_17
+    exp_x_19 = exp_x * exp_x_18
+    exp_neg_x_19 = exp_neg_x * exp_neg_x_18
+    exp_x_20 = exp_x * exp_x_19
+    exp_neg_x_20 = exp_neg_x * exp_neg_x_19
+    exp_x_21 = exp_x * exp_x_20
+    exp_neg_x_21 = exp_neg_x * exp_neg_x_20
+    exp_x_22 = exp_x * exp_x_21
+    exp_neg_x_22 = exp_neg_x * exp_neg_x_21
+    exp_x_23 = exp_x * exp_x_22
+    exp_neg_x_23 = exp_neg_x * exp_neg_x_22
+    exp_x_24 = exp_x * exp_x_23
+    exp_neg_x_24 = exp_neg_x * exp_neg_x_23
+    exp_x_25 = exp_x * exp_x_24
+    exp_neg_x_25 = exp_neg_x * exp_neg_x_24
+    exp_x_26 = exp_x * exp_x_25
+    exp_neg_x_26 = exp_neg_x * exp_neg_x_25
+    exp_x_27 = exp_x * exp_x_26
+    exp_neg_x_27 = exp_neg_x * exp_neg_x_26
+    exp_x_28 = exp_x * exp_x_27
+    exp_neg_x_28 = exp_neg_x * exp_neg_x_27
+    exp_x_29 = exp_x * exp_x_28
+    exp_neg_x_29 = exp_neg_x * exp_neg_x_28
+    exp_x_30 = exp_x * exp_x_29
+    exp_neg_x_30 = exp_neg_x * exp_neg_x_29
+    exp_x_31 = exp_x * exp_x_30
+    exp_neg_x_31 = exp_neg_x * exp_neg_x_30
+    exp_x_32 = exp_x * exp_x_31
+    exp_neg_x_32 = exp_neg_x * exp_neg_x_31
+    exp_x_33 = exp_x * exp_x_32
+    exp_neg_x_33 = exp_neg_x * exp_neg_x_32
+    exp_x_34 = exp_x * exp_x_33
+    exp_neg_x_34 = exp_neg_x * exp_neg_x_33
+    exp_x_35 = exp_x * exp_x_34
+    exp_neg_x_35 = exp_neg_x * exp_neg_x_34
+    exp_x_36 = exp_x * exp_x_35
+    exp_neg_x_36 = exp_neg_x * exp_neg_x_35
+    exp_x_37 = exp_x * exp_x_36
+    exp_neg_x_37 = exp_neg_x * exp_neg_x_36
+    exp_x_38 = exp_x * exp_x_37
+    exp_neg_x_38 = exp_neg_x * exp_neg_x_37
+    exp_x_39 = exp_x * exp_x_38
+    exp_neg_x_39 = exp_neg_x * exp_neg_x_38
+    exp_x_40 = exp_x * exp_x_39
+    exp_neg_x_

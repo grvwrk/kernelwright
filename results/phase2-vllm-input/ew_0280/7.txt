@@ -1,0 +1,38 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_kernel(x_ptr, silu_ptr, n_elements, GROUP_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    group_id = pid // GROUP_SIZE
+    offsets = group_id * GROUP_SIZE * tl.constexpr
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = tl.sigmoid(x)
+    tl.store(silu_ptr + offsets, silu, mask=mask)
+
+@triton.jit
+def gelu_kernel(x_ptr, silu_ptr, n_elements, GROUP_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    group_id = pid // GROUP_SIZE
+    offsets = group_id * GROUP_SIZE * tl.constexpr
+    mask = offsets < n_elements
+    silu = tl.load(silu_ptr + offsets, mask=mask)
+    gelu = 0.5 * tl.math.cos(tl.math.pi / 4) * (2.0 * silu * silu - 1.0) + silu
+    tl.store(x_ptr + offsets, gelu, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    silu = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, silu, n, GROUP_SIZE=1024)
+    
+    gelu = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, silu, n, GROUP_SIZE=1024)
+    
+    return gelu
+``` ```

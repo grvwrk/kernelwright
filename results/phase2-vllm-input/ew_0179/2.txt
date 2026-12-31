@@ -1,0 +1,27 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, ROWS: tl.constexpr, COLS: tl.constexpr):
+    row_id = tl.program_id(0)
+    col_id = tl.program_id(1)
+    out_offset = row_id * COLS + col_id
+    x = tl.load(x_ptr + row_id * COLS + col_id)
+    y = tl.load(y_ptr + row_id * COLS + col_id)
+    z = tl.load(z_ptr + row_id * COLS + col_id)
+    ref_result = x - (tl.reLU(y) ** 2 + z)
+    tl.store(out_ptr + out_offset, ref_result, mask=True)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n_rows = x.shape[0]
+    n_cols = x.shape[1]
+    grid = (triton.cdiv(n_rows, 1024), triton.cdiv(n_cols, 1024))
+    ref_kernel[grid](x, y, z, out, ROWS=n_rows, COLS=n_cols)
+    return out
+``` ```

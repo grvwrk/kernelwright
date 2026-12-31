@@ -1,0 +1,30 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_silu_kernel(x_ptr, y_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = 1 / (1 + tl.exp(-x))
+    gelu = 0.5 * silu * (1 + tl.erf(x / math.sqrt(2)))
+    result = gelu * y
+    tl.store(y_ptr + offsets, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    assert x.dtype == torch.float32
+    assert y.dtype == torch.float32
+    assert x.is_cuda
+    assert y.is_cuda
+    n = x.numel()
+    out = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    gelu_silu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+Note: The original implementation used the `torch.nn.functional.gelu` function directly, which would not work in a Triton kernel. In Triton, one typically uses the mathematical definitions for functions like GELU. The Gelu function used here is a simplified version based on the reference implementation, and the Silu (Swish) function is also included. The grid size, block size, and mask handling are similar to the previous example. ``` ```python

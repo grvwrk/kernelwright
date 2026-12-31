@@ -1,0 +1,177 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute x * x
+    x_square = x * x
+    
+    # Compute tanh(x^2 + 0.0167)
+    x_tanh = tl.tanh(x_square + 0.0167)
+    
+    # Compress tanh(x^2 + 0.0167) to a value between -1 and 1
+    compressed_tanh = 2.0 * x_tanh - 1.0
+    
+    # Compress x multiplied by the compressed tanh value
+    result = x * compressed_tanh
+    
+    # Store the result
+    tl.store(output_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute x * x
+    x_square = x * x
+    
+    # Compute tanh(x^2 + 0.0167)
+    x_tanh = tl.tanh(x_square + 0.0167)
+    
+    # Compress tanh(x^2 + 0.0167) to a value between -1 and 1
+    compressed_tanh = 2.0 * x_tanh - 1.0
+    
+    # Compress x multiplied by the compressed tanh value
+    result = x * compressed_tanh
+    
+    # Store the result
+    tl.store(output_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute x * x
+    x_square = x * x
+    
+    # Compute tanh(x^2 + 0.0167)
+    x_tanh = tl.tanh(x_square + 0.0167)
+    
+    # Compress tanh(x^2 + 0.0167) to a value between -1 and 1
+    compressed_tanh = 2.0 * x_tanh - 1.0
+    
+    # Compress x multiplied by the compressed tanh value
+    result = x * compressed_tanh
+    
+    # Store the result
+    tl.store(output_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute x * x
+    x_square = x * x
+    
+    # Compute tanh(x^2 + 0.0167)
+    x_tanh = tl.tanh(x_square + 0.0167)
+    
+    # Compress tanh(x^2 + 0.0167) to a value between -1 and 1
+    compressed_tanh = 2.0 * x_tanh - 1.0
+    
+    # Compress x multiplied by the compressed tanh value
+    result = x * compressed_tanh
+    
+    # Store the result
+    tl.store(output_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute x * x
+    x_square = x * x
+    
+    # Compute tanh(x^2 + 0.0167)
+    x_tanh = tl.tanh(x_square + 0.0167)
+    
+    # Compress tanh(x^2 + 0.0167) to a value between -1 and 1
+    compressed_tanh = 2.0 * x_tanh - 1.0
+    
+    # Compress x multiplied by the compressed tanh value
+    result = x * compressed_tanh
+    
+    # Store the result
+    tl.store(output_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, output

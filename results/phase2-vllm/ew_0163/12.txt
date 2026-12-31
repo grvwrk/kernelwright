@@ -1,0 +1,237 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, -(x) * x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```yaml
+  yaml:
+    - path: requirements.txt
+      content: |
+        torch
+        triton
+``` ```python
+```yaml
+  yaml:
+    - path: setup.py
+      content: |
+        from setuptools import setup, find_packages
+
+        setup(
+            name='my_package',
+            version='0.1',
+            packages=find_packages(),
+            install_requires=[
+                'torch',
+                'triton',
+                'triton-language',
+            ],
+        )
+``` ```python
+```yaml
+  yaml:
+    - path: README.md
+      content: |
+        # My Package
+
+        This package provides a Triton kernel to implement the `ref` function from the PyTorch example.
+``` ```python
+```yaml
+  yaml:
+    - path: LICENSE
+      content: |
+        MIT License
+
+        Copyright (c) 2023 Your Name
+
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the "Software"), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.
+``` ```python
+```yaml
+  yaml:
+    - path: setup.cfg
+      content: |
+        [package]
+        name = my_package
+        version = 0.1
+``` ```python
+```yaml
+  yaml:
+    - path: .gitignore
+      content: |
+        __pycache__/
+        *.pyc
+        *.tgz
+``` ```python
+```yaml
+  yaml:
+    - path: .triton
+      content: |
+        [triton]
+        debug = true
+``` ```python
+```yaml
+  yaml:
+    - path: requirements.txt
+      content: |
+        torch
+        triton
+        triton-language
+``` ```python
+```yaml
+  yaml:
+    - path: setup.py
+      content: |
+        from setuptools import setup, find_packages
+
+        setup(
+            name='my_package',
+            version='0.1',
+            packages=find_packages(),
+            install_requires=[
+                'torch',
+                'triton',
+                'triton-language',
+            ],
+        )
+``` ```python
+```yaml
+  yaml:
+    - path: README.md
+      content: |
+        # My Package
+
+        This package provides a Triton kernel to implement the `ref` function from the PyTorch example.
+``` ```python
+```yaml
+  yaml:
+    - path: LICENSE
+      content: |
+        MIT License
+
+        Copyright (c) 2023 Your Name
+
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the "Software"), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.
+``` ```python
+```yaml
+  yaml:
+    - path: setup.cfg
+      content: |
+        [package]
+        name = my_package
+        version = 0.1
+``` ```python
+```yaml
+  yaml:
+    - path: .gitignore
+      content: |
+        __pycache__/
+        *.pyc
+        *.tgz
+``` ```python
+```yaml
+  yaml:
+    - path: .triton
+      content: |
+        [triton]
+        debug = true
+``` ```python
+```yaml
+  yaml:
+    - path: requirements.txt
+      content: |
+        torch
+        triton
+        triton-language
+``` ```python
+```yaml
+  yaml:
+    - path: setup.py
+      content: |
+        from setuptools import setup, find_packages
+
+        setup(
+            name='my_package',
+            version='0.1',
+            packages=find_packages(),
+            install_requires=[
+                'torch',
+                'triton',
+                'triton-language',
+            ],
+        )
+``` ```python
+```yaml
+  yaml:
+    - path: README.md
+      content: |
+        # My Package
+
+        This package provides a Triton kernel to implement the `ref` function from the PyTorch example.
+``` ```python
+```yaml
+  yaml:
+    - path: LICENSE
+      content: |
+        MIT License
+
+        Copyright (c) 2023 Your Name
+
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the "Software"), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED,

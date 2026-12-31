@@ -1,0 +1,52 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate silu(x) = x * sigmoid(x)
+    silu = x * tl.sigmoid(x)
+    
+    tl.store(out_ptr + offsets, silu, mask=mask)
+
+@triton.jit
+def sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Calculate sigmoid(x)
+    sig = 1 / (1 + tl.exp(-x))
+    
+    tl.store(out_ptr + offsets, sig, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    silu_out = torch.empty_like(x)
+    sig_out = torch.empty_like(x)
+    
+    n = x.numel()
+    
+    # Launch silu kernel
+    grid = (triton.cdiv(n, 1024),)
+    silu_ref_kernel[grid](x, silu_out, n, BLOCK_SIZE=1024)
+    
+    # Launch sigmoid kernel
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_kernel[grid](x, sig_out, n, BLOCK_SIZE=1024)
+    
+    # Calculate the result: ref(x) = (silu(x) - sigmoid(x))
+    result = silu_out - sig_out
+    
+    return result
+
+```
+
+This solution defines two triton kernels, `silu_ref_kernel` and `sigmoid_kernel`, to compute the silu function and its sigmoid component, respectively. The `solution` function then launches these kernels and computes the final result as specified in the `ref` function. ```

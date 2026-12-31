@@ -1,0 +1,39 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the Triton kernel
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows: tl.constexpr, n_cols: tl.constexpr, BLOCK_SIZE_X: tl.constexpr, BLOCK_SIZE_Y: tl.constexpr):
+    x = tl.load(x_ptr + tl.program_id(0), mask=tl.arange(0, n_cols) < n_cols)
+    y = tl.load(y_ptr + tl.program_id(1), mask=tl.arange(0, n_cols) < n_cols)
+    
+    sig_y = tl.sigmoid(y)
+    abs_sig_y = tl.abs(sig_y)
+    sig_abs_y = tl.sigmoid(abs_sig_y)
+    
+    max_val = tl.maximum(x, sig_abs_y)
+    
+    tl.store(out_ptr + tl.program_id(0), max_val, mask=tl.arange(0, n_cols) < n_cols)
+
+# Define the solution function that launches the kernel and returns the output tensor
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    
+    n_rows = x.shape[0]
+    n_cols = x.shape[1]
+    
+    grid = (triton.cdiv(n_rows, 256), triton.cdiv(n_cols, 256))
+    ref_kernel[grid](x, y, out, n_rows, n_cols, BLOCK_SIZE_X=256, BLOCK_SIZE_Y=256)
+    
+    return out
+
+# Example usage
+x = torch.randn(1024, 1024, dtype=torch.float32)
+y = torch.randn(1024, 1024, dtype=torch.float32)
+result = solution(x, y)
+print(result)
+``` ```

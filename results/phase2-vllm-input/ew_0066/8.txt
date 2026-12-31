@@ -1,0 +1,27 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # Use triton ops to implement the abs operation
+    abs_x = tl.abs(x)
+    # Use triton ops to implement the abs operation again
+    abs_abs_x = tl.abs(abs_x)
+    tl.store(out_ptr + offsets, abs_abs_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a kernel that computes the absolute value of the absolute value of each element in the input tensor `x`. The kernel uses triton ops to perform the computation efficiently. The `solution` function launches this kernel and returns the output tensor. ``` ```

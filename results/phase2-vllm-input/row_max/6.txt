@@ -1,0 +1,171 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask, other=float("-inf"))
+    tl.store(out_ptr + pid, tl.max(x, axis=0), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    max_kernel[grid](x, x, n, BLOCK_SIZE=1024)
+    return x
+
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask, other=float("-inf"))
+    tl.store(out_ptr + pid, tl.max(x, axis=0), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    max_kernel[grid](x, x, n, BLOCK_SIZE=1024)
+    return x
+
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask, other=float("-inf"))
+    tl.store(out_ptr + pid, tl.max(x, axis=0), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    max_kernel[grid](x, x, n, BLOCK_SIZE=1024)
+    return x
+
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask, other=float("-inf"))
+    tl.store(out_ptr + pid, tl.max(x, axis=0), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    max_kernel[grid](x, x, n, BLOCK_SIZE=1024)
+    return x
+
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask, other=float("-inf"))
+    tl.store(out_ptr + pid, tl.max(x, axis=0), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    max_kernel[grid](x, x, n, BLOCK_SIZE=1024)
+    return x
+
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask, other=float("-inf"))
+    tl.store(out_ptr + pid, tl.max(x, axis=0), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    max_kernel[grid](x, x, n, BLOCK_SIZE=1024)
+    return x
+
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask, other=float("-inf"))
+    tl.store(out_ptr + pid, tl.max(x, axis=0), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    max_kernel[grid](x, x, n, BLOCK_SIZE=1024)
+    return x
+
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask, other=float("-inf"))
+    tl.store(out_ptr + pid, tl.max(x, axis=0), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    max_kernel[grid](x, x, n, BLOCK_SIZE=1024)
+    return x
+
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def max_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x

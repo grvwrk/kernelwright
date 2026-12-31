@@ -1,0 +1,29 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def abs_sig_kernel(x_ptr, out_ptr, rows, cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    x_row = pid // cols
+    x_col = pid % cols
+    offsets = x_row * cols + x_col
+    x = tl.load(x_ptr + offsets)
+    sig_x = tl.sigmoid(x)
+    abs_diff = tl.abs(sig_x - x)
+    tl.store(out_ptr + offsets, abs_diff, mask=True)
+
+def solution(x):
+    x = x.contiguous()
+    rows, cols = x.shape
+    out = torch.empty_like(x)
+    n = rows * cols
+    grid = (triton.cdiv(n, 1024),)
+    abs_sig_kernel[grid](x, out, rows, cols, BLOCK_SIZE=1024)
+    return out
+
+``` ```python
+```python
+```python
+```python

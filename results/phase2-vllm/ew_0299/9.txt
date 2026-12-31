@@ -1,0 +1,47 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def tanh_kernel(x_ptr, y_ptr, out_ptr, N: tl.constexpr, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < N
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    abs_x = tl.load(x_ptr + offsets, mask=mask, other=torch.inf)
+    # Use a different mask to handle inf or nan values
+    inf_mask = abs_x == torch.inf
+    x = tl.where(inf_mask, torch.ones_like(x), x)
+    y = tl.where(inf_mask, torch.ones_like(y), y)
+    abs_x = abs_x.masked_fill(inf_mask, 0.0)
+    result = tl.load(y_ptr + offsets, mask=mask, other=torch.inf)
+    if result == torch.inf:
+        result = tl.where(inf_mask, torch.ones_like(x), result)
+    abs_x_y = abs_x * y
+    out = tl.load(out_ptr + offsets, mask=mask)
+    out = tl.where(result == torch.inf, torch.zeros_like(out), out)
+    out = tl.where(result == torch.nan, torch.zeros_like(out), out)
+    out = tl.where(result == -0, torch.zeros_like(out), out)
+    out = tl.where(result == 0, torch.zeros_like(out), out)
+    out = tl.where(result == 1, torch.zeros_like(out), out)
+    out = tl.where(result == -1, torch.zeros_like(out), out)
+    out = tl.where(abs_x_y == torch.inf, torch.zeros_like(out), out)
+    out = tl.where(abs_x_y == torch.nan, torch.zeros_like(out), out)
+    out = tl.where(abs_x_y == -0, torch.zeros_like(out), out)
+    out = tl.where(abs_x_y == 0, torch.zeros_like(out), out)
+    out = tl.where(abs_x_y == 1, torch.zeros_like(out), out)
+    out = tl.where(abs_x_y == -1, torch.zeros_like(out), out)
+    out = tl.where(result != torch.inf and abs_x_y != torch.inf, torch.tanh(out), out)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    tanh_kernel[grid](x, y, out, N=n, BLOCK_SIZE=1024)
+    return out
+``` ```

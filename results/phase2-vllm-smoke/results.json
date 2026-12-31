@@ -1,0 +1,24 @@
+[
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Unsupported function referenced: <built-in function gelu>",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Unsupported function referenced: <built-in function gelu>",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 1
+  }
+]

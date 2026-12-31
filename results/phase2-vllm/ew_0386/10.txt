@@ -1,0 +1,46 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the Triton kernel
+@triton.jit
+def gelu_tanh_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    # Load data from global memory
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Compute tanh(x)
+    tanh_x = tl.tanh(x)
+    
+    # Compute gelu function
+    gelu_x = 0.5 * tanh_x * (1.0 + tanh_x * tanh_x)
+    
+    # Compute relu(gelu(x))
+    relu_gelu_x = tl.relu(gelu_x)
+    
+    # Square the result
+    result = relu_gelu_x ** 2
+    
+    # Store the result back to global memory
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+# Define the solution function
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_tanh_ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(10, 10, device=torch.cuda.current_device())
+result = solution(x)
+print(result)
+```
+
+This code defines a Triton kernel `gelu_tanh_ref_kernel` that performs the same operations as the `ref` function, including computing the Gelu function, applying the tanh and ReLU functions, and squaring the result. The `solution` function launches this kernel and returns the output tensor. ``` ```

@@ -1,0 +1,190 @@
+ ```python
+
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Calculate absolute value
+    abs_x = tl.maximum(x, -x)
+
+    # Calculate sign
+    sign_x = tl.sign(x)
+
+    # Calculate exponent
+    exp_x = tl.log(abs_x) * 2.0
+
+    # Calculate polynomial approximation
+    exp_x_2 = exp_x * 2.0
+    phi_x = (0.25 * exp_x_2 - 0.5 * exp_x_2 * exp_x_2 + 0.9375) * exp_x_2 + 1.0
+
+    # Apply sign
+    gelu_x = sign_x * phi_x
+
+    # Apply sign again for real part
+    gelu_x *= sign_x
+
+    # Calculate real result
+    real_res_x = tl.maximum(gelu_x - 0.5, 0.0)
+
+    # Calculate imaginary result (always zero for real input)
+    imag_res_x = 0.0
+
+    # Combine real and imaginary parts
+    out_ptr[offsets] = real_res_x
+
+    # Store result (assuming real part is sufficient for this example)
+    tl.store(out_ptr + offsets, real_res_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Calculate absolute value
+    abs_x = tl.maximum(x, -x)
+
+    # Calculate sign
+    sign_x = tl.sign(x)
+
+    # Calculate exponent
+    exp_x = tl.log(abs_x) * 2.0
+
+    # Calculate polynomial approximation
+    exp_x_2 = exp_x * 2.0
+    phi_x = (0.25 * exp_x_2 - 0.5 * exp_x_2 * exp_x_2 + 0.9375) * exp_x_2 + 1.0
+
+    # Apply sign
+    gelu_x = sign_x * phi_x
+
+    # Apply sign again for real part
+    gelu_x *= sign_x
+
+    # Calculate real result
+    real_res_x = tl.maximum(gelu_x - 0.5, 0.0)
+
+    # Calculate imaginary result (always zero for real input)
+    imag_res_x = 0.0
+
+    # Combine real and imaginary parts
+    out_ptr[offsets] = real_res_x
+
+    # Store result (assuming real part is sufficient for this example)
+    tl.store(out_ptr + offsets, real_res_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Calculate absolute value
+    abs_x = tl.maximum(x, -x)
+
+    # Calculate sign
+    sign_x = tl.sign(x)
+
+    # Calculate exponent
+    exp_x = tl.log(abs_x) * 2.0
+
+    # Calculate polynomial approximation
+    exp_x_2 = exp_x * 2.0
+    phi_x = (0.25 * exp_x_2 - 0.5 * exp_x_2 * exp_x_2 + 0.9375) * exp_x_2 + 1.0
+
+    # Apply sign
+    gelu_x = sign_x * phi_x
+
+    # Apply sign again for real part
+    gelu_x *= sign_x
+
+    # Calculate real result
+    real_res_x = tl.maximum(gelu_x - 0.5, 0.0)
+
+    # Calculate imaginary result (always zero for real input)
+    imag_res_x = 0.0
+
+    # Combine real and imaginary parts
+    out_ptr[offsets] = real_res_x
+
+    # Store result (assuming real part is sufficient for this example)
+    tl.store(out_ptr + offsets, real_res_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Calculate absolute value
+    abs_x = tl.maximum(x, -x)
+
+    # Calculate sign
+    sign_x = tl.sign(x)
+
+    # Calculate exponent
+    exp_x = tl.log(abs_x) * 2.0
+
+    # Calculate polynomial approximation
+    exp_x_2 = exp_x * 2.0
+    phi_x = (0.25 * exp_x_2 - 0.5 * exp_x_2 * exp_x_2 + 0.9375) * exp_x_2 + 1.0
+
+    # Apply sign
+    gelu_x = sign_x * phi_x
+
+    # Apply sign again for real part
+    gelu_x *= sign_x
+
+    # Calculate real result
+    real_res_x = tl.maximum(gelu_x - 0.5, 0.0)
+
+    # Calculate imaginary result (always zero for real input)
+    imag_res_x = 0.0
+
+    # Combine real and imaginary parts
+    out_ptr[offsets] = real_res

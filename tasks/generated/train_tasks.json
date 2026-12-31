@@ -1,0 +1,6241 @@
+{
+  "format_version": 1,
+  "source_taskset": "tasks\\generated\\candidate_tasks.json",
+  "expected_samples": 16,
+  "mixed_rate_bounds": [
+    0.1,
+    0.9
+  ],
+  "candidate_pool_size": 400,
+  "train_task_count": 122,
+  "excluded_train_task_counts": {
+    "zero": 171,
+    "below_mixed_band": 30,
+    "above_mixed_band": 3,
+    "saturated": 4
+  },
+  "tasks": [
+    {
+      "id": "ew_0007",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "abs",
+        "abs",
+        "maximum"
+      ],
+      "expression": "torch.maximum(torch.abs(x), torch.abs(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 11,
+      "base_samples": 16,
+      "base_correct_rate": 0.6875
+    },
+    {
+      "id": "ew_0008",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "abs",
+        "minimum",
+        "sigmoid"
+      ],
+      "expression": "torch.minimum(torch.abs(x), torch.sigmoid(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 12,
+      "base_samples": 16,
+      "base_correct_rate": 0.75
+    },
+    {
+      "id": "ew_0012",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "abs",
+        "maximum"
+      ],
+      "expression": "torch.maximum(torch.abs(x), y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 14,
+      "base_samples": 16,
+      "base_correct_rate": 0.875
+    },
+    {
+      "id": "ew_0022",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(u(v),u(v)),v)",
+      "primitive_signature": [
+        "mul",
+        "neg",
+        "relu",
+        "sub"
+      ],
+      "expression": "((torch.relu(x) - -(x)) * x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0033",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "abs",
+        "relu"
+      ],
+      "expression": "torch.abs(torch.relu(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0036",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "abs",
+        "neg",
+        "sub"
+      ],
+      "expression": "(torch.abs(x) - -(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 7,
+      "base_samples": 16,
+      "base_correct_rate": 0.4375
+    },
+    {
+      "id": "ew_0040",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "add",
+        "gelu",
+        "sigmoid"
+      ],
+      "expression": "(torch.nn.functional.gelu(x) + torch.sigmoid(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0045",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(b(v,u(v)))",
+      "primitive_signature": [
+        "mul",
+        "relu",
+        "silu"
+      ],
+      "expression": "torch.relu((x * torch.nn.functional.silu(y)))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0051",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(u(v),v),v)",
+      "primitive_signature": [
+        "minimum",
+        "mul",
+        "sigmoid"
+      ],
+      "expression": "(torch.minimum(torch.sigmoid(x), x) * x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 8,
+      "base_samples": 16,
+      "base_correct_rate": 0.5
+    },
+    {
+      "id": "ew_0055",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(b(v,u(v)))",
+      "primitive_signature": [
+        "maximum",
+        "neg",
+        "silu"
+      ],
+      "expression": "torch.nn.functional.silu(torch.maximum(x, -(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0057",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "sigmoid",
+        "sub"
+      ],
+      "expression": "(x - torch.sigmoid(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 13,
+      "base_samples": 16,
+      "base_correct_rate": 0.8125
+    },
+    {
+      "id": "ew_0059",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "abs",
+        "silu"
+      ],
+      "expression": "torch.nn.functional.silu(torch.abs(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0060",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "mul",
+        "silu"
+      ],
+      "expression": "(torch.nn.functional.silu(x) * y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0062",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(b(v,u(v)))",
+      "primitive_signature": [
+        "abs",
+        "maximum",
+        "squared_relu"
+      ],
+      "expression": "torch.relu(torch.maximum(x, torch.abs(y))) ** 2",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 5,
+      "base_samples": 16,
+      "base_correct_rate": 0.3125
+    },
+    {
+      "id": "ew_0065",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "minimum",
+        "silu"
+      ],
+      "expression": "torch.minimum(torch.nn.functional.silu(x), x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 6,
+      "base_samples": 16,
+      "base_correct_rate": 0.375
+    },
+    {
+      "id": "ew_0066",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "abs",
+        "abs"
+      ],
+      "expression": "torch.abs(torch.abs(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 9,
+      "base_samples": 16,
+      "base_correct_rate": 0.5625
+    },
+    {
+      "id": "ew_0070",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(u(v),v))",
+      "primitive_signature": [
+        "add",
+        "maximum",
+        "sigmoid"
+      ],
+      "expression": "(x + torch.maximum(torch.sigmoid(x), x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 12,
+      "base_samples": 16,
+      "base_correct_rate": 0.75
+    },
+    {
+      "id": "ew_0072",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(b(v,u(v)))",
+      "primitive_signature": [
+        "abs",
+        "add",
+        "silu"
+      ],
+      "expression": "torch.abs((x + torch.nn.functional.silu(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0075",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(u(v),v))",
+      "primitive_signature": [
+        "minimum",
+        "mul",
+        "neg"
+      ],
+      "expression": "(x * torch.minimum(-(x), x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 7,
+      "base_samples": 16,
+      "base_correct_rate": 0.4375
+    },
+    {
+      "id": "ew_0076",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "abs",
+        "add",
+        "gelu"
+      ],
+      "expression": "(torch.nn.functional.gelu(x) + torch.abs(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0079",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(u(v),v))",
+      "primitive_signature": [
+        "mul",
+        "sigmoid",
+        "sub"
+      ],
+      "expression": "(x - (torch.sigmoid(x) * x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 12,
+      "base_samples": 16,
+      "base_correct_rate": 0.75
+    },
+    {
+      "id": "ew_0085",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(u(v),v))",
+      "primitive_signature": [
+        "add",
+        "mul",
+        "sigmoid"
+      ],
+      "expression": "(x + (torch.sigmoid(y) * z))",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 13,
+      "base_samples": 16,
+      "base_correct_rate": 0.8125
+    },
+    {
+      "id": "ew_0092",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "add",
+        "gelu",
+        "neg"
+      ],
+      "expression": "(torch.nn.functional.gelu(x) + -(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0093",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "minimum",
+        "relu"
+      ],
+      "expression": "torch.minimum(x, torch.relu(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 5,
+      "base_samples": 16,
+      "base_correct_rate": 0.3125
+    },
+    {
+      "id": "ew_0094",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "add",
+        "relu"
+      ],
+      "expression": "(x + torch.relu(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 4,
+      "base_samples": 16,
+      "base_correct_rate": 0.25
+    },
+    {
+      "id": "ew_0099",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "squared_relu",
+        "sub"
+      ],
+      "expression": "(torch.relu(x) ** 2 - x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 5,
+      "base_samples": 16,
+      "base_correct_rate": 0.3125
+    },
+    {
+      "id": "ew_0104",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "add",
+        "relu"
+      ],
+      "expression": "(torch.relu(x) + y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 6,
+      "base_samples": 16,
+      "base_correct_rate": 0.375
+    },
+    {
+      "id": "ew_0106",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(v,u(v)))",
+      "primitive_signature": [
+        "add",
+        "neg",
+        "sub"
+      ],
+      "expression": "(x + (y - -(z)))",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 12,
+      "base_samples": 16,
+      "base_correct_rate": 0.75
+    },
+    {
+      "id": "ew_0110",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),u(u(v)))",
+      "primitive_signature": [
+        "abs",
+        "maximum",
+        "relu",
+        "squared_relu"
+      ],
+      "expression": "torch.maximum(torch.relu(x), torch.abs(torch.relu(x) ** 2))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 4,
+      "base_samples": 16,
+      "base_correct_rate": 0.25
+    },
+    {
+      "id": "ew_0114",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "add",
+        "squared_relu"
+      ],
+      "expression": "(torch.relu(x) ** 2 + x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 5,
+      "base_samples": 16,
+      "base_correct_rate": 0.3125
+    },
+    {
+      "id": "ew_0118",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(u(v),v),v)",
+      "primitive_signature": [
+        "neg",
+        "sub",
+        "sub"
+      ],
+      "expression": "((-(x) - y) - z)",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 11,
+      "base_samples": 16,
+      "base_correct_rate": 0.6875
+    },
+    {
+      "id": "ew_0125",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(u(v)),v)",
+      "primitive_signature": [
+        "abs",
+        "mul",
+        "squared_relu"
+      ],
+      "expression": "(torch.abs(torch.relu(x) ** 2) * y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 5,
+      "base_samples": 16,
+      "base_correct_rate": 0.3125
+    },
+    {
+      "id": "ew_0139",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "abs",
+        "mul"
+      ],
+      "expression": "(torch.abs(x) * y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 9,
+      "base_samples": 16,
+      "base_correct_rate": 0.5625
+    },
+    {
+      "id": "ew_0140",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "relu",
+        "silu"
+      ],
+      "expression": "torch.nn.functional.silu(torch.relu(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 4,
+      "base_samples": 16,
+      "base_correct_rate": 0.25
+    },
+    {
+      "id": "ew_0145",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(u(u(v))))",
+      "primitive_signature": [
+        "abs",
+        "maximum",
+        "sigmoid",
+        "sigmoid"
+      ],
+      "expression": "torch.maximum(x, torch.sigmoid(torch.abs(torch.sigmoid(y))))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 6,
+      "base_samples": 16,
+      "base_correct_rate": 0.375
+    },
+    {
+      "id": "ew_0146",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(v,u(v)))",
+      "primitive_signature": [
+        "abs",
+        "sub",
+        "sub"
+      ],
+      "expression": "(x - (y - torch.abs(z)))",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 9,
+      "base_samples": 16,
+      "base_correct_rate": 0.5625
+    },
+    {
+      "id": "ew_0148",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(u(v)))",
+      "primitive_signature": [
+        "neg",
+        "neg",
+        "relu"
+      ],
+      "expression": "torch.relu(-(-(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 4,
+      "base_samples": 16,
+      "base_correct_rate": 0.25
+    },
+    {
+      "id": "ew_0149",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(b(v,u(v)))",
+      "primitive_signature": [
+        "mul",
+        "relu",
+        "sigmoid"
+      ],
+      "expression": "torch.relu((x * torch.sigmoid(y)))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 4,
+      "base_samples": 16,
+      "base_correct_rate": 0.25
+    },
+    {
+      "id": "ew_0152",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(u(v),v),v)",
+      "primitive_signature": [
+        "sigmoid",
+        "sub",
+        "sub"
+      ],
+      "expression": "((torch.sigmoid(x) - y) - z)",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 12,
+      "base_samples": 16,
+      "base_correct_rate": 0.75
+    },
+    {
+      "id": "ew_0153",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(u(v),v),v)",
+      "primitive_signature": [
+        "mul",
+        "relu",
+        "sub"
+      ],
+      "expression": "((torch.relu(x) - x) * x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 9,
+      "base_samples": 16,
+      "base_correct_rate": 0.5625
+    },
+    {
+      "id": "ew_0165",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(b(v,u(v)),v))",
+      "primitive_signature": [
+        "add",
+        "mul",
+        "neg",
+        "sub"
+      ],
+      "expression": "(x + ((x * -(x)) - x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 11,
+      "base_samples": 16,
+      "base_correct_rate": 0.6875
+    },
+    {
+      "id": "ew_0171",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(u(v),v),v)",
+      "primitive_signature": [
+        "abs",
+        "minimum",
+        "mul"
+      ],
+      "expression": "torch.minimum((torch.abs(x) * y), y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0173",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "relu",
+        "sub"
+      ],
+      "expression": "(torch.relu(x) - x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 5,
+      "base_samples": 16,
+      "base_correct_rate": 0.3125
+    },
+    {
+      "id": "ew_0178",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "silu",
+        "sub"
+      ],
+      "expression": "(torch.nn.functional.silu(x) - y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 4,
+      "base_samples": 16,
+      "base_correct_rate": 0.25
+    },
+    {
+      "id": "ew_0179",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(u(v),v))",
+      "primitive_signature": [
+        "add",
+        "squared_relu",
+        "sub"
+      ],
+      "expression": "(x - (torch.relu(y) ** 2 + z))",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0182",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "abs",
+        "maximum",
+        "neg"
+      ],
+      "expression": "torch.maximum(-(x), torch.abs(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 9,
+      "base_samples": 16,
+      "base_correct_rate": 0.5625
+    },
+    {
+      "id": "ew_0184",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "abs",
+        "mul",
+        "sigmoid"
+      ],
+      "expression": "(torch.abs(x) * torch.sigmoid(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 9,
+      "base_samples": 16,
+      "base_correct_rate": 0.5625
+    },
+    {
+      "id": "ew_0188",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "maximum",
+        "neg"
+      ],
+      "expression": "torch.maximum(-(x), y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 7,
+      "base_samples": 16,
+      "base_correct_rate": 0.4375
+    },
+    {
+      "id": "ew_0193",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(v,u(u(v))))",
+      "primitive_signature": [
+        "abs",
+        "minimum",
+        "minimum",
+        "sigmoid"
+      ],
+      "expression": "torch.minimum(x, torch.minimum(x, torch.sigmoid(torch.abs(x))))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 6,
+      "base_samples": 16,
+      "base_correct_rate": 0.375
+    },
+    {
+      "id": "ew_0195",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "abs",
+        "relu"
+      ],
+      "expression": "torch.relu(torch.abs(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 7,
+      "base_samples": 16,
+      "base_correct_rate": 0.4375
+    },
+    {
+      "id": "ew_0198",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "neg",
+        "sigmoid"
+      ],
+      "expression": "torch.sigmoid(-(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0200",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "mul",
+        "squared_relu"
+      ],
+      "expression": "(x * torch.relu(y) ** 2)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0203",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(v,u(v)))",
+      "primitive_signature": [
+        "minimum",
+        "mul",
+        "squared_relu"
+      ],
+      "expression": "(x * torch.minimum(x, torch.relu(x) ** 2))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 6,
+      "base_samples": 16,
+      "base_correct_rate": 0.375
+    },
+    {
+      "id": "ew_0213",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "maximum",
+        "neg"
+      ],
+      "expression": "torch.maximum(-(x), x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 7,
+      "base_samples": 16,
+      "base_correct_rate": 0.4375
+    },
+    {
+      "id": "ew_0214",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(u(u(v))))",
+      "primitive_signature": [
+        "abs",
+        "abs",
+        "relu",
+        "sigmoid"
+      ],
+      "expression": "torch.abs(torch.abs(torch.sigmoid(torch.relu(x))))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0215",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "relu",
+        "squared_relu"
+      ],
+      "expression": "torch.relu(torch.relu(x)) ** 2",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 4,
+      "base_samples": 16,
+      "base_correct_rate": 0.25
+    },
+    {
+      "id": "ew_0219",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(u(v)))",
+      "primitive_signature": [
+        "abs",
+        "gelu",
+        "relu"
+      ],
+      "expression": "torch.abs(torch.nn.functional.gelu(torch.relu(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0224",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "relu",
+        "silu"
+      ],
+      "expression": "torch.relu(torch.nn.functional.silu(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0230",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(b(v,u(v)))",
+      "primitive_signature": [
+        "add",
+        "relu",
+        "sigmoid"
+      ],
+      "expression": "torch.relu((x + torch.sigmoid(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 5,
+      "base_samples": 16,
+      "base_correct_rate": 0.3125
+    },
+    {
+      "id": "ew_0232",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "abs",
+        "add",
+        "neg"
+      ],
+      "expression": "(-(x) + torch.abs(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 12,
+      "base_samples": 16,
+      "base_correct_rate": 0.75
+    },
+    {
+      "id": "ew_0237",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(u(v),u(v)),v)",
+      "primitive_signature": [
+        "minimum",
+        "sigmoid",
+        "sigmoid",
+        "sub"
+      ],
+      "expression": "(torch.minimum(torch.sigmoid(x), torch.sigmoid(y)) - z)",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 11,
+      "base_samples": 16,
+      "base_correct_rate": 0.6875
+    },
+    {
+      "id": "ew_0238",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "abs",
+        "mul"
+      ],
+      "expression": "(x * torch.abs(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 14,
+      "base_samples": 16,
+      "base_correct_rate": 0.875
+    },
+    {
+      "id": "ew_0239",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "abs",
+        "sigmoid"
+      ],
+      "expression": "torch.abs(torch.sigmoid(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 11,
+      "base_samples": 16,
+      "base_correct_rate": 0.6875
+    },
+    {
+      "id": "ew_0247",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(b(u(v),v))",
+      "primitive_signature": [
+        "abs",
+        "sigmoid",
+        "sub"
+      ],
+      "expression": "torch.abs((torch.sigmoid(x) - x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 7,
+      "base_samples": 16,
+      "base_correct_rate": 0.4375
+    },
+    {
+      "id": "ew_0249",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "mul",
+        "sigmoid"
+      ],
+      "expression": "(x * torch.sigmoid(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 14,
+      "base_samples": 16,
+      "base_correct_rate": 0.875
+    },
+    {
+      "id": "ew_0250",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(v,u(v)),v)",
+      "primitive_signature": [
+        "mul",
+        "squared_relu",
+        "sub"
+      ],
+      "expression": "((x - torch.relu(x) ** 2) * x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0253",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(b(u(v),u(v)))",
+      "primitive_signature": [
+        "abs",
+        "abs",
+        "minimum",
+        "sigmoid"
+      ],
+      "expression": "torch.sigmoid(torch.minimum(torch.abs(x), torch.abs(y)))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 11,
+      "base_samples": 16,
+      "base_correct_rate": 0.6875
+    },
+    {
+      "id": "ew_0254",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "abs",
+        "add",
+        "squared_relu"
+      ],
+      "expression": "(torch.relu(x) ** 2 + torch.abs(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 6,
+      "base_samples": 16,
+      "base_correct_rate": 0.375
+    },
+    {
+      "id": "ew_0257",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(u(v),v),v)",
+      "primitive_signature": [
+        "maximum",
+        "minimum",
+        "silu"
+      ],
+      "expression": "torch.maximum(torch.minimum(torch.nn.functional.silu(x), y), y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 6,
+      "base_samples": 16,
+      "base_correct_rate": 0.375
+    },
+    {
+      "id": "ew_0262",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(b(v,u(v)))",
+      "primitive_signature": [
+        "abs",
+        "maximum",
+        "squared_relu"
+      ],
+      "expression": "torch.abs(torch.maximum(x, torch.relu(y) ** 2))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0263",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(u(v)))",
+      "primitive_signature": [
+        "abs",
+        "minimum",
+        "neg"
+      ],
+      "expression": "torch.minimum(x, torch.abs(-(y)))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 5,
+      "base_samples": 16,
+      "base_correct_rate": 0.3125
+    },
+    {
+      "id": "ew_0265",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(u(v),v),v)",
+      "primitive_signature": [
+        "minimum",
+        "mul",
+        "squared_relu"
+      ],
+      "expression": "(torch.minimum(torch.relu(x) ** 2, y) * z)",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0267",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "relu",
+        "sub"
+      ],
+      "expression": "(x - torch.relu(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 5,
+      "base_samples": 16,
+      "base_correct_rate": 0.3125
+    },
+    {
+      "id": "ew_0268",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "abs",
+        "sigmoid"
+      ],
+      "expression": "torch.sigmoid(torch.abs(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 13,
+      "base_samples": 16,
+      "base_correct_rate": 0.8125
+    },
+    {
+      "id": "ew_0269",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "abs",
+        "sub"
+      ],
+      "expression": "(x - torch.abs(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 14,
+      "base_samples": 16,
+      "base_correct_rate": 0.875
+    },
+    {
+      "id": "ew_0270",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "sigmoid",
+        "sub"
+      ],
+      "expression": "(x - torch.sigmoid(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 13,
+      "base_samples": 16,
+      "base_correct_rate": 0.8125
+    },
+    {
+      "id": "ew_0275",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "mul",
+        "squared_relu"
+      ],
+      "expression": "(torch.relu(x) ** 2 * x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 5,
+      "base_samples": 16,
+      "base_correct_rate": 0.3125
+    },
+    {
+      "id": "ew_0282",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "mul",
+        "squared_relu"
+      ],
+      "expression": "(torch.relu(x) ** 2 * y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0284",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(u(v),v),v)",
+      "primitive_signature": [
+        "add",
+        "minimum",
+        "silu"
+      ],
+      "expression": "(torch.minimum(torch.nn.functional.silu(x), y) + z)",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 6,
+      "base_samples": 16,
+      "base_correct_rate": 0.375
+    },
+    {
+      "id": "ew_0286",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(b(u(u(v)),v))",
+      "primitive_signature": [
+        "abs",
+        "add",
+        "neg",
+        "neg"
+      ],
+      "expression": "-((torch.abs(-(x)) + x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 9,
+      "base_samples": 16,
+      "base_correct_rate": 0.5625
+    },
+    {
+      "id": "ew_0288",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "mul",
+        "relu"
+      ],
+      "expression": "(x * torch.relu(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 6,
+      "base_samples": 16,
+      "base_correct_rate": 0.375
+    },
+    {
+      "id": "ew_0289",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(u(v)))",
+      "primitive_signature": [
+        "neg",
+        "squared_relu",
+        "sub"
+      ],
+      "expression": "(x - torch.relu(-(x)) ** 2)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0291",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "add",
+        "silu"
+      ],
+      "expression": "(x + torch.nn.functional.silu(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0295",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(v,u(v)),v)",
+      "primitive_signature": [
+        "gelu",
+        "maximum",
+        "minimum"
+      ],
+      "expression": "torch.maximum(torch.minimum(x, torch.nn.functional.gelu(x)), x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0302",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(u(v)),v)",
+      "primitive_signature": [
+        "maximum",
+        "relu",
+        "sigmoid"
+      ],
+      "expression": "torch.maximum(torch.relu(torch.sigmoid(x)), x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 7,
+      "base_samples": 16,
+      "base_correct_rate": 0.4375
+    },
+    {
+      "id": "ew_0307",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "maximum",
+        "neg"
+      ],
+      "expression": "torch.maximum(x, -(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 11,
+      "base_samples": 16,
+      "base_correct_rate": 0.6875
+    },
+    {
+      "id": "ew_0321",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "gelu",
+        "relu"
+      ],
+      "expression": "torch.nn.functional.gelu(torch.relu(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0322",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(u(v)),v)",
+      "primitive_signature": [
+        "abs",
+        "minimum",
+        "silu"
+      ],
+      "expression": "torch.minimum(torch.abs(torch.nn.functional.silu(x)), x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0323",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "sigmoid",
+        "silu",
+        "sub"
+      ],
+      "expression": "(torch.nn.functional.silu(x) - torch.sigmoid(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0324",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(b(v,u(v)))",
+      "primitive_signature": [
+        "sigmoid",
+        "squared_relu",
+        "sub"
+      ],
+      "expression": "torch.sigmoid((x - torch.relu(x) ** 2))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 4,
+      "base_samples": 16,
+      "base_correct_rate": 0.25
+    },
+    {
+      "id": "ew_0325",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "add",
+        "relu"
+      ],
+      "expression": "(x + torch.relu(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 4,
+      "base_samples": 16,
+      "base_correct_rate": 0.25
+    },
+    {
+      "id": "ew_0326",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(b(u(v),v)))",
+      "primitive_signature": [
+        "mul",
+        "mul",
+        "neg",
+        "relu"
+      ],
+      "expression": "(x * torch.relu((-(y) * x)))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0329",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(v,u(v)),v)",
+      "primitive_signature": [
+        "minimum",
+        "sigmoid",
+        "sub"
+      ],
+      "expression": "(torch.minimum(x, torch.sigmoid(y)) - z)",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 11,
+      "base_samples": 16,
+      "base_correct_rate": 0.6875
+    },
+    {
+      "id": "ew_0338",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "abs",
+        "squared_relu"
+      ],
+      "expression": "torch.relu(torch.abs(x)) ** 2",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0339",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(u(u(v)),v))",
+      "primitive_signature": [
+        "abs",
+        "abs",
+        "maximum",
+        "mul"
+      ],
+      "expression": "(x * torch.maximum(torch.abs(torch.abs(x)), x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 13,
+      "base_samples": 16,
+      "base_correct_rate": 0.8125
+    },
+    {
+      "id": "ew_0340",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "abs",
+        "maximum"
+      ],
+      "expression": "torch.maximum(x, torch.abs(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 13,
+      "base_samples": 16,
+      "base_correct_rate": 0.8125
+    },
+    {
+      "id": "ew_0345",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(v,u(v)),v)",
+      "primitive_signature": [
+        "minimum",
+        "minimum",
+        "neg"
+      ],
+      "expression": "torch.minimum(torch.minimum(x, -(y)), z)",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 12,
+      "base_samples": 16,
+      "base_correct_rate": 0.75
+    },
+    {
+      "id": "ew_0347",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(u(v),v))",
+      "primitive_signature": [
+        "abs",
+        "add",
+        "mul"
+      ],
+      "expression": "(x + (torch.abs(y) * x))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 5,
+      "base_samples": 16,
+      "base_correct_rate": 0.3125
+    },
+    {
+      "id": "ew_0351",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(v,u(v)),v)",
+      "primitive_signature": [
+        "abs",
+        "minimum",
+        "mul"
+      ],
+      "expression": "(torch.minimum(x, torch.abs(y)) * z)",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 4,
+      "base_samples": 16,
+      "base_correct_rate": 0.25
+    },
+    {
+      "id": "ew_0352",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(b(u(v),v)))",
+      "primitive_signature": [
+        "minimum",
+        "mul",
+        "neg",
+        "sigmoid"
+      ],
+      "expression": "(x * -(torch.minimum(torch.sigmoid(x), x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 8,
+      "base_samples": 16,
+      "base_correct_rate": 0.5
+    },
+    {
+      "id": "ew_0354",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(b(u(v),v))",
+      "primitive_signature": [
+        "add",
+        "neg",
+        "sigmoid"
+      ],
+      "expression": "-((torch.sigmoid(x) + y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 12,
+      "base_samples": 16,
+      "base_correct_rate": 0.75
+    },
+    {
+      "id": "ew_0355",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "neg",
+        "neg"
+      ],
+      "expression": "-(-(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 11,
+      "base_samples": 16,
+      "base_correct_rate": 0.6875
+    },
+    {
+      "id": "ew_0358",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(v,u(v)))",
+      "primitive_signature": [
+        "abs",
+        "mul",
+        "sub"
+      ],
+      "expression": "(x * (y - torch.abs(z)))",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 9,
+      "base_samples": 16,
+      "base_correct_rate": 0.5625
+    },
+    {
+      "id": "ew_0361",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),b(u(v),v))",
+      "primitive_signature": [
+        "add",
+        "minimum",
+        "relu",
+        "squared_relu"
+      ],
+      "expression": "(torch.relu(x) ** 2 + torch.minimum(torch.relu(y), y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0362",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(u(v),v),u(v))",
+      "primitive_signature": [
+        "abs",
+        "minimum",
+        "mul",
+        "sigmoid"
+      ],
+      "expression": "(torch.minimum(torch.sigmoid(x), y) * torch.abs(x))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 10,
+      "base_samples": 16,
+      "base_correct_rate": 0.625
+    },
+    {
+      "id": "ew_0363",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(b(u(v),v))",
+      "primitive_signature": [
+        "abs",
+        "mul",
+        "squared_relu"
+      ],
+      "expression": "torch.abs((torch.relu(x) ** 2 * x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 4,
+      "base_samples": 16,
+      "base_correct_rate": 0.25
+    },
+    {
+      "id": "ew_0365",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "neg",
+        "sub"
+      ],
+      "expression": "(x - -(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 14,
+      "base_samples": 16,
+      "base_correct_rate": 0.875
+    },
+    {
+      "id": "ew_0366",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "abs",
+        "maximum",
+        "squared_relu"
+      ],
+      "expression": "torch.maximum(torch.relu(x) ** 2, torch.abs(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0369",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(v,u(v)),v)",
+      "primitive_signature": [
+        "add",
+        "sigmoid",
+        "sub"
+      ],
+      "expression": "((x - torch.sigmoid(y)) + z)",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 11,
+      "base_samples": 16,
+      "base_correct_rate": 0.6875
+    },
+    {
+      "id": "ew_0375",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(b(u(v),v),v)",
+      "primitive_signature": [
+        "add",
+        "mul",
+        "squared_relu"
+      ],
+      "expression": "((torch.relu(x) ** 2 * y) + z)",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 4,
+      "base_samples": 16,
+      "base_correct_rate": 0.25
+    },
+    {
+      "id": "ew_0377",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(b(u(v),v),v))",
+      "primitive_signature": [
+        "add",
+        "add",
+        "mul",
+        "squared_relu"
+      ],
+      "expression": "(x + ((torch.relu(y) ** 2 * z) + y))",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0378",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "gelu",
+        "minimum"
+      ],
+      "expression": "torch.minimum(torch.nn.functional.gelu(x), x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 3,
+      "base_samples": 16,
+      "base_correct_rate": 0.1875
+    },
+    {
+      "id": "ew_0379",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "relu",
+        "relu"
+      ],
+      "expression": "torch.relu(torch.relu(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 7,
+      "base_samples": 16,
+      "base_correct_rate": 0.4375
+    },
+    {
+      "id": "ew_0380",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(u(u(v))))",
+      "primitive_signature": [
+        "abs",
+        "neg",
+        "neg",
+        "sigmoid"
+      ],
+      "expression": "-(torch.sigmoid(-(torch.abs(x))))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 4,
+      "base_samples": 16,
+      "base_correct_rate": 0.25
+    },
+    {
+      "id": "ew_0382",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(u(v),v))",
+      "primitive_signature": [
+        "add",
+        "maximum",
+        "neg"
+      ],
+      "expression": "torch.maximum(x, (-(x) + x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 7,
+      "base_samples": 16,
+      "base_correct_rate": 0.4375
+    },
+    {
+      "id": "ew_0384",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "abs",
+        "neg"
+      ],
+      "expression": "-(torch.abs(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 14,
+      "base_samples": 16,
+      "base_correct_rate": 0.875
+    },
+    {
+      "id": "ew_0387",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(u(v),v))",
+      "primitive_signature": [
+        "add",
+        "minimum",
+        "neg"
+      ],
+      "expression": "torch.minimum(x, (-(y) + z))",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 13,
+      "base_samples": 16,
+      "base_correct_rate": 0.8125
+    },
+    {
+      "id": "ew_0390",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "mul",
+        "relu"
+      ],
+      "expression": "(torch.relu(x) * x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 6,
+      "base_samples": 16,
+      "base_correct_rate": 0.375
+    },
+    {
+      "id": "ew_0391",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "u(b(u(v),v))",
+      "primitive_signature": [
+        "abs",
+        "add",
+        "neg"
+      ],
+      "expression": "-((torch.abs(x) + x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 13,
+      "base_samples": 16,
+      "base_correct_rate": 0.8125
+    },
+    {
+      "id": "ew_0392",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(u(v),v))",
+      "primitive_signature": [
+        "add",
+        "squared_relu",
+        "sub"
+      ],
+      "expression": "(x - (torch.relu(y) ** 2 + x))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 2,
+      "base_samples": 16,
+      "base_correct_rate": 0.125
+    },
+    {
+      "id": "ew_0393",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(v,b(v,u(v)))",
+      "primitive_signature": [
+        "add",
+        "minimum",
+        "squared_relu"
+      ],
+      "expression": "torch.minimum(x, (x + torch.relu(x) ** 2))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 4,
+      "base_samples": 16,
+      "base_correct_rate": 0.25
+    },
+    {
+      "id": "ew_0398",
+      "family": "elementwise_composed",
+      "split": "train",
+      "structure": "b(u(u(v)),v)",
+      "primitive_signature": [
+        "add",
+        "neg",
+        "squared_relu"
+      ],
+      "expression": "(-(torch.relu(x) ** 2) + x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001,
+      "base_correct": 4,
+      "base_samples": 16,
+      "base_correct_rate": 0.25
+    },
+    {
+      "id": "ew_0005",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(u(v)))",
+      "primitive_signature": [
+        "neg",
+        "relu",
+        "sigmoid"
+      ],
+      "expression": "torch.relu(-(torch.sigmoid(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0010",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(b(v,u(v)))",
+      "primitive_signature": [
+        "gelu",
+        "minimum",
+        "relu"
+      ],
+      "expression": "torch.relu(torch.minimum(x, torch.nn.functional.gelu(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0014",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(b(u(v),u(v)))",
+      "primitive_signature": [
+        "gelu",
+        "maximum",
+        "neg",
+        "sigmoid"
+      ],
+      "expression": "torch.sigmoid(torch.maximum(-(x), torch.nn.functional.gelu(y)))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0016",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "neg",
+        "silu"
+      ],
+      "expression": "-(torch.nn.functional.silu(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0020",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,b(v,u(v)))",
+      "primitive_signature": [
+        "add",
+        "relu",
+        "sub"
+      ],
+      "expression": "(x - (y + torch.relu(z)))",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0026",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(b(u(v),u(v)))",
+      "primitive_signature": [
+        "mul",
+        "relu",
+        "silu",
+        "tanh"
+      ],
+      "expression": "torch.relu((torch.nn.functional.silu(x) * torch.tanh(y)))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0028",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(b(v,b(u(v),v)))",
+      "primitive_signature": [
+        "abs",
+        "mul",
+        "mul",
+        "silu"
+      ],
+      "expression": "torch.abs((x * (torch.nn.functional.silu(y) * z)))",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0029",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "abs",
+        "abs",
+        "minimum"
+      ],
+      "expression": "torch.minimum(torch.abs(x), torch.abs(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0030",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(u(v)),v)",
+      "primitive_signature": [
+        "gelu",
+        "mul",
+        "squared_relu"
+      ],
+      "expression": "(torch.nn.functional.gelu(torch.relu(x) ** 2) * y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0034",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(u(v)))",
+      "primitive_signature": [
+        "neg",
+        "relu",
+        "tanh"
+      ],
+      "expression": "-(torch.relu(torch.tanh(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0042",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "gelu",
+        "tanh"
+      ],
+      "expression": "torch.nn.functional.gelu(torch.tanh(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0046",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "add",
+        "relu",
+        "relu"
+      ],
+      "expression": "(torch.relu(x) + torch.relu(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0054",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(u(v)))",
+      "primitive_signature": [
+        "gelu",
+        "tanh",
+        "tanh"
+      ],
+      "expression": "torch.nn.functional.gelu(torch.tanh(torch.tanh(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0068",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "gelu",
+        "maximum",
+        "neg"
+      ],
+      "expression": "torch.maximum(-(x), torch.nn.functional.gelu(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0073",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,b(v,u(u(v))))",
+      "primitive_signature": [
+        "minimum",
+        "mul",
+        "neg",
+        "squared_relu"
+      ],
+      "expression": "torch.minimum(x, (y * -(torch.relu(y) ** 2)))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0074",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,b(v,u(v)))",
+      "primitive_signature": [
+        "maximum",
+        "mul",
+        "tanh"
+      ],
+      "expression": "torch.maximum(x, (y * torch.tanh(y)))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0084",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "sigmoid",
+        "squared_relu"
+      ],
+      "expression": "torch.relu(torch.sigmoid(x)) ** 2",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0096",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,b(v,u(v)))",
+      "primitive_signature": [
+        "maximum",
+        "silu",
+        "sub"
+      ],
+      "expression": "torch.maximum(x, (y - torch.nn.functional.silu(y)))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0100",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "abs",
+        "abs",
+        "minimum"
+      ],
+      "expression": "torch.minimum(torch.abs(x), torch.abs(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0107",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "minimum",
+        "relu",
+        "tanh"
+      ],
+      "expression": "torch.minimum(torch.tanh(x), torch.relu(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0113",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "gelu",
+        "squared_relu"
+      ],
+      "expression": "torch.nn.functional.gelu(torch.relu(x) ** 2)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0119",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),u(u(v)))",
+      "primitive_signature": [
+        "minimum",
+        "neg",
+        "relu",
+        "tanh"
+      ],
+      "expression": "torch.minimum(-(x), torch.relu(torch.tanh(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0122",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "abs",
+        "silu",
+        "sub"
+      ],
+      "expression": "(torch.abs(x) - torch.nn.functional.silu(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0124",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(u(v)))",
+      "primitive_signature": [
+        "abs",
+        "neg",
+        "relu"
+      ],
+      "expression": "torch.relu(-(torch.abs(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0127",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),b(v,u(v)))",
+      "primitive_signature": [
+        "add",
+        "minimum",
+        "tanh",
+        "tanh"
+      ],
+      "expression": "(torch.tanh(x) + torch.minimum(y, torch.tanh(x)))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0128",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(b(v,u(v)),v)",
+      "primitive_signature": [
+        "minimum",
+        "sub",
+        "tanh"
+      ],
+      "expression": "(torch.minimum(x, torch.tanh(x)) - x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0131",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "maximum",
+        "relu"
+      ],
+      "expression": "torch.maximum(x, torch.relu(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0132",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(u(v)))",
+      "primitive_signature": [
+        "abs",
+        "abs",
+        "squared_relu"
+      ],
+      "expression": "torch.abs(torch.relu(torch.abs(x)) ** 2)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0133",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(b(v,u(v)))",
+      "primitive_signature": [
+        "add",
+        "neg",
+        "tanh"
+      ],
+      "expression": "torch.tanh((x + -(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0138",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "minimum",
+        "neg",
+        "sigmoid"
+      ],
+      "expression": "torch.minimum(torch.sigmoid(x), -(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0144",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(b(v,u(u(v))))",
+      "primitive_signature": [
+        "gelu",
+        "minimum",
+        "silu",
+        "tanh"
+      ],
+      "expression": "torch.nn.functional.silu(torch.minimum(x, torch.nn.functional.gelu(torch.tanh(x))))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0147",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(b(u(v),v))",
+      "primitive_signature": [
+        "abs",
+        "abs",
+        "minimum"
+      ],
+      "expression": "torch.abs(torch.minimum(torch.abs(x), x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0160",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(b(u(v),v))",
+      "primitive_signature": [
+        "maximum",
+        "sigmoid",
+        "sigmoid"
+      ],
+      "expression": "torch.sigmoid(torch.maximum(torch.sigmoid(x), x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0162",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "gelu",
+        "silu"
+      ],
+      "expression": "torch.nn.functional.silu(torch.nn.functional.gelu(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0169",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "maximum",
+        "silu"
+      ],
+      "expression": "torch.maximum(torch.nn.functional.silu(x), y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0174",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "add",
+        "neg"
+      ],
+      "expression": "(x + -(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0189",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(u(v)))",
+      "primitive_signature": [
+        "neg",
+        "silu",
+        "tanh"
+      ],
+      "expression": "torch.tanh(torch.nn.functional.silu(-(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0192",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(b(u(v),v))",
+      "primitive_signature": [
+        "minimum",
+        "silu",
+        "tanh"
+      ],
+      "expression": "torch.tanh(torch.minimum(torch.nn.functional.silu(x), y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0202",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "maximum",
+        "sigmoid"
+      ],
+      "expression": "torch.maximum(torch.sigmoid(x), y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0206",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "gelu",
+        "squared_relu"
+      ],
+      "expression": "torch.relu(torch.nn.functional.gelu(x)) ** 2",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0207",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "maximum",
+        "relu"
+      ],
+      "expression": "torch.maximum(torch.relu(x), x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0208",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(u(v)))",
+      "primitive_signature": [
+        "silu",
+        "squared_relu",
+        "tanh"
+      ],
+      "expression": "torch.tanh(torch.relu(torch.nn.functional.silu(x)) ** 2)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0209",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "maximum",
+        "tanh"
+      ],
+      "expression": "torch.maximum(torch.tanh(x), x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0211",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "minimum",
+        "tanh"
+      ],
+      "expression": "torch.minimum(torch.tanh(x), y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0216",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "sigmoid",
+        "silu"
+      ],
+      "expression": "torch.nn.functional.silu(torch.sigmoid(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0221",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,u(v))",
+      "primitive_signature": [
+        "minimum",
+        "tanh"
+      ],
+      "expression": "torch.minimum(x, torch.tanh(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0233",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "maximum",
+        "sigmoid"
+      ],
+      "expression": "torch.maximum(torch.sigmoid(x), x)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0240",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(v))",
+      "primitive_signature": [
+        "squared_relu",
+        "squared_relu"
+      ],
+      "expression": "torch.relu(torch.relu(x) ** 2) ** 2",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0248",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,u(u(v)))",
+      "primitive_signature": [
+        "add",
+        "tanh",
+        "tanh"
+      ],
+      "expression": "(x + torch.tanh(torch.tanh(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0252",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(b(u(v),v))",
+      "primitive_signature": [
+        "mul",
+        "neg",
+        "sigmoid"
+      ],
+      "expression": "torch.sigmoid((-(x) * y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0258",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(b(v,u(v)))",
+      "primitive_signature": [
+        "sigmoid",
+        "sub",
+        "tanh"
+      ],
+      "expression": "torch.tanh((x - torch.sigmoid(y)))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0261",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(u(v)))",
+      "primitive_signature": [
+        "abs",
+        "gelu",
+        "silu"
+      ],
+      "expression": "torch.nn.functional.gelu(torch.nn.functional.silu(torch.abs(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0264",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,u(u(v)))",
+      "primitive_signature": [
+        "abs",
+        "minimum",
+        "relu"
+      ],
+      "expression": "torch.minimum(x, torch.relu(torch.abs(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0266",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(b(v,u(v)),v)",
+      "primitive_signature": [
+        "maximum",
+        "mul",
+        "tanh"
+      ],
+      "expression": "(torch.maximum(x, torch.tanh(y)) * x)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0276",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,b(u(u(v)),v))",
+      "primitive_signature": [
+        "minimum",
+        "mul",
+        "relu",
+        "sigmoid"
+      ],
+      "expression": "(x * torch.minimum(torch.relu(torch.sigmoid(y)), y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0277",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "abs",
+        "add"
+      ],
+      "expression": "(torch.abs(x) + y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0279",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(u(v)))",
+      "primitive_signature": [
+        "sigmoid",
+        "tanh",
+        "tanh"
+      ],
+      "expression": "torch.tanh(torch.tanh(torch.sigmoid(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0285",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "mul",
+        "sigmoid",
+        "sigmoid"
+      ],
+      "expression": "(torch.sigmoid(x) * torch.sigmoid(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0287",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,u(b(v,u(v))))",
+      "primitive_signature": [
+        "gelu",
+        "mul",
+        "sigmoid",
+        "sub"
+      ],
+      "expression": "(x - torch.nn.functional.gelu((y * torch.sigmoid(z))))",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0293",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,u(u(v)))",
+      "primitive_signature": [
+        "neg",
+        "silu",
+        "sub"
+      ],
+      "expression": "(x - torch.nn.functional.silu(-(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0306",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(u(v)))",
+      "primitive_signature": [
+        "neg",
+        "silu",
+        "tanh"
+      ],
+      "expression": "-(torch.tanh(torch.nn.functional.silu(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0314",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "gelu",
+        "minimum",
+        "sigmoid"
+      ],
+      "expression": "torch.minimum(torch.nn.functional.gelu(x), torch.sigmoid(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0315",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "minimum",
+        "sigmoid"
+      ],
+      "expression": "torch.minimum(torch.sigmoid(x), y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0317",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "gelu",
+        "minimum",
+        "sigmoid"
+      ],
+      "expression": "torch.minimum(torch.sigmoid(x), torch.nn.functional.gelu(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0319",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(u(v)))",
+      "primitive_signature": [
+        "abs",
+        "silu",
+        "tanh"
+      ],
+      "expression": "torch.abs(torch.tanh(torch.nn.functional.silu(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0320",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(u(v)))",
+      "primitive_signature": [
+        "abs",
+        "neg",
+        "relu"
+      ],
+      "expression": "-(torch.abs(torch.relu(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0331",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(b(v,u(v)))",
+      "primitive_signature": [
+        "gelu",
+        "minimum",
+        "sigmoid"
+      ],
+      "expression": "torch.nn.functional.gelu(torch.minimum(x, torch.sigmoid(x)))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0336",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,b(u(v),v))",
+      "primitive_signature": [
+        "mul",
+        "mul",
+        "neg"
+      ],
+      "expression": "(x * (-(y) * z))",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0337",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),b(u(v),v))",
+      "primitive_signature": [
+        "abs",
+        "gelu",
+        "minimum",
+        "sub"
+      ],
+      "expression": "torch.minimum(torch.nn.functional.gelu(x), (torch.abs(x) - x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0346",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,b(u(u(v)),v))",
+      "primitive_signature": [
+        "abs",
+        "maximum",
+        "mul",
+        "tanh"
+      ],
+      "expression": "(x * torch.maximum(torch.tanh(torch.abs(y)), z))",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0348",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),v)",
+      "primitive_signature": [
+        "maximum",
+        "squared_relu"
+      ],
+      "expression": "torch.maximum(torch.relu(x) ** 2, y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0359",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(b(v,u(v)),u(v))",
+      "primitive_signature": [
+        "gelu",
+        "gelu",
+        "minimum",
+        "sub"
+      ],
+      "expression": "torch.minimum((x - torch.nn.functional.gelu(x)), torch.nn.functional.gelu(x))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0367",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "u(u(b(u(v),v)))",
+      "primitive_signature": [
+        "abs",
+        "add",
+        "relu",
+        "tanh"
+      ],
+      "expression": "torch.tanh(torch.abs((torch.relu(x) + y)))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0373",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "add",
+        "tanh",
+        "tanh"
+      ],
+      "expression": "(torch.tanh(x) + torch.tanh(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0381",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,b(u(v),v))",
+      "primitive_signature": [
+        "add",
+        "gelu",
+        "mul"
+      ],
+      "expression": "(x + (torch.nn.functional.gelu(y) * y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0385",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(v,b(u(v),v))",
+      "primitive_signature": [
+        "abs",
+        "mul",
+        "mul"
+      ],
+      "expression": "(x * (torch.abs(y) * z))",
+      "num_inputs": 3,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0396",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(v),u(v))",
+      "primitive_signature": [
+        "add",
+        "neg",
+        "relu"
+      ],
+      "expression": "(-(x) + torch.relu(y))",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "ew_0397",
+      "family": "elementwise_composed",
+      "split": "heldout_structure",
+      "structure": "b(u(u(v)),v)",
+      "primitive_signature": [
+        "abs",
+        "minimum",
+        "relu"
+      ],
+      "expression": "torch.minimum(torch.relu(torch.abs(x)), y)",
+      "num_inputs": 2,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "softmax",
+      "family": "multi_pass_row",
+      "split": "heldout",
+      "expression": "torch.softmax(x, dim=-1)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "log_softmax",
+      "family": "multi_pass_row",
+      "split": "heldout",
+      "expression": "torch.log_softmax(x, dim=-1)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "rmsnorm",
+      "family": "multi_pass_row",
+      "split": "heldout",
+      "expression": "x * torch.rsqrt(torch.mean(x * x, dim=-1, keepdim=True) + 1e-6)",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    },
+    {
+      "id": "layernorm",
+      "family": "multi_pass_row",
+      "split": "heldout",
+      "expression": "torch.nn.functional.layer_norm(x, (x.shape[-1],))",
+      "num_inputs": 1,
+      "shapes": [
+        [
+          128,
+          1024
+        ],
+        [
+          7,
+          333
+        ],
+        [
+          256,
+          2048
+        ]
+      ],
+      "rtol": 0.001,
+      "atol": 0.001
+    }
+  ]
+}

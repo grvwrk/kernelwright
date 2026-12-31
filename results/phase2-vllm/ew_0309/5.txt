@@ -1,0 +1,28 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    row_id = pid // n_cols
+    col_id = pid % n_cols
+    x = tl.load(x_ptr + row_id * n_cols + col_id, mask=tl.program_id() < n_rows * n_cols)
+    y = tl.load(y_ptr + row_id * n_cols + col_id, mask=tl.program_id() < n_rows * n_cols)
+    silu_y = tl.sigmoid(y)
+    silu_tanh_y = tl.tanh(silu_y)
+    silu_silu_tanh_y = tl.sigmoid(silu_tanh_y)
+    result = x + silu_silu_tanh_y
+    mask = tl.program_id() < n_rows * n_cols
+    tl.store(out_ptr + row_id * n_cols + col_id, result, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows * n_cols, 1024),)
+    ref_kernel[grid](x, y, out, n_rows, n_cols, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python

@@ -1,0 +1,167 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement sigmoid(x) using a small number of arithmetic operations
+    exp_x = tl.exp(x)
+    sigmoid_x = (1 + exp_x) / (1 + exp_x)
+    
+    # Implement minimum(x, sigmoid(x)) using a small number of arithmetic operations
+    min_val = tl.minimum(x, sigmoid_x)
+    
+    # Implement tanh(min_val) using a small number of arithmetic operations
+    min_val_exp = tl.exp(min_val)
+    min_val_inv_exp = 1 / min_val_exp
+    tanh_min_val = (min_val_exp - min_val_inv_exp) / (min_val_exp + min_val_inv_exp)
+    
+    tl.store(out_ptr + offsets, tanh_min_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement sigmoid(x) using a small number of arithmetic operations
+    exp_x = tl.exp(x)
+    sigmoid_x = (1 + exp_x) / (1 + exp_x)
+    
+    # Implement minimum(x, sigmoid(x)) using a small number of arithmetic operations
+    min_val = tl.minimum(x, sigmoid_x)
+    
+    # Implement tanh(min_val) using a small number of arithmetic operations
+    min_val_exp = tl.exp(min_val)
+    min_val_inv_exp = 1 / min_val_exp
+    tanh_min_val = (min_val_exp - min_val_inv_exp) / (min_val_exp + min_val_inv_exp)
+    
+    tl.store(out_ptr + offsets, tanh_min_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement sigmoid(x) using a small number of arithmetic operations
+    exp_x = tl.exp(x)
+    sigmoid_x = (1 + exp_x) / (1 + exp_x)
+    
+    # Implement minimum(x, sigmoid(x)) using a small number of arithmetic operations
+    min_val = tl.minimum(x, sigmoid_x)
+    
+    # Implement tanh(min_val) using a small number of arithmetic operations
+    min_val_exp = tl.exp(min_val)
+    min_val_inv_exp = 1 / min_val_exp
+    tanh_min_val = (min_val_exp - min_val_inv_exp) / (min_val_exp + min_val_inv_exp)
+    
+    tl.store(out_ptr + offsets, tanh_min_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement sigmoid(x) using a small number of arithmetic operations
+    exp_x = tl.exp(x)
+    sigmoid_x = (1 + exp_x) / (1 + exp_x)
+    
+    # Implement minimum(x, sigmoid(x)) using a small number of arithmetic operations
+    min_val = tl.minimum(x, sigmoid_x)
+    
+    # Implement tanh(min_val) using a small number of arithmetic operations
+    min_val_exp = tl.exp(min_val)
+    min_val_inv_exp = 1 / min_val_exp
+    tanh_min_val = (min_val_exp - min_val_inv_exp) / (min_val_exp + min_val_inv_exp)
+    
+    tl.store(out_ptr + offsets, tanh_min_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # Implement sigmoid(x) using a small number of arithmetic operations
+    exp_x = tl.exp(x)
+    sigmoid_x = (1 + exp_x) / (1 + exp_x)
+    
+    # Implement minimum(x, sigmoid(x)) using a small number of arithmetic operations
+    min_val = tl.minimum(x, sigmoid_x)
+    
+    # Implement tanh(min_val) using a small number of arithmetic operations
+    min_val_exp = tl.exp(min_val)
+    min_val_inv_exp = 1 / min_val_exp
+    tanh_min_val = (min_val_exp - min_val_inv_exp) / (min_val_exp + min_val_inv_exp)
+    
+    tl.store(out_ptr + offsets, tanh_min_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.c

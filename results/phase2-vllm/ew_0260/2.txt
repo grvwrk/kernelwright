@@ -1,0 +1,66 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    min_x = tl.load(x_ptr, mask=mask)
+    max_x = tl.maximum(x, min_x)
+    g1 = tl.load(x_ptr + offsets, mask=mask)
+    g2 = tl.load(x_ptr + offsets, mask=mask)
+    g3 = tl.load(x_ptr + offsets, mask=mask)
+    g4 = tl.load(x_ptr + offsets, mask=mask)
+    g5 = tl.load(x_ptr + offsets, mask=mask)
+    g6 = tl.load(x_ptr + offsets, mask=mask)
+    g7 = tl.load(x_ptr + offsets, mask=mask)
+    g8 = tl.load(x_ptr + offsets, mask=mask)
+    g9 = tl.load(x_ptr + offsets, mask=mask)
+    g10 = tl.load(x_ptr + offsets, mask=mask)
+
+    g1 = g1 - min_x
+    g2 = g2 - min_x
+    g3 = g3 - min_x
+    g4 = g4 - min_x
+    g5 = g5 - min_x
+    g6 = g6 - min_x
+    g7 = g7 - min_x
+    g8 = g8 - min_x
+    g9 = g9 - min_x
+    g10 = g10 - min_x
+
+    g1 = tl.select(g1 > 0, g1 * max_x, 0.0)
+    g2 = tl.select(g2 > 0, g2 * max_x, 0.0)
+    g3 = tl.select(g3 > 0, g3 * max_x, 0.0)
+    g4 = tl.select(g4 > 0, g4 * max_x, 0.0)
+    g5 = tl.select(g5 > 0, g5 * max_x, 0.0)
+    g6 = tl.select(g6 > 0, g6 * max_x, 0.0)
+    g7 = tl.select(g7 > 0, g7 * max_x, 0.0)
+    g8 = tl.select(g8 > 0, g8 * max_x, 0.0)
+    g9 = tl.select(g9 > 0, g9 * max_x, 0.0)
+    g10 = tl.select(g10 > 0, g10 * max_x, 0.0)
+
+    out = tl.maximum(g1, g2)
+    out = tl.maximum(out, g3)
+    out = tl.maximum(out, g4)
+    out = tl.maximum(out, g5)
+    out = tl.maximum(out, g6)
+    out = tl.maximum(out, g7)
+    out = tl.maximum(out, g8)
+    out = tl.maximum(out, g9)
+    out = tl.maximum(out, g10)
+
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

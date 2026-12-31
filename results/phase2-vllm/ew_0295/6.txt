@@ -1,0 +1,37 @@
+ Let's apply the same pattern to the `ref` function, implementing the math operations inside the Triton kernel.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Implement the math in the Triton kernel
+    gelu_x = tl.gelu(x, alpha=1.0, precision=tl.float32)
+    min_x = tl.minimum(x, gelu_x)
+    max_x = tl.maximum(min_x, x)
+
+    # Store the result
+    tl.store(out_ptr + offsets, max_x, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(64, 64, device='cuda')
+result = solution(x)
+print(result)
+```
+
+This kernel calculates the maximum of the input tensor `x` and the minimum of `x` and its Gelu activation, and stores the result in `out`. Note that the Gelu computation in Triton uses a specific `alpha` value of 1.0 and a float32 precision for numerical stability. You can adjust the `alpha` value if needed for different cases. Additionally, remember to use the `contiguous` method when passing tensors to Triton kernels.

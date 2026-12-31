@@ -1,0 +1,51 @@
+ Based on the provided PyTorch function `ref(x, y, z)`, we can implement a Triton kernel to perform the computation. The key steps are to define the kernel function and then launch it from a Python function. Here's how you can do it:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    relu_y = tl.relu(y)
+    relu_y_squared = relu_y ** 2
+    result = x + (relu_y_squared * z) + y
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage:
+x = torch.randn(100, 100)
+y = torch.randn(100, 100)
+z = torch.randn(100, 100)
+result = solution(x, y, z)
+print(result)
+```
+
+### Explanation:
+- **Kernel (`ref_kernel`)**:
+  - Takes four pointers to the input tensors `x`, `y`, `z`, and the output tensor `out`.
+  - Loads elements from the input tensors into local variables `x`, `y`, and `z`.
+  - Computes the `relu` of `y`, squares it, multiplies by `z`, and adds it to `x` and `y`.
+  - Stores the result back into the output tensor.
+
+- **Launch Function (`solution`)**:
+  - Converts input tensors to contiguous memory.
+  - Allocates an output tensor of the same shape as `x`.
+  - Computes the number of elements and launches the kernel with a block size of 1024.
+
+This implementation should work for any input sizes, not just powers of two. Make sure that the input tensors are on the correct device (e.g., CUDA) before launching the kernel.

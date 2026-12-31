@@ -1,0 +1,33 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # tanh(x) - x
+    tanh_x_minus_x = tl.load(x_ptr + offsets, mask=mask) - tl.tanh(x_ptr + offsets, mask=mask)
+    
+    # -((tanh(x) - x)) = -(tanh(x) - x)
+    neg_tanh_x_minus_x = -tanh_x_minus_x
+    
+    # silu(y) = y * sigmoid(y)
+    # here y = neg_tanh_x_minus_x, so y * sigmoid(y) = neg_tanh_x_minus_x * sigmoid(neg_tanh_x_minus_x)
+    sig = 1 / (1 + tl.exp(-neg_tanh_x_minus_x))
+    out = neg_tanh_x_minus_x * sig
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    silu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

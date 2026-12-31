@@ -1,0 +1,181 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+def gelu(x):
+    return 0.5 * x * (1.0 + torch.tanh(0.707 * x))
+
+def silu(x):
+    return x * torch.sigmoid(x)
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    silu_z = silu(z)
+    gelu_silu_z = gelu(silu_z)
+    out = x - (y * gelu_silu_z)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+``` ``` ``` ```python
+$(function() {
+  var $code = $(this).find(".language-python");
+  if ($code.length > 0) {
+    $code.each(function() {
+      var $block = $(this);
+      var $output = $('<pre id="' + $block.attr('id') + '-output"></pre>');
+      $output.css({
+        'margin-top': '10px',
+        'font-size': 'small',
+        'padding': '5px',
+        'background-color': '#f8f9fa'
+      });
+      $output.appendTo($block.parent());
+      $block.hide();
+      var kernel = $block.text().trim();
+      var grid = triton.make_grid(kernel, { BLOCK_SIZE: 1024 });
+
+      function runKernel() {
+        var x = torch.randn(10, 10, dtype=torch.float32);
+        var y = torch.randn(10, 10, dtype=torch.float32);
+        var z = torch.randn(10, 10, dtype=torch.float32);
+
+        var out = torch.empty(10, 10, dtype=torch.float32);
+
+        ref_kernel[grid](x, y, z, out, kernel.split("\n").length - 1);
+
+        $output.text(out);
+        $output.show();
+      }
+
+      $code.click(runKernel);
+    });
+  }
+});
+``` ``` ``` ``` ```python
+``` ``` ``` ```python
+$(function() {
+  var $code = $(this).find(".language-python");
+  if ($code.length > 0) {
+    $code.each(function() {
+      var $block = $(this);
+      var $output = $('<pre id="' + $block.attr('id') + '-output"></pre>');
+      $output.css({
+        'margin-top': '10px',
+        'font-size': 'small',
+        'padding': '5px',
+        'background-color': '#f8f9fa'
+      });
+      $output.appendTo($block.parent());
+      $block.hide();
+      var kernel = $block.text().trim();
+      var grid = triton.make_grid(kernel, { BLOCK_SIZE: 1024 });
+
+      function runKernel() {
+        var x = torch.randn(10, 10, dtype=torch.float32);
+        var y = torch.randn(10, 10, dtype=torch.float32);
+        var z = torch.randn(10, 10, dtype=torch.float32);
+
+        var out = torch.empty(10, 10, dtype=torch.float32);
+
+        ref_kernel[grid](x, y, z, out, kernel.split("\n").length - 1);
+
+        $output.text(out);
+        $output.show();
+      }
+
+      $code.click(runKernel);
+    });
+  }
+});
+``` ``` ``` ``` ```python
+``` ``` ``` ```python
+$(function() {
+  var $code = $(this).find(".language-python");
+  if ($code.length > 0) {
+    $code.each(function() {
+      var $block = $(this);
+      var $output = $('<pre id="' + $block.attr('id') + '-output"></pre>');
+      $output.css({
+        'margin-top': '10px',
+        'font-size': 'small',
+        'padding': '5px',
+        'background-color': '#f8f9fa'
+      });
+      $output.appendTo($block.parent());
+      $block.hide();
+      var kernel = $block.text().trim();
+      var grid = triton.make_grid(kernel, { BLOCK_SIZE: 1024 });
+
+      function runKernel() {
+        var x = torch.randn(10, 10, dtype=torch.float32);
+        var y = torch.randn(10, 10, dtype=torch.float32);
+        var z = torch.randn(10, 10, dtype=torch.float32);
+
+        var out = torch.empty(10, 10, dtype=torch.float32);
+
+        ref_kernel[grid](x, y, z, out, kernel.split("\n").length - 1);
+
+        $output.text(out);
+        $output.show();
+      }
+
+      $code.click(runKernel);
+    });
+  }
+});
+``` ``` ``` ``` ```python
+``` ``` ``` ```python
+$(function() {
+  var $code = $(this).find(".language-python");
+  if ($code.length > 0) {
+    $code.each(function() {
+      var $block = $(this);
+      var $output = $('<pre id="' + $block.attr('id') + '-output"></pre>');
+      $output.css({
+        'margin-top': '10px',
+        'font-size': 'small',
+        'padding': '5px',
+        'background-color': '#f8f9fa'
+      });
+      $output.appendTo($block.parent());
+      $block.hide();
+      var kernel = $block.text().trim();
+      var grid = triton.make_grid(kernel, { BLOCK_SIZE: 1024 });
+
+      function runKernel() {
+        var x = torch.randn(10, 10, dtype=torch.float32);
+        var y = torch.randn(10, 10, dtype=torch.float32);
+        var z = torch.randn(10, 10, dtype=torch.float32);
+
+        var out = torch.empty(10, 10, dtype=torch.float32);
+
+        ref_kernel[grid](x, y, z, out, kernel.split("\n").length - 1);
+
+        $output.text(out);
+        $output.show();
+      }
+
+      $code.click(runKernel);
+    });
+  }
+});
+``` ``` ``` ``` ```python
+``` ``` ``` ```python
+$(function() {
+  var $code = $(this).find(".language-python

@@ -1,0 +1,147 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_min_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    sig_x = tl.sigmoid(x)
+    masked_sig_x = sig_x * (mask & (sig_x <= y))
+    masked_abs_x = tl.abs(x) * (mask & (x < 0))
+    tl.store(out_ptr + offsets, masked_sig_x + masked_abs_x, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous().cuda()
+    y = y.contiguous().cuda()
+    out = torch.empty_like(x, dtype=torch.float32, device=x.device)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_min_abs_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out.cpu()
+
+``` ``` ```python
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_min_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    sig_x = tl.sigmoid(x)
+    masked_sig_x = sig_x * (mask & (sig_x <= y))
+    masked_abs_x = tl.abs(x) * (mask & (x < 0))
+    tl.store(out_ptr + offsets, masked_sig_x + masked_abs_x, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous().cuda()
+    y = y.contiguous().cuda()
+    out = torch.empty_like(x, dtype=torch.float32, device=x.device)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_min_abs_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out.cpu()
+``` ``` ```python
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_min_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    sig_x = tl.sigmoid(x)
+    masked_sig_x = sig_x * (mask & (sig_x <= y))
+    masked_abs_x = tl.abs(x) * (mask & (x < 0))
+    tl.store(out_ptr + offsets, masked_sig_x + masked_abs_x, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous().cuda()
+    y = y.contiguous().cuda()
+    out = torch.empty_like(x, dtype=torch.float32, device=x.device)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_min_abs_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out.cpu()
+``` ``` ```python
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_min_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    sig_x = tl.sigmoid(x)
+    masked_sig_x = sig_x * (mask & (sig_x <= y))
+    masked_abs_x = tl.abs(x) * (mask & (x < 0))
+    tl.store(out_ptr + offsets, masked_sig_x + masked_abs_x, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous().cuda()
+    y = y.contiguous().cuda()
+    out = torch.empty_like(x, dtype=torch.float32, device=x.device)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_min_abs_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out.cpu()
+``` ``` ``` ```python
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_min_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    sig_x = tl.sigmoid(x)
+    masked_sig_x = sig_x * (mask & (sig_x <= y))
+    masked_abs_x = tl.abs(x) * (mask & (x < 0))
+    tl.store(out_ptr + offsets, masked_sig_x + masked_abs_x, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous().cuda()
+    y = y.contiguous().cuda()
+    out = torch.empty_like(x, dtype=torch.float32, device=x.device)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_min_abs_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out.cpu()
+``` ``` ``` ```python
+``` ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_min_abs_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    sig_x = tl.sigmoid(x)
+    masked_sig_x = sig_x * (mask & (sig_x <= y))
+    masked_abs_x = tl.abs(x) * (mask & (x < 0))
+    tl.store(out_ptr + offsets, masked_sig_x

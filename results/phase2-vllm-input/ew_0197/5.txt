@@ -1,0 +1,27 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def minimum_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_rows, n_cols, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    n = n_rows * n_cols
+    x = tl.load(x_ptr + pid, blocking=True)
+    y = tl.load(y_ptr + pid, blocking=True)
+    z = tl.load(z_ptr + pid, blocking=True)
+    out = tl.maximum(tl.maximum(x, y), z)
+    tl.store(out_ptr + pid, out, blocking=True)
+
+def solution(x, y, z):
+    x = x.contiguous().asnumpy()
+    y = y.contiguous().asnumpy()
+    z = z.contiguous().asnumpy()
+    out = np.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 16), triton.cdiv(n_cols, 16))
+    minimum_kernel[grid](x.ravel(), y.ravel(), z.ravel(), out.ravel(), n_rows, n_cols, BLOCK_SIZE=16)
+    return torch.from_numpy(out)
+```
+
+Note: The above code uses NumPy for demonstration purposes because Triton does not support custom memory allocation for general PyTorch tensors directly in kernels. If you need a Triton kernel to work with PyTorch tensors, you would need to use a different method or library that supports Triton's requirements. ``` ```

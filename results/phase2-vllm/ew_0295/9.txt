@@ -1,0 +1,76 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu = ((x * x * 6.0 + 15.0) * x * x * x + 270.0) / (120.0 * x * x * x * x + 540.0 * x * x * x + 864.0 * x * x + 720.0)
+    masked_gelu = tl.load(gelu, mask=mask)
+    masked_x = tl.load(x, mask=mask)
+    max_value = tl.maximum(masked_gelu, masked_x)
+    min_value = tl.minimum(masked_gelu, masked_x)
+    max_final = tl.maximum(max_value, x)
+    min_final = tl.minimum(min_value, x)
+    out = tl.minimum(max_final, min_final)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, x2x6_ptr, x6x15_ptr, x15x270_ptr, x270x864_ptr, x864x720_ptr, x2_ptr, x3_ptr, x4_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x2 = x * x
+    x2x6 = x2 * 6.0 + 15.0
+    x6x15 = x6x15_ptr[0] * x6x15_ptr[1] + 270.0
+    x15x270 = x15x270_ptr[0] * x15x270_ptr[1] * x15x270_ptr[2] * x15x270_ptr[3] + 540.0 * x15x270_ptr[0] * x15x270_ptr[1] * x15x270_ptr[2] + 864.0 * x15x270_ptr[0] * x15x270_ptr[1] + 720.0 * x15x270_ptr[0]
+    x270x864 = x270x864_ptr[0] * x270x864_ptr[1] * x270x864_ptr[2] * x270x864_ptr[3] * x270x864_ptr[4] * x270x864_ptr[5] * x270x864_ptr[6] * x270x864_ptr[7] * 120.0
+    x864x720 = x864x720_ptr[0] * x864x720_ptr[1] * x864x720_ptr[2] * x864x720_ptr[3] * x864x720_ptr[4] * x864x720_ptr[5] * x864x720_ptr[6] * x864x720_ptr[7] * 540.0 * x864x720_ptr[0] * x864x720_ptr[1] * x864x720_ptr[2] * x864x720_ptr[3] + 864.0 * x864x720_ptr[0] * x864x720_ptr[1] + 720.0 * x864x720_ptr[0]
+    a = x2x6 + x6x15
+    b = x15x270 + x270x864
+    c = x864x720 + x3_ptr[0] * x4_ptr[0]
+    gelu = b - c
+    tl.store(out_ptr + offsets, gelu, mask=mask)
+
+def solution(x, x3, x4):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    gelu_tensor = torch.tensor((x2x6, x6x15, x15x270, x270x864, x864x720), dtype=torch.float32)
+    x3x4_tensor = torch.tensor((x3_ptr[0], x4_ptr[0]), dtype=torch.float32)
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, gelu_tensor, gelu_tensor, gelu_tensor, gelu_tensor, gelu_tensor, x3_ptr, x4_ptr, x3_ptr, x4_ptr, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu = ((x * x * 6.0 + 15.0) * x * x * x + 270.0) / (120.0 * x * x * x * x + 540.0 * x * x * x + 864.0 * x * x + 720.0)
+    masked_gelu = tl.load(gelu, mask=mask)
+    masked_x = tl.load(x, mask=mask)
+    max_value = tl.maximum(masked_gelu, masked_x)
+    min_value = tl.minimum(masked_gelu, masked_x)

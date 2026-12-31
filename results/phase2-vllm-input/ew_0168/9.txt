@@ -1,0 +1,35 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the kernel
+@triton.jit
+def gelu_silu_subtract_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    silu_x = x * (1.0 / (1.0 + tl.exp(-1.75285 * x * x)))
+    gelu_x = silu_x * (1.0 - 0.5 * tl.exp(-1.0 / 3.0 * x * x * x * x))
+    tl.store(out_ptr + offsets, gelu_x - y, mask=mask)
+
+# Define the solution function
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_silu_subtract_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage
+x = torch.randn(10, 20)
+y = torch.randn(10, 20)
+result = solution(x, y)
+print(result)
+```
+
+This code defines a triton kernel `gelu_silu_subtract_kernel` that implements the math of the `ref` function, and a `solution` function that launches the kernel and returns the result. The example usage demonstrates how to use the `solution` function to compute the `ref` function for a pair of input tensors. ``` ```

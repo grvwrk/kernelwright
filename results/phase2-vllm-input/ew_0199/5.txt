@@ -1,0 +1,94 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_tanh = tl.tanh(x)
+    x_sign = tl.sign(x)
+    x_sign = x_sign & 0x1  # keep only sign bit
+    x_sign = x_sign | 0x3f  # set exp to 63
+    x_sign = x_sign & 0x7f  # clamp to 7 bits
+    x_sign = x_sign | 0x4000  # set mantissa to 1
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + 0x40000000  # set mantissa to 2
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x80000000  # set mantissa to 4
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x10000000  # set mantissa to 8
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x20000000  # set mantissa to 16
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x40000000  # set mantissa to 32
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x80000000  # set mantissa to 64
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x10000000  # set mantissa to 128
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x20000000  # set mantissa to 256
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x40000000  # set mantissa to 512
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x80000000  # set mantissa to 1024
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x10000000  # set mantissa to 2048
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x20000000  # set mantissa to 4096
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x40000000  # set mantissa to 8192
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x80000000  # set mantissa to 16384
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x10000000  # set mantissa to 32768
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x20000000  # set mantissa to 65536
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x40000000  # set mantissa to 131072
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x80000000  # set mantissa to 262144
+    x_sign = tl.cast(x_sign, dtype=tl.int32)
+    x_sign = x_sign.reshape(-1, 1)
+    x_sign = x_sign * mask
+    x_sign = x_sign + x_sign * 0x10000000  # set mantissa to 524288
+    x_sign = tl.cast(x_sign,

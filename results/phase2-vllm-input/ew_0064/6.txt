@@ -1,0 +1,29 @@
+ Let's apply the same pattern to the `ref` function, implementing `(x * torch.nn.functional.silu(y))`. We'll use `torch.nn.functional.silu` in a way that doesn't require explicit CUDA operations, and instead compute it in the kernel.
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    # Compute the silu function manually
+    silu = x * (1. / (1. + torch.exp(-x)))
+    tl.store(out_ptr + offsets, silu * y, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel calculates the silu of `x` and multiplies it by `y` for each element in the input tensors `x` and `y`. The `silu` function is applied manually within the kernel, as `torch.nn.functional.silu` is not available in Triton for this purpose. The `BLOCK_SIZE` is set to 1024, but you can adjust this based on your specific requirements and hardware.

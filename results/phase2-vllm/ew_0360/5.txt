@@ -1,0 +1,42 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    c1 = tl.constexpr(0.044715)
+    c2 = tl.constexpr(0.0090055)
+    c3 = tl.constexpr(0.0000012163)
+    c4 = tl.constexpr(0.00000840225)
+    c5 = tl.constexpr(0.00000314014)
+    c6 = tl.constexpr(0.00001270021)
+    c7 = tl.constexpr(0.00000451632)
+
+    # Approximation of tanh(x) for positive x
+    x2 = x * x
+    t = x * (1.0 + c1 * x2 + c2 * x2 * x2 + c3 * x2 * x2 * x2 + c4 * x2 * x2 * x2 * x2 + c5 * x2 * x2 * x2 * x2 * x2 + c6 * x2 * x2 * x2 * x2 * x2 * x2 + c7 * x2 * x2 * x2 * x2 * x2 * x2 * x2)
+    t = 2.0 * t / (1.0 + t)
+    # Approximation of tanh(x) for negative x
+    neg_x = -x
+    neg_x2 = neg_x * neg_x
+    neg_t = neg_x * (1.0 + c1 * neg_x2 + c2 * neg_x2 * neg_x2 + c3 * neg_x2 * neg_x2 * neg_x2 + c4 * neg_x2 * neg_x2 * neg_x2 * neg_x2 + c5 * neg_x2 * neg_x2 * neg_x2 * neg_x2 * neg_x2 + c6 * neg_x2 * neg_x2 * neg_x2 * neg_x2 * neg_x2 * neg_x2 + c7 * neg_x2 * neg_x2 * neg_x2 * neg_x2 * neg_x2 * neg_x2)
+    neg_t = 2.0 * neg_t / (1.0 + neg_t)
+
+    # Use tanh approximation
+    t = tl.where(x > 0, t, neg_t)
+    out = -x * (1.0 + t)
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

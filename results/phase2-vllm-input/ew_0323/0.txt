@@ -1,0 +1,158 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = x * tl.sigmoid(x)
+    tl.store(out_ptr + offsets, silu, mask=mask)
+
+@triton.jit
+def sigmoid_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid = 1.0 / (1.0 + tl.exp(-x))
+    tl.store(out_ptr + offsets, sigmoid, mask=mask)
+
+def silu_ref(x):
+    n = x.numel()
+    silu = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    silu_ref_kernel[grid](x, silu, n, BLOCK_SIZE=1024)
+    return silu
+
+def sigmoid_ref(x):
+    n = x.numel()
+    sigmoid = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_ref_kernel[grid](x, sigmoid, n, BLOCK_SIZE=1024)
+    return sigmoid
+
+def solution(x):
+    n = x.numel()
+    silu = torch.empty_like(x)
+    sigmoid = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    silu_ref_kernel[grid](x, silu, n, BLOCK_SIZE=1024)
+    sigmoid_ref_kernel[grid](x, sigmoid, n, BLOCK_SIZE=1024)
+    output = silu - sigmoid
+    return output
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = x * tl.sigmoid(x)
+    tl.store(out_ptr + offsets, silu, mask=mask)
+
+@triton.jit
+def sigmoid_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid = 1.0 / (1.0 + tl.exp(-x))
+    tl.store(out_ptr + offsets, sigmoid, mask=mask)
+
+def silu_ref(x):
+    n = x.numel()
+    silu = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    silu_ref_kernel[grid](x, silu, n, BLOCK_SIZE=1024)
+    return silu
+
+def sigmoid_ref(x):
+    n = x.numel()
+    sigmoid = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_ref_kernel[grid](x, sigmoid, n, BLOCK_SIZE=1024)
+    return sigmoid
+
+def solution(x):
+    n = x.numel()
+    silu = torch.empty_like(x)
+    sigmoid = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    silu_ref_kernel[grid](x, silu, n, BLOCK_SIZE=1024)
+    sigmoid_ref_kernel[grid](x, sigmoid, n, BLOCK_SIZE=1024)
+    output = silu - sigmoid
+    return output
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = x * tl.sigmoid(x)
+    tl.store(out_ptr + offsets, silu, mask=mask)
+
+@triton.jit
+def sigmoid_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid = 1.0 / (1.0 + tl.exp(-x))
+    tl.store(out_ptr + offsets, sigmoid, mask=mask)
+
+def silu_ref(x):
+    n = x.numel()
+    silu = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    silu_ref_kernel[grid](x, silu, n, BLOCK_SIZE=1024)
+    return silu
+
+def sigmoid_ref(x):
+    n = x.numel()
+    sigmoid = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    sigmoid_ref_kernel[grid](x, sigmoid, n, BLOCK_SIZE=1024)
+    return sigmoid
+
+def solution(x):
+    n = x.numel()
+    silu = torch.empty_like(x)
+    sigmoid = torch.empty_like(x)
+    grid = (triton.cdiv(n, 1024),)
+    silu_ref_kernel[grid](x, silu, n, BLOCK_SIZE=1024)
+    sigmoid_ref_kernel[grid](x, sigmoid, n, BLOCK_SIZE=1024)
+    output = silu - sigmoid
+    return output
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    silu = x * tl.sigmoid(x)
+    tl.store(out_ptr + offsets, silu, mask=mask)
+
+@triton.jit
+def sigmoid_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x

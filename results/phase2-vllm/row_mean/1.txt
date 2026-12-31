@@ -1,0 +1,23 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def mean_kernel(x_ptr, out_ptr, n_rows, n_cols, stride_col, BLOCK_SIZE: tl.constexpr):
+    row = tl.program_id(0)
+    cols = tl.arange(0, BLOCK_SIZE)
+    mask = cols < n_cols
+    x = tl.load(x_ptr + row * n_cols + cols, mask=mask, other=0.0)
+    total_sum = tl.sum(x)
+    total_count = tl.count_nonzero(mask)
+    out_ptr[row] = total_sum / total_count
+
+def solution(x):
+    x = x.contiguous()
+    n_rows, n_cols = x.shape
+    out = torch.empty(n_rows, device=x.device, dtype=x.dtype)
+    BLOCK_SIZE = triton.next_power_of_2(n_cols)
+    mean_kernel[(n_rows,)](x, out, n_rows, n_cols, x.stride(1), BLOCK_SIZE=BLOCK_SIZE)
+    return out
+``` ```

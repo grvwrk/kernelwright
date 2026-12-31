@@ -1,0 +1,86 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    x_tanh = x * 1.7159  # tanh scaling factor
+    x_tanh_scaled = x_tanh * x_tanh
+    x_tanh_scaled_inv = 1.0 - x_tanh_scaled
+    x_tanh_scaled_inv_sqrt = x_tanh_scaled_inv.sqrt()
+    x_tanh_scaled_inv_sqrt_inv = 1.0 / x_tanh_scaled_inv_sqrt
+    x_exp = x * x_tanh_scaled_inv_sqrt_inv
+    x_exp_scaled = x_exp * x_exp
+    x_exp_scaled_inv = 1.0 - x_exp_scaled
+    x_exp_scaled_inv_sqrt = x_exp_scaled_inv.sqrt()
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 / x_exp_scaled_inv_sqrt_inv
+    x_exp_scaled_inv_sqrt_inv = 1.0 /

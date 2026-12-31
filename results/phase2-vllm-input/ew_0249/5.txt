@@ -1,0 +1,158 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = 1 / (1 + tl.exp(-x))
+    tl.store(out_ptr + offsets, sigmoid_value, mask=mask)
+
+@triton.jit
+def multiply_and_add_kernel(x_ptr, sig_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sig_value = tl.load(sig_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, x * sig_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    sigmoid_out = torch.empty_like(x)
+    multiply_out = torch.empty_like(x)
+    n = x.numel()
+    
+    # Step 1: Compute sigmoid(x)
+    grid_sig = (triton.cdiv(n, 1024),)
+    sigmoid_ref_kernel[grid_sig](x, sigmoid_out, n, BLOCK_SIZE=1024)
+    
+    # Step 2: Multiply x by sigmoid(x)
+    grid_mul = (triton.cdiv(n, 1024),)
+    multiply_and_add_kernel[grid_mul](x, sigmoid_out, multiply_out, n, BLOCK_SIZE=1024)
+    
+    return multiply_out
+``` ```python
+```python
+# Define the required Python function to launch the Triton kernel
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = 1 / (1 + tl.exp(-x))
+    tl.store(out_ptr + offsets, sigmoid_value, mask=mask)
+
+@triton.jit
+def multiply_and_add_kernel(x_ptr, sig_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sig_value = tl.load(sig_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, x * sig_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    sigmoid_out = torch.empty_like(x)
+    multiply_out = torch.empty_like(x)
+    n = x.numel()
+    
+    # Step 1: Compute sigmoid(x)
+    grid_sig = (triton.cdiv(n, 1024),)
+    sigmoid_ref_kernel[grid_sig](x, sigmoid_out, n, BLOCK_SIZE=1024)
+    
+    # Step 2: Multiply x by sigmoid(x)
+    grid_mul = (triton.cdiv(n, 1024),)
+    multiply_and_add_kernel[grid_mul](x, sigmoid_out, multiply_out, n, BLOCK_SIZE=1024)
+    
+    return multiply_out
+
+# Example usage:
+input_tensor = torch.randn(1024, 1024)  # Example tensor
+output_tensor = solution(input_tensor)
+print(output_tensor)
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = 1 / (1 + tl.exp(-x))
+    tl.store(out_ptr + offsets, sigmoid_value, mask=mask)
+
+@triton.jit
+def multiply_and_add_kernel(x_ptr, sig_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sig_value = tl.load(sig_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, x * sig_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    sigmoid_out = torch.empty_like(x)
+    multiply_out = torch.empty_like(x)
+    n = x.numel()
+    
+    # Step 1: Compute sigmoid(x)
+    grid_sig = (triton.cdiv(n, 1024),)
+    sigmoid_ref_kernel[grid_sig](x, sigmoid_out, n, BLOCK_SIZE=1024)
+    
+    # Step 2: Multiply x by sigmoid(x)
+    grid_mul = (triton.cdiv(n, 1024),)
+    multiply_and_add_kernel[grid_mul](x, sigmoid_out, multiply_out, n, BLOCK_SIZE=1024)
+    
+    return multiply_out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid_ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = 1 / (1 + tl.exp(-x))
+    tl.store(out_ptr + offsets, sigmoid_value, mask=mask)
+
+@triton.jit
+def multiply_and_add_kernel(x_ptr, sig_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sig_value = tl.load(sig_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, x * sig_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    sigmoid_out = torch.empty_like(x)
+    multiply_out = torch.empty_like(x)
+    n = x.numel()
+    
+    # Step 1: Compute sigmoid(x)
+    grid_sig = (triton.cdiv(n, 1024),)
+    sigmoid_ref_kernel[grid_sig](x, sigmoid_out, n, BLOCK_SIZE=1024)
+    
+    # Step 2: Multiply x by sigmoid(x)
+   

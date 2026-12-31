@@ -1,0 +1,147 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tmp = ((tl.sin(x) + 1) / 2) ** 2
+    tmp = (tl.cos(tmp) + 1) / 2
+    tmp = (tl.tanh(tmp) + 1) / 2
+    tmp = (tl.relu(tmp, inplace=True))
+    tmp = (tl.relu(tmp, inplace=True))
+    tl.store(out_ptr + offsets, tmp, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),) * 2  # Assuming 2D input
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```
+
+Note: I've assumed the input is 2D for the grid setup, as the problem description mentions arbitrary sizes. If the input is 1D, you would adjust the grid accordingly. Also, I've used `tl.cdiv` to compute the grid size, which is necessary for distributing the workload across multiple threads. Adjust this part as needed for your specific use case. ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tmp = ((tl.sin(x) + 1) / 2) ** 2
+    tmp = (tl.cos(tmp) + 1) / 2
+    tmp = (tl.tanh(tmp) + 1) / 2
+    tmp = (tl.relu(tmp, inplace=True))
+    tmp = (tl.relu(tmp, inplace=True))
+    tl.store(out_ptr + offsets, tmp, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),) * 2  # Assuming 2D input
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tmp = ((tl.sin(x) + 1) / 2) ** 2
+    tmp = (tl.cos(tmp) + 1) / 2
+    tmp = (tl.tanh(tmp) + 1) / 2
+    tmp = (tl.relu(tmp, inplace=True))
+    tmp = (tl.relu(tmp, inplace=True))
+    tl.store(out_ptr + offsets, tmp, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),) * 2  # Assuming 2D input
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tmp = ((tl.sin(x) + 1) / 2) ** 2
+    tmp = (tl.cos(tmp) + 1) / 2
+    tmp = (tl.tanh(tmp) + 1) / 2
+    tmp = (tl.relu(tmp, inplace=True))
+    tmp = (tl.relu(tmp, inplace=True))
+    tl.store(out_ptr + offsets, tmp, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),) * 2  # Assuming 2D input
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tmp = ((tl.sin(x) + 1) / 2) ** 2
+    tmp = (tl.cos(tmp) + 1) / 2
+    tmp = (tl.tanh(tmp) + 1) / 2
+    tmp = (tl.relu(tmp, inplace=True))
+    tmp = (tl.relu(tmp, inplace=True))
+    tl.store(out_ptr + offsets, tmp, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),) * 2  # Assuming 2D input
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tmp = ((tl.sin(x) + 1) / 2) ** 2
+    tmp = (tl.cos(tmp) + 1) / 2
+    tmp = (tl.tanh(tmp) + 1) / 2
+    tmp = (tl.relu(tmp, inplace=True

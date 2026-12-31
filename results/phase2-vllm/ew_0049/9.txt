@@ -1,0 +1,149 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_max_kernel(
+    x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr,
+    BLOCK_SIZE_X: tl.constexpr, BLOCK_SIZE_Y: tl.constexpr
+):
+    pid = tl.program_id(0)
+    bx = pid // BLOCK_SIZE_Y
+    by = pid % BLOCK_SIZE_Y
+    x_off = bx * BLOCK_SIZE_X + by
+    y_off = (pid // BLOCK_SIZE_X) % cols
+    x = tl.load(x_ptr + x_off, mask=x_off < rows * cols)
+    y = tl.load(y_ptr + y_off, mask=y_off < rows * cols)
+    abs_y = x * y
+    max_val = tl.maximum(x, abs_y)
+    relu_val = tl.maximum(max_val, 0.0)
+    tl.store(out_ptr + x_off, relu_val, mask=x_off < rows * cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 64), triton.cdiv(n_cols, 64))
+    relu_max_kernel[grid](x, y, out, n_rows, n_cols, BLOCK_SIZE_X=64, BLOCK_SIZE_Y=64)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(
+    x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr,
+    BLOCK_SIZE_X: tl.constexpr, BLOCK_SIZE_Y: tl.constexpr
+):
+    pid = tl.program_id(0)
+    bx = pid // BLOCK_SIZE_Y
+    by = pid % BLOCK_SIZE_Y
+    x_off = bx * BLOCK_SIZE_X + by
+    y_off = (pid // BLOCK_SIZE_X) % cols
+    x = tl.load(x_ptr + x_off, mask=x_off < rows * cols)
+    y = tl.load(y_ptr + y_off, mask=y_off < rows * cols)
+    abs_y = x * y
+    max_val = tl.maximum(x, abs_y)
+    relu_val = tl.maximum(max_val, 0.0)
+    tl.store(out_ptr + x_off, relu_val, mask=x_off < rows * cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 64), triton.cdiv(n_cols, 64))
+    ref_kernel[grid](x, y, out, n_rows, n_cols, BLOCK_SIZE_X=64, BLOCK_SIZE_Y=64)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_max_kernel(
+    x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr,
+    BLOCK_SIZE_X: tl.constexpr, BLOCK_SIZE_Y: tl.constexpr
+):
+    pid = tl.program_id(0)
+    bx = pid // BLOCK_SIZE_Y
+    by = pid % BLOCK_SIZE_Y
+    x_off = bx * BLOCK_SIZE_X + by
+    y_off = (pid // BLOCK_SIZE_X) % cols
+    x = tl.load(x_ptr + x_off, mask=x_off < rows * cols)
+    y = tl.load(y_ptr + y_off, mask=y_off < rows * cols)
+    abs_y = x * y
+    max_val = tl.maximum(x, abs_y)
+    relu_val = tl.maximum(max_val, 0.0)
+    tl.store(out_ptr + x_off, relu_val, mask=x_off < rows * cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 64), triton.cdiv(n_cols, 64))
+    relu_max_kernel[grid](x, y, out, n_rows, n_cols, BLOCK_SIZE_X=64, BLOCK_SIZE_Y=64)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_max_kernel(
+    x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr,
+    BLOCK_SIZE_X: tl.constexpr, BLOCK_SIZE_Y: tl.constexpr
+):
+    pid = tl.program_id(0)
+    bx = pid // BLOCK_SIZE_Y
+    by = pid % BLOCK_SIZE_Y
+    x_off = bx * BLOCK_SIZE_X + by
+    y_off = (pid // BLOCK_SIZE_X) % cols
+    x = tl.load(x_ptr + x_off, mask=x_off < rows * cols)
+    y = tl.load(y_ptr + y_off, mask=y_off < rows * cols)
+    abs_y = x * y
+    max_val = tl.maximum(x, abs_y)
+    relu_val = tl.maximum(max_val, 0.0)
+    tl.store(out_ptr + x_off, relu_val, mask=x_off < rows * cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 64), triton.cdiv(n_cols, 64))
+    relu_max_kernel[grid](x, y, out, n_rows, n_cols, BLOCK_SIZE_X=64, BLOCK_SIZE_Y=64)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_max_kernel(
+    x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr,
+    BLOCK_SIZE_X: tl.constexpr, BLOCK_SIZE_Y: tl.constexpr
+):
+    pid = tl.program_id(0)
+    bx = pid // BLOCK_SIZE_Y
+    by = pid % BLOCK_SIZE_Y
+    x_off = bx * BLOCK_SIZE_X + by
+    y_off = (pid // BLOCK_SIZE_X) % cols
+    x = tl.load(x_ptr + x_off, mask=x_off < rows * cols)
+    y = tl.load(y_ptr + y_off, mask=y_off < rows * cols)
+    abs_y = x * y
+    max_val = tl.maximum(x, abs_y)
+    relu_val = tl.maximum(max_val, 0.0)
+    tl.store(out_ptr + x_off, relu_val, mask=x_off < rows * cols)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 64), triton.cdiv(n_cols, 64))
+    relu

@@ -1,0 +1,38 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+# Define the triton kernel
+@triton.jit
+def ref_kernel(input_x_ptr, input_y_ptr, input_z_ptr, output_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    
+    input_x = tl.load(input_x_ptr + offsets, mask=mask)
+    input_y = tl.load(input_y_ptr + offsets, mask=mask)
+    input_z = tl.load(input_z_ptr + offsets, mask=mask)
+    
+    relu_x = input_x * (input_x > 0.0)
+    relu_x_plus_y = relu_x + input_y
+    gelu_z = tl.nn.functional.gelu(input_z)
+    
+    result = relu_x_plus_y - gelu_z
+    tl.store(output_ptr + offsets, result, mask=mask)
+
+# Define the solution function
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    
+    output = torch.empty_like(x)
+    ref_kernel[grid](x, y, z, output, n, BLOCK_SIZE=1024)
+    
+    return output
+
+``` ```

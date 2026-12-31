@@ -1,0 +1,83 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tmp = x * x
+    tmp = tmp.mul(x)  # tmp = x^3
+    tmp = tmp * 0.044715  # tmp = x^3 * 0.044715
+    tmp = tmp + 0.5  # tmp = x^3 * 0.044715 + 0.5
+    exp_tmp = tl.exp(tmp)
+    exp_2_tmp = exp_tmp * 2.0
+    tmp = exp_2_tmp + 1.0
+    exp_3_tmp = exp_tmp.mul(tmp)  # exp_3_tmp = x^3 * (exp(x^3 * 0.044715 + 0.5) + 1.0)
+    exp_4_tmp = exp_3_tmp.mul(exp_3_tmp)  # exp_4_tmp = x^3 * (exp(x^3 * 0.044715 + 0.5) + 1.0)^2
+    exp_5_tmp = exp_4_tmp.mul(tmp)  # exp_5_tmp = x^3 * (exp(x^3 * 0.044715 + 0.5) + 1.0)^2 * (exp(x^3 * 0.044715 + 0.5) + 1.0)
+    tmp = exp_5_tmp * 0.5  # tmp = x^3 * (exp(x^3 * 0.044715 + 0.5) + 1.0)^2 * (exp(x^3 * 0.044715 + 0.5) + 1.0) * 0.5
+    result = exp_3_tmp.mul(tmp)  # result = x^3 * (exp(x^3 * 0.044715 + 0.5) + 1.0) * (exp(x^3 * 0.044715 + 0.5) + 1.0) * 0.5
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tmp = x * x
+    tmp = tmp.mul(x)  # tmp = x^3
+    tmp = tmp * 0.044715  # tmp = x^3 * 0.044715
+    tmp = tmp + 0.5  # tmp = x^3 * 0.044715 + 0.5
+    exp_tmp = tl.exp(tmp)
+    exp_2_tmp = exp_tmp * 2.0
+    tmp = exp_2_tmp + 1.0
+    exp_3_tmp = exp_tmp.mul(tmp)  # exp_3_tmp = x^3 * (exp(x^3 * 0.044715 + 0.5) + 1.0)
+    exp_4_tmp = exp_3_tmp.mul(exp_3_tmp)  # exp_4_tmp = x^3 * (exp(x^3 * 0.044715 + 0.5) + 1.0)^2
+    exp_5_tmp = exp_4_tmp.mul(tmp)  # exp_5_tmp = x^3 * (exp(x^3 * 0.044715 + 0.5) + 1.0)^2 * (exp(x^3 * 0.044715 + 0.5) + 1.0)
+    tmp = exp_5_tmp * 0.5  # tmp = x^3 * (exp(x^3 * 0.044715 + 0.5) + 1.0)^2 * (exp(x^3 * 0.044715 + 0.5) + 1.0) * 0.5
+    result = exp_3_tmp.mul(tmp)  # result = x^3 * (exp(x^3 * 0.044715 + 0.5) + 1.0) * (exp(x^3 * 0.044715 + 0.5) + 1.0) * 0.5
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tmp = x * x
+    tmp = tmp.mul(x)  # tmp = x^3
+    tmp = tmp * 0.044715  # tmp = x^3 * 0.044715
+    tmp = tmp + 0.5  # tmp = x^3 * 0.044715 + 0.5
+    exp_tmp = tl.exp(tmp)
+    exp_2_tmp = exp_tmp * 2.0
+    tmp = exp_2_tmp + 1.0
+    exp_3_tmp = exp_tmp.mul(tmp)  # exp_3_tmp = x^3 * (exp(x^3 * 0.044715 + 0.5)

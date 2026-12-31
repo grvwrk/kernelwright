@@ -1,0 +1,35 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    # Compute relu(z) ** 2
+    relu_z_pow2 = tl.select(z > 0, z ** 2, 0.0)
+    # Compute maximum of y and relu_z_pow2
+    max_y_relu_z_pow2 = tl.maximum(y, relu_z_pow2)
+    # Compute gelu function
+    gelu_coeff = 0.5 * max_y_relu_z_pow2
+    gelu_coeff_inv = 1.0 / (1.0 + max_y_relu_z_pow2 ** 0.5)
+    gelu_result = gelu_coeff_inv * (max_y_relu_z_pow2 + 0.5 * max_y_relu_z_pow2 ** 3)
+    # Compute final result
+    final_result = x + gelu_result
+    tl.store(out_ptr + offsets, final_result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python

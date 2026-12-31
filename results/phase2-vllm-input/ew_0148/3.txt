@@ -1,0 +1,23 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def relu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, tl.max(tl.constexpr(-0.0), x), mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    relu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel implements the function `ref(x) = torch.relu(-(-(x)))` by computing the inverse of `-(-(x)) = x + 1` and applying the ReLU function to it. The `relu_kernel` uses the `tl.max` function to apply the ReLU, which ensures that negative values are clamped to zero. ``` ```

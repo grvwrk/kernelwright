@@ -1,0 +1,178 @@
+[
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Unsupported function referenced: <built-in function gelu>",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 0
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Unsupported function referenced: <built-in function gelu>",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 1
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:35:",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 2
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:28:",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 3
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:11:",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 4
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 14:32:",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 5
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:30:",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 6
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Unsupported function referenced: <built-in function gelu>",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 7
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Unsupported function referenced: <built-in method tanh of type object at 0x7a5b55ca5640>",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 8
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:30:",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 9
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 8:34:",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 10
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape [128, 1024]",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 11
+  },
+  {
+    "stage": "wrong",
+    "msg": "mismatch on shape [128, 1024]",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 12
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 6:11:",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 13
+  },
+  {
+    "stage": "error",
+    "msg": "CompilationError: at 7:14:",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 14
+  },
+  {
+    "stage": "error",
+    "msg": "RuntimeError: Unsupported function referenced: <built-in method maximum of type object at 0x747943aa5640>",
+    "speedup": null,
+    "op": "ew_0000",
+    "task_id": "ew_0000",
+    "family": "elementwise_composed",
+    "backend": "vllm",
+    "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "sample": 15
+  }
+]

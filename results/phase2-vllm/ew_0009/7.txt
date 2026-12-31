@@ -1,0 +1,100 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu_input = x
+    gelu_output = tl.load(x_ptr + offsets, mask=mask)
+    gelu_divided = tl.load(x_ptr + offsets, mask=mask)
+    tl.store(out_ptr + offsets, gelu_output, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    gelu_mod = 2.0*x
+    gelu_input_1 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_input_2 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_divided_input_1 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_divided_input_2 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output = tl.load(x_ptr + offsets, mask=mask)
+    gelu_divided_output_1 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_divided_output_2 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_1 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_2 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_3 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_4 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_5 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_6 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_7 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_8 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_9 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_10 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_11 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_12 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_13 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_14 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_15 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_16 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_17 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_18 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_19 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_20 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_21 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_22 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_23 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_24 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_25 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_26 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_27 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_28 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_29 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_30 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_31 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_32 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_33 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_34 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_35 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_36 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_37 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_38 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_39 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_40 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_41 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_42 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_43 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_44 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_45 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_46 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_47 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_48 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_49 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_50 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_51 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_52 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_53 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_54 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_55 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_56 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_57 = tl.load(x_ptr + offsets, mask=mask)
+    gelu_output_58 = tl.load(x_ptr + offsets, mask

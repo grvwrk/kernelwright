@@ -1,0 +1,138 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_abs_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Implement GELU function
+    def gelu(x):
+        return 0.5 * x * (1 + x * x * x * x * x)
+
+    # Calculate GELU(x)
+    gelu_x = gelu(x)
+
+    # Calculate absolute value of x
+    abs_x = tl.abs(x)
+
+    # Combine GELU(x) and abs(x)
+    result = gelu_x + abs_x
+
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_abs_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_abs_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Define GELU function using Taylor series approximation
+    def gelu(x):
+        l1 = tl.max(x, -1.7580564184827372e+00)
+        l2 = tl.min(x, 1.7580564184827372e+00)
+        l3 = l1 - l2
+        l4 = tl.exp(l3)
+        l5 = l4 * (4.0 * l1 * l2 + 3.0 * l1 * l1 * l2 * l2 + 2.0 * l3 * l3 * l2 ** 3 + 0.25 * l3 ** 4)
+        l6 = l5 / (4.0 * l1 * l1 + 3.0 * l1 * l1 * l2 * l2 + 2.0 * l3 * l3 * l2 ** 3 + 0.5 * l3 ** 4 + 1.0)
+        l7 = l1 - l6 * l2
+        result = l7
+        return result
+
+    # Calculate GELU(x)
+    gelu_x = gelu(x)
+
+    # Calculate absolute value of x
+    abs_x = tl.abs(x)
+
+    # Combine GELU(x) and abs(x)
+    result = gelu_x + abs_x
+
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_abs_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_abs_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Define GELU function using Taylor series approximation
+    def gelu(x):
+        l1 = tl.max(x, -1.7580564184827372e+00)
+        l2 = tl.min(x, 1.7580564184827372e+00)
+        l3 = l1 - l2
+        l4 = tl.exp(l3)
+        l5 = l4 * (4.0 * l1 * l2 + 3.0 * l1 * l1 * l2 * l2 + 2.0 * l3 * l3 * l2 ** 3 + 0.25 * l3 ** 4)
+        l6 = l5 / (4.0 * l1 * l1 + 3.0 * l1 * l1 * l2 * l2 + 2.0 * l3 * l3 * l2 ** 3 + 0.5 * l3 ** 4 + 1.0)
+        l7 = l1 - l6 * l2
+        result = l7
+        return result
+
+    # Calculate GELU(x)
+    gelu_x = gelu(x)
+
+    # Calculate absolute value of x
+    abs_x = tl.abs(x)
+
+    # Combine GELU(x) and abs(x)
+    result = gelu_x + abs_x
+
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    gelu_abs_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def gelu_abs_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+
+    # Define GELU function using Taylor series approximation
+    def gelu(x):
+        l1 = tl.max(x, -1.7580564184827372e+00)
+        l2 = tl.min(x, 1.7580564184827372e+00)
+        l3 = l1 - l2
+        l4 = tl.exp(l3)
+        l5 = l4 * (4.0 * l1 * l2 + 3.0 * l1 * l1 * l2 * l2 + 2.0 * l3 * l3 * l2 ** 3 + 0.25 * l3 ** 4)
+        l6 = l5 / (4.0 * l1 * l1 + 3.0 * l1 * l1 * l2 * l2 + 2.0

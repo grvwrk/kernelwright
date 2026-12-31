@@ -1,0 +1,55 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_subtract_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    silu_x = tl.sigmoid(x)
+    out = silu_x - y
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_x, n_y = x.numel(), y.numel()
+    max_n = max(n_x, n_y)
+    grid = (triton.cdiv(max_n, 1024),)
+    silu_subtract_kernel[grid](x, y, out, min(n_x, n_y), BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+The function `solution(x, y)` launches the `silu_subtract_kernel` triton kernel, which computes the Silu of `x` and subtracts `y` from it. The kernel handles different sizes of input tensors `x` and `y` by determining the maximum number of elements and using the same grid for both. The result is stored in the `out` tensor, which is returned by the function.
+```markdown
+The function `solution(x, y)` launches the `silu_subtract_kernel` triton kernel, which computes the Silu of `x` and subtracts `y` from it. The kernel handles different sizes of input tensors `x` and `y` by determining the maximum number of elements and using the same grid for both. The result is stored in the `out` tensor, which is returned by the function.
+```markdown
+The function `solution(x, y)` launches the `silu_subtract_kernel` triton kernel, which computes the Silu of `x` and subtracts `y` from it. The kernel handles different sizes of input tensors `x` and `y` by determining the maximum number of elements and using the same grid for both. The result is stored in the `out` tensor, which is returned by the function.
+```markdown
+The function `solution(x, y)` launches the `silu_subtract_kernel` triton kernel, which computes the Silu of `x` and subtracts `y` from it. The kernel handles different sizes of input tensors `x` and `y` by determining the maximum number of elements and using the same grid for both. The result is stored in the `out` tensor, which is returned by the function.
+```markdown
+The function `solution(x, y)` launches the `silu_subtract_kernel` triton kernel, which computes the Silu of `x` and subtracts `y` from it. The kernel handles different sizes of input tensors `x` and `y` by determining the maximum number of elements and using the same grid for both. The result is stored in the `out` tensor, which is returned by the function.
+```markdown
+The function `solution(x, y)` launches the `silu_subtract_kernel` triton kernel, which computes the Silu of `x` and subtracts `y` from it. The kernel handles different sizes of input tensors `x` and `y` by determining the maximum number of elements and using the same grid for both. The result is stored in the `out` tensor, which is returned by the function.
+```markdown
+The function `solution(x, y)` launches the `silu_subtract_kernel` triton kernel, which computes the Silu of `x` and subtracts `y` from it. The kernel handles different sizes of input tensors `x` and `y` by determining the maximum number of elements and using the same grid for both. The result is stored in the `out` tensor, which is returned by the function.
+```markdown
+The function `solution(x, y)` launches the `silu_subtract_kernel` triton kernel, which computes the Silu of `x` and subtracts `y` from it. The kernel handles different sizes of input tensors `x` and `y` by determining the maximum number of elements and using the same grid for both. The result is stored in the `out` tensor, which is returned by the function.
+```markdown
+The function `solution(x, y)` launches the `silu_subtract_kernel` triton kernel, which computes the Silu of `x` and subtracts `y` from it. The kernel handles different sizes of input tensors `x` and `y` by determining the maximum number of elements and using the same grid for both. The result is stored in the `out` tensor, which is returned by the function.
+```markdown
+The function `solution(x, y)` launches the `silu_subtract_kernel` triton kernel, which computes the Silu of `x` and subtracts `y` from it. The kernel handles different sizes of input tensors `x` and `y` by determining the maximum number of elements and using the same grid for both. The result is stored in the `out` tensor, which is returned by the function.
+```markdown
+The function `solution(x, y)` launches the `silu_subtract_kernel` triton kernel, which computes the Silu of `x` and subtracts `y` from it. The kernel handles different sizes of input tensors `x` and `y` by determining the maximum number of elements and using the same grid for both. The result is stored in the `out` tensor, which is returned by the function.
+```markdown
+The function `solution(x, y)` launches the `silu_subtract_kernel` triton kernel, which computes the Silu of `x` and subtracts `y` from it. The kernel handles different sizes of input tensors `x` and `y` by determining the maximum number of elements and using the same grid for both. The result is stored in the `out` tensor, which is returned by the function.
+```markdown
+The function `solution(x, y)` launches the `silu_subtract_kernel` triton kernel, which computes the Silu of `x` and subtracts `y` from it. The kernel handles different sizes of input tensors `x` and `y` by determining the maximum number of elements and using the same grid for both. The result is stored in the `out` tensor, which is returned by the function.
+```markdown
+The function `solution(x, y)` launches the `silu_subtract_kernel` triton kernel, which computes the Silu of `x` and subtracts `y` from it. The kernel handles different sizes of input tensors `x` and `y` by determining the maximum number of elements and using the same grid for both. The result is stored in the `out` tensor, which is returned by the function.
+```markdown
+The function `solution(x, y)` launches the `silu_subtract_kernel` triton kernel, which computes the Sil

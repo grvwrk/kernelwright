@@ -1,0 +1,125 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid(x_ptr, sigmoid_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = 1 / (1 + tl.exp(-x))
+    tl.store(sigmoid_ptr + offsets, sigmoid_value, mask=mask)
+
+@triton.jit
+def relu(x_ptr, relu_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_value = tl.where(x > 0, x, 0.0)
+    tl.store(relu_ptr + offsets, relu_value, mask=mask)
+
+@triton.jit
+def sigmoid_relu_kernel(x_ptr, sigmoid_relu_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = 1 / (1 + tl.exp(-x))
+    relu_value = tl.where(sigmoid_value > 0.5, sigmoid_value, 0.0)
+    tl.store(sigmoid_relu_ptr + offsets, relu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    n_f32 = n // 4 * 4 + (n % 4 > 0)
+    sigmoid_ptr = torch.empty(n_f32, dtype=torch.float32, pinned_memory=True, device='cuda')
+    relu_ptr = torch.empty(n_f32, dtype=torch.float32, pinned_memory=True, device='cuda')
+    sigmoid_relu_ptr = torch.empty(n_f32, dtype=torch.float32, pinned_memory=True, device='cuda')
+
+    sigmoid_kernel[triton.cdiv(n_f32, 1024), 1024](x, sigmoid_ptr, n_f32)
+    relu_kernel[triton.cdiv(n_f32, 1024), 1024](sigmoid_ptr, relu_ptr, n_f32)
+    sigmoid_relu_kernel[triton.cdiv(n_f32, 1024), 1024](relu_ptr, sigmoid_relu_ptr, n_f32)
+
+    out = x.clone()
+    out[torch.lt(sigmoid_relu_ptr, 1.0)] = x[torch.lt(sigmoid_relu_ptr, 1.0)]
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid(x_ptr, sigmoid_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = 1 / (1 + tl.exp(-x))
+    tl.store(sigmoid_ptr + offsets, sigmoid_value, mask=mask)
+
+@triton.jit
+def relu(x_ptr, relu_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_value = tl.where(x > 0.0, x, 0.0)
+    tl.store(relu_ptr + offsets, relu_value, mask=mask)
+
+@triton.jit
+def sigmoid_relu_kernel(x_ptr, sigmoid_relu_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = 1 / (1 + tl.exp(-x))
+    relu_value = tl.where(sigmoid_value > 0.5, sigmoid_value, 0.0)
+    tl.store(sigmoid_relu_ptr + offsets, relu_value, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    n = x.numel()
+    n_f32 = n // 4 * 4 + (n % 4 > 0)
+    sigmoid_ptr = torch.empty(n_f32, dtype=torch.float32, pinned_memory=True, device='cuda')
+    relu_ptr = torch.empty(n_f32, dtype=torch.float32, pinned_memory=True, device='cuda')
+    sigmoid_relu_ptr = torch.empty(n_f32, dtype=torch.float32, pinned_memory=True, device='cuda')
+
+    sigmoid_kernel[triton.cdiv(n_f32, 1024), 1024](x, sigmoid_ptr, n_f32)
+    relu_kernel[triton.cdiv(n_f32, 1024), 1024](sigmoid_ptr, relu_ptr, n_f32)
+    sigmoid_relu_kernel[triton.cdiv(n_f32, 1024), 1024](relu_ptr, sigmoid_relu_ptr, n_f32)
+
+    out = x.clone()
+    out[torch.lt(sigmoid_relu_ptr, 1.0)] = x[torch.lt(sigmoid_relu_ptr, 1.0)]
+    return out
+``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sigmoid(x_ptr, sigmoid_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    sigmoid_value = 1 / (1 + tl.exp(-x))
+    tl.store(sigmoid_ptr + offsets, sigmoid_value, mask=mask)
+
+@triton.jit
+def relu(x_ptr, relu_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    relu_value = tl.where(x > 0.0, x, 0.0)
+    tl.store(relu_ptr + offsets, relu_value, mask=mask)
+
+@triton.jit
+def sigmoid_relu_kernel(x_ptr, sigmoid_relu_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr +

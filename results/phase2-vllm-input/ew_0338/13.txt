@@ -1,0 +1,24 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, N: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * tl.block_extent(0)
+    mask = offsets < N
+    x = tl.load(x_ptr + offsets, mask=mask)
+    abs_x = tl.abs(x)
+    relu_abs_x = tl.maximum(abs_x, 0.0)
+    out = relu_abs_x ** 2.0
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    N = x.numel()
+    grid = (triton.cdiv(N, triton.block_dim(0)),)
+    ref_kernel[grid](x, out, N)
+    return out
+``` ```

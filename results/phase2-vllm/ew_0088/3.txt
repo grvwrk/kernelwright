@@ -1,0 +1,57 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    
+    sgelu = tl.tensor(1.0, dtype=tl.float32)
+    sgelu = sgelu + 0.06714285714285714  # = 0.06714285714285714 * (1 / (2 * np.sqrt(2))))
+    sgelu = sgelu + 0.00048828125  # = 0.00048828125 * (1 / (2 * np.sqrt(2))) * (1 / (2 * np.sqrt(2))))
+    sgelu = sgelu + 0.000030520833333333335  # = 0.000030520833333333335 * (1 / (2 * np.sqrt(2))) * (1 / (2 * np.sqrt(2))) * (1 / (2 * np.sqrt(2))))
+    sgelu = sgelu + 0.000000152587890625  # = 0.000000152587890625 * (1 / (2 * np.sqrt(2))) * (1 / (2 * np.sqrt(2))) * (1 / (2 * np.sqrt(2))) * (1 / (2 * np.sqrt(2))))
+    
+    srelu = tl.tensor(1.0, dtype=tl.float32)
+    srelu = srelu + 0.5  # = 0.5
+    srelu = srelu + 0.3525  # = 0.5 * (1 / (2 * np.sqrt(2))))
+    srelu = srelu + 0.3525  # = 0.5 * (1 / (2 * np.sqrt(2))) * (1 / (2 * np.sqrt(2))))
+    srelu = srelu + 0.3525  # = 0.5 * (1 / (2 * np.sqrt(2))) * (1 / (2 * np.sqrt(2))) * (1 / (2 * np.sqrt(2))))
+    
+    gelu = tl.tensor(1.0, dtype=tl.float32)
+    gelu = gelu + 0.5  # = 0.5
+    gelu = gelu + 0.3525  # = 0.5 * (1 / (2 * np.sqrt(2))))
+    gelu = gelu + 0.1165127822189282  # = 0.5 * (1 / (2 * np.sqrt(2))) * (1 / (2 * np.sqrt(2))))
+    gelu = gelu + 0.0006943196179734046  # = 0.5 * (1 / (2 * np.sqrt(2))) * (1 / (2 * np.sqrt(2))) * (1 / (2 * np.sqrt(2))))
+    
+    silu = tl.tensor(1.0, dtype=tl.float32)
+    silu = silu + 0.5  # = 0.5
+    silu = silu + 0.3525  # = 0.5 * (1 / (2 * np.sqrt(2))))
+    silu = silu + 0.04997437130856298  # = 0.5 * (1 / (2 * np.sqrt(2))) * (1 / (2 * np.sqrt(2))))
+    silu = silu + 0.00006890846261731712  # = 0.5 * (1 / (2 * np.sqrt(2))) * (1 / (2 * np.sqrt(2))) * (1 / (2 * np.sqrt(2))))
+    
+    sgelu = sgelu * x
+    sgelu = sgelu * srelu
+    sgelu = sgelu * gelu
+    sgelu = sgelu * silu
+    
+    out = x - (y * sgelu)
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```

@@ -1,0 +1,117 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    x_squared = x * x
+    min_val = tl.minimum(x_squared, y)
+    result = min_val * z
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+#Explanation
+- **Kernel Design**: The `ref_kernel` is designed to accept three input tensors (`x`, `y`, `z`) and produce one output tensor (`out`). Each tensor is contiguous, meaning their memory layout is sequential.
+- **Block Size**: The `BLOCK_SIZE` is defined as a constant within the kernel, which helps in managing the number of elements processed in a single thread block.
+- **Pointer Arithmetic**: The kernel uses pointer arithmetic to load elements from the input tensors into registers. It also offsets the pointers based on the program ID and block ID to handle different data elements.
+- **Masking**: Since the tensors might have different sizes, the kernel uses a mask to ensure only valid elements are processed.
+- **Math Operations**: Inside the kernel, it calculates the square of `x`, computes the minimum of this square and `y`, and then multiplies it by `z` to produce the final result.
+- **Output Storage**: The results are stored back into the output tensor using `tl.store`.
+
+This setup ensures that the kernel is efficient and can handle arbitrary-size tensors in a CUDA-compatible environment. ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    x_squared = x * x
+    min_val = tl.minimum(x_squared, y)
+    result = min_val * z
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+#Explanation
+- **Kernel Design**: The `ref_kernel` is designed to accept three input tensors (`x`, `y`, `z`) and produce one output tensor (`out`). Each tensor is contiguous, meaning their memory layout is sequential.
+- **Block Size**: The `BLOCK_SIZE` is defined as a constant within the kernel, which helps in managing the number of elements processed in a single thread block.
+- **Pointer Arithmetic**: The kernel uses pointer arithmetic to load elements from the input tensors into registers. It also offsets the pointers based on the program ID and block ID to handle different data elements.
+- **Masking**: Since the tensors might have different sizes, the kernel uses a mask to ensure only valid elements are processed.
+- **Math Operations**: Inside the kernel, it calculates the square of `x`, computes the minimum of this square and `y`, and then multiplies it by `z` to produce the final result.
+- **Output Storage**: The results are stored back into the output tensor using `tl.store`.
+
+This setup ensures that the kernel is efficient and can handle arbitrary-size tensors in a CUDA-compatible environment. ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    z = tl.load(z_ptr + offsets, mask=mask)
+    x_squared = x * x
+    min_val = tl.minimum(x_squared, y)
+    result = min_val * z
+    tl.store(out_ptr + offsets, result, mask=mask)
+
+def solution(x, y, z):
+    x = x.contiguous()
+    y = y.contiguous()
+    z = z.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, z, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+#Explanation
+- **Kernel Design**: The `ref_kernel` is designed to accept three input tensors (`x`, `y`, `z`) and produce one output tensor (`out`). Each tensor is contiguous, meaning their memory layout is sequential.
+- **Block Size**: The `BLOCK_SIZE` is defined as a constant within the kernel, which helps in managing the number of elements processed in a single thread block.
+- **Pointer Arithmetic**: The kernel uses pointer arithmetic to load elements from the input tensors into registers. It also offsets the pointers based on the program ID and block ID to handle different data elements.
+- **Masking**: Since the tensors might have different sizes, the kernel uses a mask to ensure only valid elements are processed.
+- **Math Operations**: Inside the kernel, it calculates the square of `x`, computes the minimum of this square and `y`, and then multiplies it by `z` to produce the final result.
+- **Output Storage**: The results are stored back into the output tensor using `tl.store`.
+
+This setup ensures that the kernel is efficient and can handle arbitrary-size tensors in a CUDA-compatible environment. ``` ``` ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, z_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE

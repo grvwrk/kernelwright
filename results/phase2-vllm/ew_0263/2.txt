@@ -1,0 +1,45 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, rows: tl.constexpr, cols: tl.constexpr, ROWS: tl.constexpr, COLS: tl.constexpr):
+    row_pid = tl.program_id(0)
+    col_pid = tl.program_id(1)
+
+    out_offset = row_pid * cols + col_pid
+    out_ptr += out_offset
+
+    x_offset = row_pid * cols * ROWS + col_pid * ROWS
+    x_ptr += x_offset
+
+    y_offset = row_pid * cols * ROWS + col_pid * ROWS
+    y_ptr += y_offset
+
+    x = tl.load(x_ptr)
+    y = tl.load(y_ptr)
+
+    # Negative y: -(y)
+    neg_y = -y
+
+    # torch.abs
+    abs_neg_y = tl.where(neg_y < 0, neg_y, -neg_y)
+
+    # torch.minimum(x, abs_neg_y)
+    min_val = tl.where(x < abs_neg_y, x, abs_neg_y)
+
+    # Store the result
+    tl.store(out_ptr, min_val)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n_rows, n_cols = x.shape
+    grid = (triton.cdiv(n_rows, 32), triton.cdiv(n_cols, 32), 1)
+    ref_kernel[grid](x, y, out, n_rows, n_cols, ROWS=32, COLS=32)
+    return out
+```
+
+This code defines a Triton kernel `ref_kernel` that implements the PyTorch function `ref` and a Python function `solution` that launches this kernel and returns the output tensor. The kernel takes two float32 CUDA tensors and an output tensor as arguments, and computes the element-wise minimum of the first tensor and the absolute value of the negation of the second tensor. ``` ```

@@ -1,0 +1,159 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_tanh_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # tanh
+    tanh_val = tl.tanh(x)
+    
+    # sigmoid
+    sigmoid_val = tl.sigmoid(tanh_val)
+    
+    # silu
+    silu_val = tanh_val * sigmoid_val
+    
+    # store the result
+    tl.store(out_ptr + offsets, silu_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)  # assuming a block size of 1024
+    silu_tanh_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+The provided code defines a Triton kernel `silu_tanh_sigmoid_kernel` that computes the function `silu(tanh(sigmoid(x)))` for a given input tensor `x`. The kernel is launched by the `solution` function, which checks for contiguousness, allocates an output tensor, and launches the kernel with the appropriate grid dimensions and block size. The function returns the computed output tensor. ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_tanh_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # tanh
+    tanh_val = tl.tanh(x)
+    
+    # sigmoid
+    sigmoid_val = tl.sigmoid(tanh_val)
+    
+    # silu
+    silu_val = tanh_val * sigmoid_val
+    
+    # store the result
+    tl.store(out_ptr + offsets, silu_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)  # assuming a block size of 1024
+    silu_tanh_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This code defines a Triton kernel `silu_tanh_sigmoid_kernel` that computes the function `silu(tanh(sigmoid(x)))` for a given input tensor `x`. The kernel is launched by the `solution` function, which checks for contiguousness, allocates an output tensor, and launches the kernel with the appropriate grid dimensions and block size. The function returns the computed output tensor. ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_tanh_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # tanh
+    tanh_val = tl.tanh(x)
+    
+    # sigmoid
+    sigmoid_val = tl.sigmoid(tanh_val)
+    
+    # silu
+    silu_val = tanh_val * sigmoid_val
+    
+    # store the result
+    tl.store(out_ptr + offsets, silu_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)  # assuming a block size of 1024
+    silu_tanh_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+The provided code defines a Triton kernel `silu_tanh_sigmoid_kernel` that computes the function `silu(tanh(sigmoid(x)))` for a given input tensor `x`. The kernel is launched by the `solution` function, which checks for contiguousness, allocates an output tensor, and launches the kernel with the appropriate grid dimensions and block size. The function returns the computed output tensor. ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_tanh_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # tanh
+    tanh_val = tl.tanh(x)
+    
+    # sigmoid
+    sigmoid_val = tl.sigmoid(tanh_val)
+    
+    # silu
+    silu_val = tanh_val * sigmoid_val
+    
+    # store the result
+    tl.store(out_ptr + offsets, silu_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)  # assuming a block size of 1024
+    silu_tanh_sigmoid_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```markdown
+The provided code defines a Triton kernel `silu_tanh_sigmoid_kernel` that computes the function `silu(tanh(sigmoid(x)))` for a given input tensor `x`. The kernel is launched by the `solution` function, which checks for contiguousness, allocates an output tensor, and launches the kernel with the appropriate grid dimensions and block size. The function returns the computed output tensor. ``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def silu_tanh_sigmoid_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    
+    # tanh
+    tanh_val = tl.tanh(x)
+    
+    # sigmoid
+    sigmoid_val = tl.sigmoid(tanh_val)
+    
+    # silu
+    silu_val = tanh_val * sigmoid_val
+    
+    # store the result
+    tl.store(out_ptr + offsets, silu_val, mask=mask)
+
+def solution(x):
+    x = x.contiguous()

@@ -1,0 +1,32 @@
+ ```python
+import torch
+import triton
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # Use tl.reduce with a custom reduction function
+    abs_x = tl.reduce(x if x < 0 else -x, 0, 0, lambda a, b: torch.min(a, b))
+    abs_y = tl.reduce(y if y < 0 else -y, 0, 0, lambda a, b: torch.min(a, b))
+    
+    # Compute the sigmoid
+    min_abs = tl.minimum(abs_x, abs_y)
+    out = 1.0 / (1.0 + torch.exp(-min_abs))
+    
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```

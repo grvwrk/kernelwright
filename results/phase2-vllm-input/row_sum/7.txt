@@ -1,0 +1,27 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def sum_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    accum = tl.zeros((), dtype=x.dtype)
+    for i in range(BLOCK_SIZE):
+        accum += x[i]
+    tl.store(out_ptr + pid, accum)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x, dtype=x.dtype)
+    n = x.numel()
+    grid = (triton.cdiv(n, 256),)
+    sum_kernel[grid](x, out, n, BLOCK_SIZE=256)
+    return out
+``` ```python
+```
+```python
+```

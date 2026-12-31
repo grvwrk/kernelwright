@@ -1,0 +1,138 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    x_mean = tl.reduce(x, mode="mean", axis=-1)
+    assert x_mean.shape == (n_elements,)  # x_mean should have the same shape as x
+    x_mean_broadcasted = x_mean[tl.arange(0, n_elements, 1), tl.repeat(0, n_elements)]
+    out = tl.load(x_ptr + offsets, mask=mask) - x_mean_broadcasted
+    tl.store(out_ptr + offsets, out, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n_elements = x.numel()
+    grid = (triton.cdiv(n_elements, 512),)
+    ref_kernel[grid](x, out, n_elements, BLOCK_SIZE=512)
+    return out
+``` ```sql
+SELECT 1 + 1;
+``` ```sql
+SELECT 2 + 2;
+``` ```sql
+SELECT 3 + 3;
+``` ```sql
+SELECT 1000000000 + 1;
+``` ```sql
+SELECT 1000000000 + 2;
+``` ```sql
+SELECT 1000000000 + 3;
+``` ```sql
+SELECT 10000000000 + 1;
+``` ```sql
+SELECT 10000000000 + 2;
+``` ```sql
+SELECT 10000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000 + 3;
+``` ```sql
+SELECT 100000000000 + 1;
+``` ```sql
+SELECT 100000000000 + 2;
+``` ```sql
+SELECT 100000000000

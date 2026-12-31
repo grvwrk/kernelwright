@@ -1,0 +1,35 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    
+    # abs(y)
+    abs_y = tl.where(y > 0, y, -y)
+    
+    # maximum(x, abs_y)
+    max_x = tl.maximum(x, abs_y)
+    
+    # relu(max_x)
+    relu_max_x = tl.where(max_x >= 0, max_x, 0.0)
+    
+    tl.store(out_ptr + offsets, relu_max_x, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+```
+
+This kernel implements the function `ref(x, y)` as described in the PyTorch code. It uses Triton's programming model to perform element-wise operations efficiently on the GPU. The kernel is launched with an appropriate grid size to handle tensors of arbitrary sizes. ``` ```

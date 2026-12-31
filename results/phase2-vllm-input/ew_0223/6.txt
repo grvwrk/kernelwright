@@ -1,0 +1,37 @@
+ Let's apply the same pattern to the `ref` function:
+
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def ref_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    y = tl.load(y_ptr + offsets, mask=mask)
+    # Compute the expression inside the kernel
+    tanh_x_minus_y = tl.tanh(x + -(y))
+    relu_tanh_x_minus_y = tl.relu(tanh_x_minus_y)
+    # Store the result
+    tl.store(out_ptr + offsets, relu_tanh_x_minus_y, mask=mask)
+
+def solution(x, y):
+    x = x.contiguous()
+    y = y.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    ref_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)
+    return out
+
+# Example usage:
+x = torch.randn(1024, 1024, device='cuda')
+y = torch.randn(1024, 1024, device='cuda')
+result = solution(x, y)
+print(result)
+```
+
+This kernel implements the `ref` function in Triton, and the `solution` function launches it with the given input tensors `x` and `y`. The result is returned as a new tensor with the same shape as `x`.

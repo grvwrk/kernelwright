@@ -1,0 +1,157 @@
+ ```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def tanh_relu_gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # ReLU
+    relu_x = tl.max(x, 0.0)
+    # Gelu
+    gelu_x = 0.5 * relu_x * (1.0 + tl.tanh(0.7978841653544895 * relu_x))
+    # Combined expression
+    combined_expr = tl.max(relu_x, 0.0) + gelu_x
+    # Tanh
+    tanh_combined_expr = tl.tanh(combined_expr)
+    tl.store(out_ptr + offsets, tanh_combined_expr, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    tanh_relu_gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def tanh_relu_gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # ReLU
+    relu_x = tl.max(x, 0.0)
+    # Gelu
+    gelu_x = 0.5 * relu_x * (1.0 + tl.tanh(0.7978841653544895 * relu_x))
+    # Combined expression
+    combined_expr = relu_x + gelu_x
+    # Tanh
+    tanh_combined_expr = tl.tanh(combined_expr)
+    tl.store(out_ptr + offsets, tanh_combined_expr, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    tanh_relu_gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def tanh_relu_gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # ReLU
+    relu_x = tl.max(x, 0.0)
+    # Gelu
+    gelu_x = 0.5 * relu_x * (1.0 + tl.tanh(0.7978841653544895 * relu_x))
+    # Combined expression
+    combined_expr = relu_x + gelu_x
+    # Tanh
+    tanh_combined_expr = tl.tanh(combined_expr)
+    tl.store(out_ptr + offsets, tanh_combined_expr, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    tanh_relu_gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def tanh_relu_gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # ReLU
+    relu_x = tl.max(x, 0.0)
+    # Gelu
+    gelu_x = 0.5 * relu_x * (1.0 + tl.tanh(0.7978841653544895 * relu_x))
+    # Combined expression
+    combined_expr = relu_x + gelu_x
+    # Tanh
+    tanh_combined_expr = tl.tanh(combined_expr)
+    tl.store(out_ptr + offsets, tanh_combined_expr, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    tanh_relu_gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def tanh_relu_gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # ReLU
+    relu_x = tl.max(x, 0.0)
+    # Gelu
+    gelu_x = 0.5 * relu_x * (1.0 + tl.tanh(0.7978841653544895 * relu_x))
+    # Combined expression
+    combined_expr = relu_x + gelu_x
+    # Tanh
+    tanh_combined_expr = tl.tanh(combined_expr)
+    tl.store(out_ptr + offsets, tanh_combined_expr, mask=mask)
+
+def solution(x):
+    x = x.contiguous()
+    out = torch.empty_like(x)
+    n = x.numel()
+    grid = (triton.cdiv(n, 1024),)
+    tanh_relu_gelu_kernel[grid](x, out, n, BLOCK_SIZE=1024)
+    return out
+``` ```python
+```python
+import torch
+import triton
+import triton.language as tl
+
+@triton.jit
+def tanh_relu_gelu_kernel(x_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):
+    pid = tl.program_id(0)
+    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)
+    mask = offsets < n_elements
+    x = tl.load(x_ptr + offsets, mask=mask)
+    # ReLU
